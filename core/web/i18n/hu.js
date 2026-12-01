@@ -155,6 +155,7 @@ export default {
     icon_matricula: 'Matricula Online',
     icon_matricula_index: 'Matricula index',
     icon_dlib: 'Szlovénia Digitális Könyvtára',
+    icon_slovenska_biografija: 'Szlovén életrajzi lexikon',
     icon_source: 'Történelmi forrás',
     icon_alt_surname: 'Alternatív vezetéknevek',
     icon_baptism: 'Keresztség',
@@ -368,6 +369,7 @@ export default {
         <li><strong>🎖</strong> – háborús áldozatok (SIstory)</li>
         <li><strong>📋</strong> – népszámlálások (SIstory)</li>
         <li><strong>📰</strong> – Szlovénia Digitális Könyvtára (dLib)</li>
+        <li><strong>📖</strong> – Szlovén életrajzi lexikon (Slovenska biografija)</li>
         <li><strong>📄</strong> – egyéb történelmi források (levéltárak, plébániai és egyesületi weboldalak)</li>
       </ul>
       {source_marks}
