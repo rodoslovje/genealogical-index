@@ -155,6 +155,7 @@ export default {
     icon_matricula: 'Matricula Online',
     icon_matricula_index: 'Matricula Index',
     icon_dlib: 'Digital Library of Slovenia',
+    icon_slovenska_biografija: 'Slovenian Biography',
     icon_source: 'Historical source',
     icon_alt_surname: 'Alternate surnames',
     icon_baptism: 'Baptism',
@@ -368,6 +369,7 @@ export default {
         <li><strong>🎖</strong> – war casualties (SIstory)</li>
         <li><strong>📋</strong> – censuses (SIstory)</li>
         <li><strong>📰</strong> – Digital Library of Slovenia (dLib)</li>
+        <li><strong>📖</strong> – Slovenian Biography (biographical lexicon)</li>
         <li><strong>📄</strong> – other historical sources (archives, parish and society websites)</li>
       </ul>
       {source_marks}

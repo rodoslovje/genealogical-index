@@ -51,6 +51,9 @@ export function formatLinks(links, diffAgainst, markAdd = true) {
     } else if (url.includes('dlib.si')) {
       icon = '📰';
       titleText = t('icon_dlib');
+    } else if (url.includes('slovenska-biografija.si')) {
+      icon = '📖';
+      titleText = t('icon_slovenska_biografija');
     }
 
     try {
