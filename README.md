@@ -295,7 +295,7 @@ Match computation finds records from different contributors that likely refer to
 
 Matching is done at the contributor-pair level. For N contributors, there are N×(N−1)/2 unique pairs. Each pair job:
 
-1. Compares contributor A's records against contributor B's records using PostgreSQL trigram similarity (`pg_trgm`).
+1. Compares contributor A's records against contributor B's records using PostgreSQL trigram similarity (`pg_trgm`). Two surnames are also candidates when they read the same once German-style spelling is transliterated (*Artatsch* / *Artač*, *Schuster* / *Šuster*), and two given names when they are known forms of the same name (*Johann* / *Janez*).
 2. Filters candidates by year proximity (±5 years) before the expensive trigram join — this uses the `birth_year` / `marriage_year` / `death_year` integer columns.
 3. Scores each candidate pair on surname, name, place, and year similarity.
 4. Stores matches above the confidence threshold in both directions (A→B and B→A) so the API can query from either perspective.
@@ -315,11 +315,13 @@ Place and year fall back to a neutral 0.5 weight when data is missing on either 
 
 **Default thresholds** (tunable in `core/tools/compute_matches.py`):
 
-| Constant         | Default | Description                                           |
-| ---------------- | ------- | ----------------------------------------------------- |
-| `CONFIDENCE_MIN` | `0.80`  | Minimum score to store a match                        |
-| `TRGM_THRESHOLD` | `0.72`  | pg_trgm similarity threshold for candidate generation |
-| `YEAR_TOLERANCE` | `5`     | Maximum year difference still considered a candidate  |
+| Constant                 | Default | Description                                                         |
+| ------------------------ | ------- | ------------------------------------------------------------------- |
+| `CONFIDENCE_MIN`         | `0.80`  | Minimum score to store a match                                      |
+| `TRGM_THRESHOLD`         | `0.72`  | pg_trgm similarity threshold for candidate generation               |
+| `YEAR_TOLERANCE`         | `5`     | Maximum year difference still considered a candidate                |
+| `NAME_SYNONYM_SCORE`     | `0.95`  | Name score for known forms of the same given name                   |
+| `SURNAME_SPELLING_SCORE` | `0.90`  | Surname score for the same surname in German-style spelling         |
 
 #### Running matches
 
