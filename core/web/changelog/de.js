@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-10',
+    items: [
+      {
+        title: "Übereinstimmungen erkennen Namen in deutscher Schreibweise",
+        text: "Ältere deutschsprachige Aufzeichnungen schrieben slowenische Familiennamen nach Gehör – <em>Artatsch</em> für Artač, <em>Schuster</em> für Šuster, <em>Wodnig</em> für Vodnik – und Vornamen in ihrer deutschen, italienischen oder ungarischen Form. Solche Einträge werden jetzt den Stammbäumen mit der slowenischen Schreibweise zugeordnet: Ein <em>Franz Artatsch</em> aus einer Militärliste erscheint unter den möglichen Übereinstimmungen von <em>France Artač</em>.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

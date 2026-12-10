@@ -18,6 +18,15 @@
 
 export default [
   {
+    date: '2026-12-10',
+    items: [
+      {
+        title: "Matches recognise names written in German spelling",
+        text: "Older German-language records wrote Slovene surnames by ear — <em>Artatsch</em> for Artač, <em>Schuster</em> for Šuster, <em>Wodnig</em> for Vodnik — and given names in their German, Italian or Hungarian form. Such records are now matched with the family trees that carry the Slovene spelling: a <em>Franz Artatsch</em> from a military list shows up among the possible matches of <em>France Artač</em>.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

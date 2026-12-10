@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-10',
+    items: [
+      {
+        title: "Les correspondances reconnaissent les noms en graphie allemande",
+        text: "Les anciens documents en allemand écrivaient les noms de famille slovènes à l'oreille – <em>Artatsch</em> pour Artač, <em>Schuster</em> pour Šuster, <em>Wodnig</em> pour Vodnik – et les prénoms sous leur forme allemande, italienne ou hongroise. Ces fiches sont désormais rapprochées des arbres généalogiques qui portent la graphie slovène : un <em>Franz Artatsch</em> d'une liste militaire apparaît parmi les correspondances possibles de <em>France Artač</em>.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

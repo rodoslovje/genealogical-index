@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-10',
+    items: [
+      {
+        title: "Le corrispondenze riconoscono i nomi in grafia tedesca",
+        text: "I documenti più vecchi in lingua tedesca scrivevano i cognomi sloveni a orecchio – <em>Artatsch</em> per Artač, <em>Schuster</em> per Šuster, <em>Wodnig</em> per Vodnik – e i nomi nella forma tedesca, italiana o ungherese. Questi record vengono ora abbinati agli alberi genealogici che riportano la grafia slovena: un <em>Franz Artatsch</em> di un elenco militare compare tra le possibili corrispondenze di <em>France Artač</em>.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-10',
+    items: [
+      {
+        title: "Az egyezések felismerik a német írásmódú neveket",
+        text: "A régebbi német nyelvű iratok hallás után írták le a szlovén családneveket – <em>Artatsch</em> az Artač, <em>Schuster</em> a Šuster, <em>Wodnig</em> a Vodnik helyett –, a keresztneveket pedig német, olasz vagy magyar alakban. Az ilyen rekordok mostantól párosulnak a szlovén írásmódot használó családfákkal: egy katonai listán szereplő <em>Franz Artatsch</em> megjelenik <em>France Artač</em> lehetséges egyezései között.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {
