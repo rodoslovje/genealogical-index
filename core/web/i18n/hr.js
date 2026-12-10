@@ -156,6 +156,8 @@ export default {
     icon_matricula_index: 'Matricula indeks',
     icon_dlib: 'Digitalna knjižnica Slovenije',
     icon_slovenska_biografija: 'Slovenska biografija',
+    icon_arolsen: 'Logorski dokument',
+    icon_arolsen_search: 'Pretraga imena u arhivu (i imenjaci)',
     icon_source: 'Povijesni izvor',
     icon_alt_surname: 'Druga prezimena',
     icon_baptism: 'Krštenje',
@@ -311,7 +313,7 @@ export default {
     help_source_marks: `<p>U stupcu <em>Izvor</em> oznaka iza imena govori iz koje vrste izvora zapis potječe — to su iste vrste na koje možete ograničiti pretraživanje:</p>`,
     help_source_mark_matricula: `<li><strong>⛪</strong> – <em>Matricula indeks</em>: zapisi indeksirani iz skeniranih matičnih knjiga na Matriculi Online</li>`,
     help_source_mark_geneanet: `<li><strong>🪦</strong> – <em>Geneanet groblja</em>: zapisi s nadgrobnih spomenika</li>`,
-    help_source_mark_military: `<li><strong>🎖</strong> – <em>Vojni izvori</em>: zapisi o žrtvama ratova</li>`,
+    help_source_mark_military: `<li><strong>🎖</strong> – <em>Vojni izvori</em>: zapisi o žrtvama ratova i zatočenicima koncentracijskih logora</li>`,
     help_source_mark_tree: `<li><strong>bez oznake</strong> – rodoslovčevo vlastito obiteljsko stablo</li>`,
     help_source_type_item: `<li><strong>Izvor:</strong> U polje za pretraživanje možete unijeti naziv jednog ili više izvora odvojenih zarezom. Padajućim izbornikom uz njega pretraživanje možete ograničiti i na određenu vrstu izvora: <em>Obiteljska stabla</em>, <em>Matične knjige (Matricula)</em>, <em>Groblja (Geneanet)</em> ili <em>Vojni izvori</em> (prema zadanim su postavkama uključeni svi izvori).</li>`,
     help_matricula_cols: ` Ako izvor pridonosi podatke iz više izvora (vlastito obiteljsko stablo, Matricula indeks, Geneanet groblja…), mreža uz stupac <em>Ukupno</em> prikazuje još po jedan stupac za svaki izvor.`,
@@ -370,6 +372,8 @@ export default {
         <li><strong>📋</strong> – popisi stanovništva (SIstory)</li>
         <li><strong>📰</strong> – Digitalna knjižnica Slovenije (dLib)</li>
         <li><strong>📖</strong> – Slovenska biografija (biografski leksikon)</li>
+        <li><strong>🗂</strong> – dokumenti koncentracijskih logora (Arolsen Archives)</li>
+        <li><strong>🔎</strong> – pretraga imena u arhivu Arolsen Archives; među rezultatima su i imenjaci</li>
         <li><strong>📄</strong> – ostali povijesni izvori (arhivi, župne i društvene mrežne stranice)</li>
       </ul>
       {source_marks}

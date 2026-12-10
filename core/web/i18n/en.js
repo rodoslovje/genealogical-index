@@ -156,6 +156,8 @@ export default {
     icon_matricula_index: 'Matricula Index',
     icon_dlib: 'Digital Library of Slovenia',
     icon_slovenska_biografija: 'Slovenian Biography',
+    icon_arolsen: 'Concentration camp record',
+    icon_arolsen_search: 'Name search in the archive (includes namesakes)',
     icon_source: 'Historical source',
     icon_alt_surname: 'Alternate surnames',
     icon_baptism: 'Baptism',
@@ -311,7 +313,7 @@ export default {
     help_source_marks: `<p>In the <em>Source</em> column, a mark after the name shows which kind of source the record comes from — the same kinds the search engine can be restricted to:</p>`,
     help_source_mark_matricula: `<li><strong>⛪</strong> – <em>Matricula Index</em>: entries indexed from the scanned parish registers on Matricula Online</li>`,
     help_source_mark_geneanet: `<li><strong>🪦</strong> – <em>Geneanet Cemeteries</em>: records read from gravestones</li>`,
-    help_source_mark_military: `<li><strong>🎖</strong> – <em>Military Records</em>: war casualty records</li>`,
+    help_source_mark_military: `<li><strong>🎖</strong> – <em>Military Records</em>: records of war casualties and concentration camp prisoners</li>`,
     help_source_mark_tree: `<li><strong>no mark</strong> – the genealogist's own family tree</li>`,
     help_source_type_item: `<li><strong>Source:</strong> In the search field, you can enter the name of one or more sources, separated by commas. Using the dropdown menu next to it, you can also restrict the search to a specific source type: <em>Family Trees</em>, <em>Parish Registers (Matricula)</em>, <em>Cemeteries (Geneanet)</em>, or <em>Military Records</em> (all sources are included by default).</li>`,
     help_matricula_cols: ` If the source contributes data from more than one place (its own family tree, the Matricula index, Geneanet cemeteries…), the grid shows a <em>Total</em> column followed by one column per source.`,
@@ -370,6 +372,8 @@ export default {
         <li><strong>📋</strong> – censuses (SIstory)</li>
         <li><strong>📰</strong> – Digital Library of Slovenia (dLib)</li>
         <li><strong>📖</strong> – Slovenian Biography (biographical lexicon)</li>
+        <li><strong>🗂</strong> – concentration camp records (Arolsen Archives)</li>
+        <li><strong>🔎</strong> – name search in the Arolsen Archives; the results include namesakes</li>
         <li><strong>📄</strong> – other historical sources (archives, parish and society websites)</li>
       </ul>
       {source_marks}

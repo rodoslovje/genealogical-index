@@ -156,6 +156,8 @@ export default {
     icon_matricula_index: 'Indice Matricula',
     icon_dlib: 'Biblioteca digitale della Slovenia',
     icon_slovenska_biografija: 'Biografia slovena',
+    icon_arolsen: 'Documento di campo di concentramento',
+    icon_arolsen_search: 'Ricerca del nome in archivio (anche omonimi)',
     icon_source: 'Fonte storica',
     icon_alt_surname: 'Cognomi alternativi',
     icon_baptism: 'Battesimo',
@@ -311,7 +313,7 @@ export default {
     help_source_marks: `<p>Nella colonna <em>Fonte</em>, un segno dopo il nome indica da quale tipo di fonte proviene il record — gli stessi tipi a cui si può limitare la ricerca:</p>`,
     help_source_mark_matricula: `<li><strong>⛪</strong> – <em>Indice Matricula</em>: record indicizzati dai registri parrocchiali digitalizzati su Matricula Online</li>`,
     help_source_mark_geneanet: `<li><strong>🪦</strong> – <em>Cimiteri Geneanet</em>: record rilevati dalle lapidi</li>`,
-    help_source_mark_military: `<li><strong>🎖</strong> – <em>Fonti militari</em>: record di vittime di guerra</li>`,
+    help_source_mark_military: `<li><strong>🎖</strong> – <em>Fonti militari</em>: record di vittime di guerra e di internati nei campi di concentramento</li>`,
     help_source_mark_tree: `<li><strong>nessun segno</strong> – l'albero genealogico personale del genealogista</li>`,
     help_source_type_item: `<li><strong>Fonte:</strong> Nel campo di ricerca è possibile inserire il nome di una o più fonti, separati da virgole. Utilizzando il menu a discesa accanto, è inoltre possibile limitare la ricerca a un tipo di fonte specifico: <em>Alberi genealogici</em>, <em>Registri parrocchiali (Matricula)</em>, <em>Cimiteri (Geneanet)</em> o <em>Fonti militari</em> (per impostazione predefinita sono incluse tutte le fonti).</li>`,
     help_matricula_cols: ` Se la fonte contribuisce con dati provenienti da più origini (il proprio albero, l'indice Matricula, i cimiteri Geneanet…), la griglia mostra una colonna <em>Totale</em> seguita da una colonna per ogni origine.`,
@@ -370,6 +372,8 @@ export default {
         <li><strong>📋</strong> – censimenti (SIstory)</li>
         <li><strong>📰</strong> – Biblioteca digitale della Slovenia (dLib)</li>
         <li><strong>📖</strong> – Biografia slovena (dizionario biografico)</li>
+        <li><strong>🗂</strong> – documenti dei campi di concentramento (Arolsen Archives)</li>
+        <li><strong>🔎</strong> – ricerca del nome negli Arolsen Archives; i risultati includono anche omonimi</li>
         <li><strong>📄</strong> – altre fonti storiche (archivi, siti web parrocchiali e di associazioni)</li>
       </ul>
       {source_marks}

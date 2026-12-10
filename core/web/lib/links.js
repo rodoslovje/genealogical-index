@@ -13,10 +13,26 @@ export function parseLinksList(links) {
 // component: /de/, /en/, /sl/, …) when the underlying record is the same —
 // strip it for cross-contributor diffing.
 const MATRICULA_LANG_RE = /^(https?:\/\/[^/]+)\/[a-z]{2}\//;
+// The Arolsen Archives online archive has the same shape. Its pages exist in
+// German and English only; any other language segment lands on its search page.
+const AROLSEN_HOST = 'collections.arolsen-archives.org';
+const AROLSEN_LANG_RE = /^https?:\/\/(collections\.arolsen-archives\.org)\/[a-z]{2}\//;
+const AROLSEN_LANGS = ['de', 'en'];
 export function diffKey(url) {
-  return url.includes('matricula-online.eu')
-    ? url.replace(MATRICULA_LANG_RE, '$1/')
-    : url;
+  if (url.includes('matricula-online.eu')) return url.replace(MATRICULA_LANG_RE, '$1/');
+  // also the same record over http or with a trailing slash
+  if (url.includes(AROLSEN_HOST)) return url.replace(AROLSEN_LANG_RE, 'https://$1/').replace(/\/$/, '');
+  return url;
+}
+
+// The link as the reader should get it: in their language where the source has it.
+function localisedHref(url) {
+  const lang = getCurrentLang();
+  if (url.includes('matricula-online.eu')) return url.replace(MATRICULA_LANG_RE, `$1/${lang}/`);
+  if (url.includes(AROLSEN_HOST) && AROLSEN_LANGS.includes(lang)) {
+    return url.replace(AROLSEN_LANG_RE, `https://$1/${lang}/`);
+  }
+  return url;
 }
 
 export function formatLinks(links, diffAgainst, markAdd = true) {
@@ -54,6 +70,11 @@ export function formatLinks(links, diffAgainst, markAdd = true) {
     } else if (url.includes('slovenska-biografija.si')) {
       icon = '📖';
       titleText = t('icon_slovenska_biografija');
+    } else if (url.includes(AROLSEN_HOST)) {
+      // A name search is not a document: its results also list namesakes.
+      const isSearch = url.includes('/search?');
+      icon = isSearch ? '🔎' : '🗂';
+      titleText = t(isSearch ? 'icon_arolsen_search' : 'icon_arolsen');
     }
 
     try {
@@ -61,9 +82,7 @@ export function formatLinks(links, diffAgainst, markAdd = true) {
       titleText = `${titleText} - ${domain}`;
     } catch (e) {}
 
-    const href = url.includes('matricula-online.eu')
-      ? url.replace(MATRICULA_LANG_RE, `$1/${getCurrentLang()}/`)
-      : url;
+    const href = localisedHref(url);
     const anchor = `<a href="${href}" target="_blank" rel="noopener" title="${titleText}">${icon}</a>`;
     if (otherSet && !otherSet.has(diffKey(url)) && markAdd) {
       return `<span class="match-add match-add-link">${anchor}</span>`;

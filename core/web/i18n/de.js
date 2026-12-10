@@ -156,6 +156,8 @@ export default {
     icon_matricula_index: 'Matricula-Index',
     icon_dlib: 'Digitale Bibliothek Sloweniens',
     icon_slovenska_biografija: 'Slowenische Biografie',
+    icon_arolsen: 'KZ-Dokument',
+    icon_arolsen_search: 'Namenssuche im Archiv (auch Namensvetter)',
     icon_source: 'Historische Quelle',
     icon_alt_surname: 'Alternative Nachnamen',
     icon_baptism: 'Taufe',
@@ -311,7 +313,7 @@ export default {
     help_source_marks: `<p>In der Spalte <em>Quelle</em> zeigt ein Zeichen hinter dem Namen, aus welcher Art von Quelle der Eintrag stammt — dieselben Arten, auf die sich die Suche einschränken lässt:</p>`,
     help_source_mark_matricula: `<li><strong>⛪</strong> – <em>Matricula-Index</em>: Einträge, die aus den gescannten Matrikelbüchern auf Matricula Online indexiert wurden</li>`,
     help_source_mark_geneanet: `<li><strong>🪦</strong> – <em>Geneanet Friedhöfe</em>: von Grabsteinen erfasste Einträge</li>`,
-    help_source_mark_military: `<li><strong>🎖</strong> – <em>Militärquellen</em>: Einträge zu Kriegsopfern</li>`,
+    help_source_mark_military: `<li><strong>🎖</strong> – <em>Militärquellen</em>: Einträge zu Kriegsopfern und KZ-Häftlingen</li>`,
     help_source_mark_tree: `<li><strong>kein Zeichen</strong> – der eigene Stammbaum des Genealogen</li>`,
     help_source_type_item: `<li><strong>Quelle:</strong> In das Suchfeld können Sie den Namen einer oder mehrerer Quellen eingeben, getrennt durch Kommas. Über das Dropdown-Menü daneben können Sie die Suche zusätzlich auf einen bestimmten Quellentyp beschränken: <em>Stammbäume</em>, <em>Kirchenbücher (Matricula)</em>, <em>Friedhöfe (Geneanet)</em> oder <em>Militärquellen</em> (standardmäßig sind alle Quellen eingeschlossen).</li>`,
     help_matricula_cols: ` Steuert die Quelle Daten aus mehreren Quellen bei (eigener Stammbaum, Matricula-Index, Geneanet-Friedhöfe…), zeigt die Übersicht neben der Spalte <em>Gesamt</em> je eine Spalte pro Quelle.`,
@@ -370,6 +372,8 @@ export default {
         <li><strong>📋</strong> – Volkszählungen (SIstory)</li>
         <li><strong>📰</strong> – Digitale Bibliothek Sloweniens (dLib)</li>
         <li><strong>📖</strong> – Slowenische Biografie (biografisches Lexikon)</li>
+        <li><strong>🗂</strong> – Dokumente aus Konzentrationslagern (Arolsen Archives)</li>
+        <li><strong>🔎</strong> – Namenssuche in den Arolsen Archives; die Treffer enthalten auch Namensvetter</li>
         <li><strong>📄</strong> – andere historische Quellen (Archive, Pfarr- und Vereinswebseiten)</li>
       </ul>
       {source_marks}
