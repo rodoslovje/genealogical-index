@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-10',
+    items: [
+      {
+        title: "Ujemanja prepoznajo imena v nemškem zapisu",
+        text: "Starejši nemški zapisi so slovenske priimke pisali po posluhu – <em>Artatsch</em> za Artač, <em>Schuster</em> za Šuster, <em>Wodnig</em> za Vodnik –, imena pa v nemški, italijanski ali madžarski obliki. Taki zapisi se zdaj uparijo z rodovniki, ki imajo slovenski zapis: <em>Franz Artatsch</em> z vojaškega seznama se pokaže med možnimi ujemanji osebe <em>France Artač</em>.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

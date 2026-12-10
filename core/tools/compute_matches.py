@@ -15,8 +15,10 @@ Triggered automatically by import_to_db.py; can also be run via trigger_matches.
 
 import argparse
 import hashlib
+import itertools
 import logging
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -100,6 +102,19 @@ NAME_SYNONYM_SCORE = 0.95  # s_name when two given names are known
 # same spelling. Slightly below 1.0 so exact agreement still ranks higher and
 # the identity-key floor (which demands s_name = 1.0) stays reserved for
 # exact name matches.
+SURNAME_SPELLING_SCORE = 0.90  # s_sur when two surnames are written
+# differently but read the same once German-style spelling is transliterated
+# (Artatsch/Artač, Schuster/Šuster, Wodnig/Vodnik — see surname_forms()).
+# Below NAME_SYNONYM_SCORE because the equivalence comes from spelling rules
+# rather than a curated list, and below 1.0 so the identity-key floor (which
+# demands s_sur = 1.0) stays reserved for identically written surnames.
+SURNAME_FORMS_MAX = 16  # most readings kept for one surname; a surname with
+# more falls back to the primary reading of its ambiguous letters.
+SURNAME_FORM_MIN_LEN = 3  # shorter forms ("wu" -> "vu") say too little
+SURNAME_FORMS_VERSION = 1  # bump when the surname_forms() rules change. It is
+# stamped into match_meta together with TRGM_THRESHOLD and
+# SURNAME_SPELLING_SCORE, so a bump rebuilds surname_forms and surname_pairs
+# from scratch on the next run.
 # --- precision gates (2026-09) ---
 # Applied to person pairs that already clear CONFIDENCE_MIN. Every rule was
 # measured first on hand-labelled samples with tools/audit_matches.py (which
@@ -172,7 +187,11 @@ def _apply_session_params(dbapi_conn, _record):
 # "Janez" — trigram similarity can't bridge those, so names are additionally
 # compared after canonicalising each token through this table (see
 # name_canon_text()). Key = canonical group name (Latin register form),
-# values = Latin/German/Slovene/Croatian variants and established folk forms.
+# values = Latin/German/Slovene/Croatian variants and established folk forms,
+# plus the Italian and Hungarian forms that administrations wrote for the same
+# people (Primorska 1918–43, Prekmurje before 1919) and the German forms of
+# 20th-century records (camp, military and occupation files write "Franz",
+# "Stanislaus", "Iwan" for a France, Stanko, Ivan).
 # Deliberately conservative: only well-documented register equivalences.
 # Mathias (matija) and Matthaeus (matevz) stay separate on purpose — priests
 # did conflate them, but merging them here would be a judgement call.
@@ -185,43 +204,47 @@ def _apply_session_params(dbapi_conn, _record):
 # so listing a name twice aborts the whole recompute.
 NAME_SYNONYM_GROUPS = {
     # male
-    "johannes": ["joannes", "johann", "hans", "janez", "ivan", "jan", "anze", "janko"],
-    "josephus": ["joseph", "josef", "jozef", "joze", "josip"],
-    "georgius": ["georg", "jurij", "juraj", "jure", "juri"],
-    "franciscus": ["franz", "franc", "francisek", "franjo", "frane", "fran", "franci", "francek"],
-    "antonius": ["anton", "antun", "ante", "tone", "toni", "tony", "anthony"],
-    "michael": ["mihael", "miha", "mihovil", "miho"],
+    "johannes": ["joannes", "johann", "johan", "hans", "janez", "ivan", "iwan", "jan", "anze", "janko",
+                 "giovanni", "janos"],
+    "josephus": ["joseph", "josef", "jozef", "joze", "josip", "giuseppe", "jozsef"],
+    "georgius": ["georg", "jurij", "juraj", "jure", "juri", "jur", "giorgio", "gyorgy"],
+    "franciscus": ["franz", "franc", "france", "francisek", "franjo", "frane", "fran", "franci", "francek",
+                   "francesco", "ferenc"],
+    "antonius": ["anton", "antun", "ante", "tone", "toni", "tony", "anthony", "antonio", "antal"],
+    "michael": ["mihael", "miha", "mihovil", "miho", "michele", "michal", "mihaly"],
     "jacobus": ["jacob", "jakob", "jaka", "jakov"],
-    "petrus": ["peter", "petar", "pero"],
-    "paulus": ["paul", "pavel", "pavao", "pavle"],
-    "andreas": ["andrej", "andrija", "andraz"],
-    "stephanus": ["stephan", "stefan", "stjepan", "stefi"],
-    "laurentius": ["lorenz", "lovrenc", "lovro", "lovre"],
+    "petrus": ["peter", "petar", "pero", "pietro"],
+    "paulus": ["paul", "pavel", "pavao", "pavle", "pawel", "paolo"],
+    "andreas": ["andrej", "andrija", "andraz", "andras", "endre"],
+    "stephanus": ["stephan", "stefan", "stjepan", "stefi", "stevan", "stefano", "istvan"],
+    "laurentius": ["lorenz", "lovrenc", "lovro", "lovre", "lorenzo"],
     "gregorius": ["gregor", "grega", "grgur", "grga"],
     "bartholomaeus": ["jernej", "bartol", "bartolomej"],
     "valentinus": ["valentin", "tine"],
-    "vincentius": ["vincenc", "vinko", "cene"],
-    "aloysius": ["alois", "alojz", "alojzij", "lojze", "vekoslav"],
-    "ignatius": ["ignaz", "ignac", "ignacij", "nace"],
-    "carolus": ["karl", "karel", "karol", "dragotin"],
-    "casparus": ["caspar", "kaspar", "gaspar", "gasper"],
+    "vincentius": ["vincenc", "vinko", "cene", "vinzenz", "vincenz", "vincenzo"],
+    # Luigi is the Italian form the registers used for Alojz(ij) (San Luigi
+    # Gonzaga = sv. Alojzij); Ludovico is the one that stands for Ludvik.
+    "aloysius": ["alois", "alojz", "alojzij", "alojzije", "lojze", "vekoslav", "luigi"],
+    "ignatius": ["ignaz", "ignatz", "ignac", "ignacij", "nace", "ignazio"],
+    "carolus": ["karl", "karel", "karol", "dragotin", "carlo", "karoly"],
+    "casparus": ["caspar", "kaspar", "gaspar", "gasper", "gaspare"],
     "primus": ["primoz"],
     "urbanus": ["urban"],
     "blasius": ["blaz", "vlaho"],
-    "nicolaus": ["nikolaj", "nikola", "miklavz", "niko", "miko"],
+    "nicolaus": ["nikolaus", "nikolaj", "nikola", "miklavz", "niko", "miko", "miklos"],
     "sebastianus": ["sebastian", "sebastjan", "sebastijan", "bostjan"],
     "christophorus": ["kristof", "kristofor"],
-    "thomas": ["tomaz", "tomo", "toma", "tomi"],
+    "thomas": ["tomaz", "tomas", "tomo", "toma", "tomi"],
     "martinus": ["martin"],
-    "leopoldus": ["leopold", "lavoslav", "polde"],
-    "theodorus": ["teodor", "todor", "bozidar"],
-    "ludovicus": ["ludwig", "ludvik", "ludovik", "ljudevit"],
-    "henricus": ["heinrich", "henrik", "hinko"],
+    "leopoldus": ["leopold", "lavoslav", "polde", "leopoldo"],
+    "theodorus": ["theodor", "teodor", "todor", "bozidar"],
+    "ludovicus": ["ludwig", "ludvik", "ludovik", "ljudevit", "lodovico", "lajos"],
+    "henricus": ["heinrich", "henrik", "hinko", "enrico"],
     "matthaeus": ["matevz", "matej", "matthaus"],
-    "mathias": ["matija", "matjaz"],
-    "florianus": ["florian", "florijan", "cvetko"],
+    "mathias": ["matthias", "matija", "matjaz", "matyas"],
+    "florianus": ["florian", "florijan", "cvetko", "floriano"],
     "vitus": ["vid", "vito"],
-    "augustus": ["august", "avgust"],
+    "augustus": ["august", "avgust", "augusto"],
     "augustinus": ["augustin", "avgustin"],
     "simon": ["simun", "sime"],
     # "lado" and "vlado" are one letter apart but land in different groups, on
@@ -229,10 +252,36 @@ NAME_SYNONYM_GROUPS = {
     # 71% Vladimir. Both carry some of the other name, so a Lado recorded for a
     # Vladimir (or vice versa) will lean the wrong way — the surname/date gates
     # are what keep that in check.
-    "ladislaus": ["ladislav", "vladislav", "lado"],
-    "vladimirus": ["vladimir", "vlado"],
+    "ladislaus": ["ladislav", "vladislav", "lado", "laszlo"],
+    "vladimirus": ["vladimir", "wladimir", "vlado", "vladimiro"],
+    # Names whose Slovene and German forms are too far apart for trigrams
+    # (stanislaus/stanko, ernst/ernest, eugen/evgen, felix/feliks all score
+    # below TRGM_THRESHOLD). Names written alike in both languages (Rudolf,
+    # Viktor, Albin, ...) need a group only for their Italian or folk forms.
+    "stanislaus": ["stanislav", "stanislaw", "stanislao", "stanko", "stane"],
+    "rudolphus": ["rudolf", "rodolfo", "rudi"],
+    "victor": ["viktor", "vittorio"],
+    "fridericus": ["friedrich", "friderik", "federico"],
+    "ferdinandus": ["ferdinand", "ferdinando", "ferdo"],
+    "maximilianus": ["maximilian", "maksimilijan", "max", "maks"],
+    "alexander": ["aleksander", "aleksandar", "alessandro", "sandor"],
+    "wilhelmus": ["wilhelm", "viljem", "vilim", "guglielmo"],
+    "cyrillus": ["cyril", "cyrill", "ciril", "cirillo"],
+    "wenceslaus": ["wenzel", "venceslav", "vaclav", "vencelj"],
+    "philippus": ["philipp", "filip", "filippo"],
+    "ernestus": ["ernst", "ernest", "ernesto"],
+    "eduardus": ["eduard", "edvard", "edoardo"],
+    "julius": ["julij", "giulio", "gyula"],
+    "eugenius": ["eugen", "evgen", "eugenio"],
+    "felix": ["feliks", "felice"],
+    "silvester": ["silwester", "silvestro"],
+    "albinus": ["albin", "albino"],
+    "marianus": ["marian", "marjan", "marijan"],
+    "bernardus": ["bernard", "bernhard", "bernardo"],
+    "otto": ["oton", "otton"],
+    "othmar": ["otmar"],
     # female
-    "maria": ["marija", "mica", "micka", "mina", "minka", "marica"],
+    "maria": ["marija", "marie", "mica", "micka", "mina", "minka", "marica"],
     "anna": ["ana", "anica", "ancka"],
     "johanna": ["johana", "ivana", "ivanka"],
     "catharina": ["katharina", "katarina", "kata", "katra", "katica"],
@@ -250,8 +299,8 @@ NAME_SYNONYM_GROUPS = {
     "helena": ["jelena", "jela"],
     "lucia": ["lucija", "lucka"],
     "apollonia": ["apolonija", "polona", "polonca"],
-    "francisca": ["franciska", "francka", "fanika"],
-    "josepha": ["jozefa", "josipa", "pepca"],
+    "francisca": ["franciska", "franziska", "frantiska", "francka", "fanika", "francesca"],
+    "josepha": ["jozefa", "josefa", "josipa", "pepca"],
     "rosalia": ["rozalija", "roza", "zalka"],
     "aloisia": ["alojzija", "lojzka"],
     "antonia": ["antonija", "toncka", "tona"],
@@ -259,10 +308,11 @@ NAME_SYNONYM_GROUPS = {
     "sophia": ["sofia", "sofija", "zofija", "zofka"],
     "susanna": ["susana", "suzana", "zuzana"],
     "caecilia": ["cecilija", "cilka"],
-    "theresia": ["terezija", "reza", "rezka"],
+    "theresia": ["terezija", "teresia", "terezia", "tereza", "reza", "rezka"],
     "ursula": ["urska", "ursa"],
     "dorothea": ["doroteja"],
     "christina": ["kristina"],
+    "ludmilla": ["ludmila", "ljudmila"],
 }
 
 # Seeds/refreshes the synonym machinery: the name_synonyms lookup table,
@@ -374,6 +424,102 @@ _LIST_MATCH_TEXT_SQL = text(r"""
     $$;
 """)
 
+# Spelling forms of a surname. German-language sources (Austrian registers and
+# army rolls, occupation and concentration-camp files) wrote Slovene surnames
+# by ear in German spelling: Artatsch for Artač, Schuster for Šuster, Wodnig
+# for Vodnik, Kraschowetz for Krašovec. Trigram similarity cannot bridge that
+# (artatsch/artac scores 0.36, zupantschitsch/zupancic 0.29), so such a
+# surname would never even become a candidate. surname_forms() transliterates
+# the spelling back into the plain folded form(s) the name can stand for, and
+# main() pairs two surnames that share a form (see _SURNAME_FORM_PAIRS_SQL).
+#
+# The rules work on FOLDED surnames, where č/š/ž are already c/s/z, so every
+# rule has to be safe on a Slovene-spelled name too. That is why:
+#   - only a surname showing a MARKER — a letter group Slovene spelling does
+#     not use (sch, tsch, tz, w, y, a doubled consonant, ...) — gets any forms
+#     at all; "kos", "zupan" or "kozar" produce none;
+#   - the ambiguous letters (German z = c, s before a vowel = z, ei = aj,
+#     u for v) are expanded only inside a surname that has a marker, and to
+#     BOTH readings — "suppan" gives supan and zupan;
+#   - "ck" counts only before a consonant or at the end: before a vowel it is
+#     far more often a folded Slovene "čk" (Mačkovšek is not Makovšek).
+# Each rule is (pattern, readings, marker); the first rule matching at a
+# position wins and the first reading is the primary one. None as a reading
+# means "as written".
+_SURNAME_FORM_RULES = [
+    (r"tsch", ("c",), True),  # č
+    (r"sch", ("s", "z"), True),  # š or ž
+    (r"(?<=i)(?:cs|ts)\b", ("c",), True),  # -ics / -its = -ič
+    (r"(?<=i)ch\b", ("h", "c"), True),  # -ich = -ih or (Italian-era) -ič
+    (r"(?<=n)igg?\b", ("ik", None), True),  # Carinthian -nig(g) = -nik
+    (r"tz|cz", ("c",), True),
+    (r"ck(?![aeiou])", ("k",), True),
+    (r"ch", ("h",), True),
+    (r"th", ("t",), True),
+    (r"w", ("v",), True),
+    (r"y", ("j", "i"), True),
+    (r"(?P<dbl>[bdfgklmnprst])(?P=dbl)", ("\\g<dbl>",), True),  # Pollak, Hoffmann
+    # --- ambiguous on their own: expanded only next to a marker ---
+    (r"z", ("c", "z"), False),
+    (r"(?<![^aeiou])s(?=[aeiou])", ("s", "z"), False),
+    (r"[ae]i", ("aj", None), False),  # Schneider = Šnajder, Weiss = Vajs
+    (r"(?<=[aeo])u(?=[^aeiou])", ("u", "v"), False),  # Paulitsch = Pavlič
+]
+_SURNAME_MARKER_RE = re.compile(
+    "|".join(f"(?:{p})" for p, _, marker in _SURNAME_FORM_RULES if marker)
+)
+_SURNAME_FORM_RULES = [(re.compile(p), r, m) for p, r, m in _SURNAME_FORM_RULES]
+
+
+def surname_forms(sur):
+    """Plain folded forms a German-style spelled surname can stand for.
+
+    `sur` is a folded surname (fold_text(): lowercase, accents stripped).
+    Returns a set of strings, never containing `sur` itself; empty when the
+    surname shows no marker of German-style spelling, which is the case for
+    the large majority.
+
+        surname_forms("artatsch")    == {"artac"}
+        surname_forms("kraschowetz") == {"krasovec", "krazovec"}
+        surname_forms("suppan")      == {"supan", "zupan"}
+        surname_forms("artac")       == set()
+    """
+    if not _SURNAME_MARKER_RE.search(sur):  # cheap exit for most surnames
+        return set()
+    tokens = []  # (readings, marker) per rule hit or plain letter
+    pos = 0
+    while pos < len(sur):
+        for pattern, readings, marker in _SURNAME_FORM_RULES:
+            m = pattern.match(sur, pos)
+            if m:
+                tokens.append(
+                    (tuple(m.group(0) if r is None else m.expand(r) for r in readings), marker)
+                )
+                pos = m.end()
+                break
+        else:
+            tokens.append(((sur[pos],), False))
+            pos += 1
+    if not any(marker for _, marker in tokens):
+        return set()
+
+    def count(toks):
+        n = 1
+        for readings, _ in toks:
+            n *= len(readings)
+        return n
+
+    # Too many readings: first drop the alternatives of the ambiguous letters,
+    # then of the markers themselves, keeping each one's primary reading.
+    if count(tokens) > SURNAME_FORMS_MAX:
+        tokens = [(r if marker else r[:1], marker) for r, marker in tokens]
+    if count(tokens) > SURNAME_FORMS_MAX:
+        tokens = [(r[:1], marker) for r, marker in tokens]
+    forms = {"".join(parts) for parts in itertools.product(*(r for r, _ in tokens))}
+    forms.discard(sur)
+    return {f for f in forms if len(f) >= SURNAME_FORM_MIN_LEN}
+
+
 # Global similar-surname pairs over the distinct folded-surname vocabulary,
 # maintained INCREMENTALLY: hundreds of contributors draw on essentially the
 # same national surname pool, so the per-job trigram self-join used to redo
@@ -381,8 +527,10 @@ _LIST_MATCH_TEXT_SQL = text(r"""
 # compares only surnames never seen before (not yet in surname_vocab) against
 # the full vocabulary; per-job sur_matches then reduces to plain equijoins.
 # Both orientations of every pair are stored so either side can drive the
-# join. A threshold stamp in match_meta invalidates the table when
-# TRGM_THRESHOLD changes.
+# join. A stamp in match_meta invalidates the tables when TRGM_THRESHOLD or
+# the spelling-form rules change.
+# surname_forms holds the output of surname_forms() for every vocabulary
+# surname that has any — the second source of pairs, maintained the same way.
 _SURNAME_PAIRS_DDL = text("""
     CREATE TABLE IF NOT EXISTS surname_vocab (sur TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS surname_pairs (
@@ -390,6 +538,11 @@ _SURNAME_PAIRS_DDL = text("""
         sur2  TEXT NOT NULL,
         s_sur REAL NOT NULL,
         PRIMARY KEY (sur1, sur2)
+    );
+    CREATE TABLE IF NOT EXISTS surname_forms (
+        form TEXT NOT NULL,
+        sur  TEXT NOT NULL,
+        PRIMARY KEY (form, sur)
     );
 """)
 
@@ -411,6 +564,37 @@ _SURNAME_PAIRS_INCREMENT_SQL = text("""
     SELECT sur2, sur1, s_sur FROM p
     WHERE sur2 NOT IN (SELECT sur FROM new_surs)
     ON CONFLICT (sur1, sur2) DO NOTHING
+""")
+
+# Spelling-form pairs for the surnames new to the vocabulary (run after their
+# forms were added to surname_forms and they themselves to surname_vocab):
+#   - a spelled-out surname against the plain surname one of its forms equals
+#     (artatsch -> artac), whichever of the two is the new one;
+#   - two spelled-out surnames sharing a form (kowatsch / kovatsch, wolf /
+#     wolff), which trigrams often miss as well.
+# Scored at a flat SURNAME_SPELLING_SCORE; a pair the trigram pass already
+# stored keeps the higher of the two scores. UNION (not UNION ALL) keeps the
+# rows distinct, which ON CONFLICT DO UPDATE requires within one statement.
+_SURNAME_FORM_PAIRS_SQL = text("""
+    WITH hits AS (
+        SELECT f.sur AS sur1, v.sur AS sur2
+        FROM surname_forms f
+        JOIN surname_vocab v ON v.sur = f.form
+        WHERE f.sur IN (SELECT sur FROM new_surs)
+           OR v.sur IN (SELECT sur FROM new_surs)
+        UNION
+        SELECT a.sur, b.sur
+        FROM surname_forms a
+        JOIN surname_forms b ON b.form = a.form AND b.sur <> a.sur
+        WHERE a.sur IN (SELECT sur FROM new_surs)
+           OR b.sur IN (SELECT sur FROM new_surs)
+    )
+    INSERT INTO surname_pairs (sur1, sur2, s_sur)
+    SELECT sur1, sur2, CAST(:score AS real) FROM hits
+    UNION
+    SELECT sur2, sur1, CAST(:score AS real) FROM hits
+    ON CONFLICT (sur1, sur2) DO UPDATE
+        SET s_sur = GREATEST(surname_pairs.s_sur, EXCLUDED.s_sur)
 """)
 
 # Global folded-surname frequency, rebuilt once per compute run (cheap: one
@@ -1470,23 +1654,33 @@ def main(workers=4):
 
     # Incremental surname-pair maintenance: trigram-compare only surnames the
     # vocabulary has never seen (first run: all of them) against the full
-    # vocabulary; per-job sur_matches then needs no similarity() at all.
+    # vocabulary, and pair them through their spelling forms; per-job
+    # sur_matches then needs no similarity() at all.
+    # The stamp keeps its historical key; its value now also carries the
+    # spelling-form rules, so a pre-forms table (stamped with the bare
+    # threshold) is rebuilt once and gains the spelling pairs for the whole
+    # existing vocabulary.
+    pairs_stamp = f"{TRGM_THRESHOLD}|forms{SURNAME_FORMS_VERSION}|{SURNAME_SPELLING_SCORE}"
     t_pairs = time.monotonic()
+    n_spelling = 0
     with engine.begin() as conn:
         conn.execute(_SURNAME_PAIRS_DDL)
-        stored_thresh = conn.execute(
+        stored_stamp = conn.execute(
             text("SELECT value FROM match_meta WHERE key = 'surname_pairs_threshold'")
         ).scalar()
-        if stored_thresh != str(TRGM_THRESHOLD):
-            if stored_thresh is not None:
-                log.info("TRGM_THRESHOLD changed — rebuilding surname_pairs from scratch...")
-            conn.execute(text("TRUNCATE surname_pairs, surname_vocab"))
+        if stored_stamp != pairs_stamp:
+            if stored_stamp is not None:
+                log.info(
+                    "TRGM_THRESHOLD or surname spelling rules changed — "
+                    "rebuilding surname_pairs from scratch..."
+                )
+            conn.execute(text("TRUNCATE surname_pairs, surname_vocab, surname_forms"))
             conn.execute(
                 text(
                     "INSERT INTO match_meta (key, value) VALUES ('surname_pairs_threshold', :v) "
                     "ON CONFLICT (key) DO UPDATE SET value = :v"
                 ),
-                {"v": str(TRGM_THRESHOLD)},
+                {"v": pairs_stamp},
             )
         conn.execute(text("""
             CREATE TEMP TABLE new_surs ON COMMIT DROP AS
@@ -1497,11 +1691,32 @@ def main(workers=4):
         if n_new:
             conn.execute(_SURNAME_PAIRS_INCREMENT_SQL)
             conn.execute(text("INSERT INTO surname_vocab SELECT sur FROM new_surs"))
+            # Spelling forms are computed here in Python — the rules are a
+            # tokenizer, not something worth writing in SQL — for the new
+            # surnames only; most have none.
+            form_rows = [
+                {"form": form, "sur": sur}
+                for sur in conn.execute(text("SELECT sur FROM new_surs")).scalars()
+                for form in sorted(surname_forms(sur))
+            ]
+            for i in range(0, len(form_rows), 10_000):
+                conn.execute(
+                    text(
+                        "INSERT INTO surname_forms (form, sur) VALUES (:form, :sur) "
+                        "ON CONFLICT DO NOTHING"
+                    ),
+                    form_rows[i:i + 10_000],
+                )
+            conn.execute(text("ANALYZE surname_forms"))
+            n_spelling = conn.execute(
+                _SURNAME_FORM_PAIRS_SQL, {"score": SURNAME_SPELLING_SCORE}
+            ).rowcount
             conn.execute(text("ANALYZE surname_pairs"))
         n_pairs = conn.execute(text("SELECT COUNT(*) FROM surname_pairs")).scalar()
     log.info(
         f"  surname_pairs ready in {time.monotonic()-t_pairs:.1f}s "
-        f"({n_new} new surname(s), {n_pairs} pairs total)"
+        f"({n_new} new surname(s), {n_spelling} spelling pair row(s) added or raised, "
+        f"{n_pairs} pairs total)"
     )
 
     log.info(

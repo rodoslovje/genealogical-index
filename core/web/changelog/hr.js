@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-10',
+    items: [
+      {
+        title: "Podudaranja prepoznaju imena u njemačkom zapisu",
+        text: "Stariji zapisi na njemačkom pisali su slovenska prezimena po sluhu – <em>Artatsch</em> za Artač, <em>Schuster</em> za Šuster, <em>Wodnig</em> za Vodnik – a imena u njemačkom, talijanskom ili mađarskom obliku. Takvi se zapisi sada uparuju s rodoslovnim stablima koja imaju slovenski zapis: <em>Franz Artatsch</em> s vojnog popisa pojavljuje se među mogućim podudaranjima osobe <em>France Artač</em>.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {
