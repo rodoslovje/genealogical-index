@@ -156,6 +156,8 @@ export default {
     icon_matricula_index: 'Index Matricula',
     icon_dlib: 'Bibliothèque numérique de Slovénie',
     icon_slovenska_biografija: 'Biographie slovène',
+    icon_arolsen: 'Document de camp de concentration',
+    icon_arolsen_search: 'Recherche du nom dans les archives (homonymes inclus)',
     icon_source: 'Source historique',
     icon_alt_surname: 'Noms alternatifs',
     icon_baptism: 'Baptême',
@@ -370,6 +372,8 @@ export default {
         <li><strong>📋</strong> – recensements (SIstory)</li>
         <li><strong>📰</strong> – Bibliothèque numérique de Slovénie (dLib)</li>
         <li><strong>📖</strong> – Biographie slovène (dictionnaire biographique)</li>
+        <li><strong>🗂</strong> – documents des camps de concentration (Arolsen Archives)</li>
+        <li><strong>🔎</strong> – recherche du nom dans les Arolsen Archives ; les résultats incluent des homonymes</li>
         <li><strong>📄</strong> – autres sources historiques (archives, sites de paroisses et de sociétés)</li>
       </ul>
       {source_marks}

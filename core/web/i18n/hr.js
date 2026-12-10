@@ -156,6 +156,8 @@ export default {
     icon_matricula_index: 'Matricula indeks',
     icon_dlib: 'Digitalna knjižnica Slovenije',
     icon_slovenska_biografija: 'Slovenska biografija',
+    icon_arolsen: 'Logorski dokument',
+    icon_arolsen_search: 'Pretraga imena u arhivu (i imenjaci)',
     icon_source: 'Povijesni izvor',
     icon_alt_surname: 'Druga prezimena',
     icon_baptism: 'Krštenje',
@@ -370,6 +372,8 @@ export default {
         <li><strong>📋</strong> – popisi stanovništva (SIstory)</li>
         <li><strong>📰</strong> – Digitalna knjižnica Slovenije (dLib)</li>
         <li><strong>📖</strong> – Slovenska biografija (biografski leksikon)</li>
+        <li><strong>🗂</strong> – dokumenti koncentracijskih logora (Arolsen Archives)</li>
+        <li><strong>🔎</strong> – pretraga imena u arhivu Arolsen Archives; među rezultatima su i imenjaci</li>
         <li><strong>📄</strong> – ostali povijesni izvori (arhivi, župne i društvene mrežne stranice)</li>
       </ul>
       {source_marks}

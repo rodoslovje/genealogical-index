@@ -54,6 +54,11 @@ export function formatLinks(links, diffAgainst, markAdd = true) {
     } else if (url.includes('slovenska-biografija.si')) {
       icon = '📖';
       titleText = t('icon_slovenska_biografija');
+    } else if (url.includes('collections.arolsen-archives.org')) {
+      // A name search is not a document: its results also list namesakes.
+      const isSearch = url.includes('/search?');
+      icon = isSearch ? '🔎' : '🗂';
+      titleText = t(isSearch ? 'icon_arolsen_search' : 'icon_arolsen');
     }
 
     try {
