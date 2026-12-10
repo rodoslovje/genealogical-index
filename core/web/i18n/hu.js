@@ -313,7 +313,7 @@ export default {
     help_source_marks: `<p>A <em>Forrás</em> oszlopban a név utáni jel mutatja, milyen típusú forrásból származik a rekord — ugyanazok a típusok, amelyekre a keresés is korlátozható:</p>`,
     help_source_mark_matricula: `<li><strong>⛪</strong> – <em>Matricula index</em>: a Matricula Online beszkennelt anyakönyveiből indexelt rekordok</li>`,
     help_source_mark_geneanet: `<li><strong>🪦</strong> – <em>Geneanet temetők</em>: sírkövekről rögzített rekordok</li>`,
-    help_source_mark_military: `<li><strong>🎖</strong> – <em>Katonai forrásanyagok</em>: háborús áldozatok rekordjai</li>`,
+    help_source_mark_military: `<li><strong>🎖</strong> – <em>Katonai forrásanyagok</em>: háborús áldozatok és koncentrációs tábori foglyok rekordjai</li>`,
     help_source_mark_tree: `<li><strong>nincs jel</strong> – a genealógus saját családfája</li>`,
     help_source_type_item: `<li><strong>Forrás:</strong> A keresőmezőbe egy vagy több forrás nevét is beírhatja, vesszővel elválasztva. A mellette lévő legördülő menü segítségével a keresést egy adott forrástípusra is korlátozhatja: <em>Családfák</em>, <em>Anyakönyvek (Matricula)</em>, <em>Temetők (Geneanet)</em> vagy <em>Katonai forrásanyagok</em> (alapértelmezés szerint minden forrás szerepel).</li>`,
     help_matricula_cols: ` Ha a forrás több helyről szolgáltat adatokat (saját családfa, Matricula index, Geneanet temetők…), a táblázat az <em>Összesen</em> oszlop mellett forrásonként egy-egy oszlopot mutat.`,

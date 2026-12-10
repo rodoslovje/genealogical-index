@@ -313,7 +313,7 @@ export default {
     help_source_marks: `<p>Dans la colonne <em>Source</em>, une marque après le nom indique de quel type de source provient l'enregistrement — les mêmes types auxquels la recherche peut être restreinte :</p>`,
     help_source_mark_matricula: `<li><strong>⛪</strong> – <em>Index Matricula</em> : enregistrements indexés à partir des registres paroissiaux numérisés sur Matricula Online</li>`,
     help_source_mark_geneanet: `<li><strong>🪦</strong> – <em>Cimetières Geneanet</em> : enregistrements relevés sur les pierres tombales</li>`,
-    help_source_mark_military: `<li><strong>🎖</strong> – <em>Sources militaires</em> : enregistrements de victimes de guerre</li>`,
+    help_source_mark_military: `<li><strong>🎖</strong> – <em>Sources militaires</em> : enregistrements de victimes de guerre et de détenus des camps de concentration</li>`,
     help_source_mark_tree: `<li><strong>aucune marque</strong> – l'arbre généalogique personnel du généalogiste</li>`,
     help_source_type_item: `<li><strong>Source :</strong> Dans le champ de recherche, vous pouvez saisir le nom d'une ou de plusieurs sources, séparées par des virgules. Le menu déroulant situé à côté permet également de restreindre la recherche à un type de source précis : <em>Arbres généalogiques</em>, <em>Registres paroissiaux (Matricula)</em>, <em>Cimetières (Geneanet)</em> ou <em>Sources militaires</em> (toutes les sources sont incluses par défaut).</li>`,
     help_matricula_cols: ` Si la source fournit des données provenant de plusieurs origines (son propre arbre, l'index Matricula, les cimetières Geneanet…), la grille affiche une colonne <em>Total</em> suivie d'une colonne par origine.`,

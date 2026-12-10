@@ -312,7 +312,7 @@ export default {
     help_source_marks: `<p>V stolpcu <em>Vir</em> oznaka za imenom pove, iz katere vrste vira je zapis — to so iste vrste, na katere lahko omejite iskanje:</p>`,
     help_source_mark_matricula: `<li><strong>⛪</strong> – <em>Matricula indeks</em>: zapisi, indeksirani iz skeniranih matičnih knjig na Matricula Online</li>`,
     help_source_mark_geneanet: `<li><strong>🪦</strong> – <em>Geneanet pokopališča</em>: zapisi z nagrobnikov</li>`,
-    help_source_mark_military: `<li><strong>🎖</strong> – <em>Vojaški viri</em>: zapisi o žrtvah vojn</li>`,
+    help_source_mark_military: `<li><strong>🎖</strong> – <em>Vojaški viri</em>: zapisi o žrtvah vojn in internirancih koncentracijskih taborišč</li>`,
     help_source_mark_tree: `<li><strong>brez oznake</strong> – rodoslovčevo lastno družinsko drevo</li>`,
     help_source_type_item: `<li><strong>Vir:</strong> V iskalno polje lahko vnesete naziv enega ali več virov, ločenih z vejico. S spustnim menijem poleg njega lahko iskanje omejite tudi na določen tip vira: <em>Družinska drevesa</em>, <em>Matične knjige (Matricula)</em>, <em>Pokopališča (Geneanet)</em> ali <em>Vojaški viri</em> (privzeto so vključeni vsi viri).</li>`,
     help_matricula_cols: ` Če vir prispeva podatke iz več virov (lastno družinsko drevo, Matricula indeks, Geneanet pokopališča…), mreža poleg stolpca <em>Skupaj</em> prikaže še po en stolpec za vsak vir.`,
