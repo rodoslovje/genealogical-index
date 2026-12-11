@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-11',
+    items: [
+      {
+        title: "Az egyezések felismerik a helységet idegen vagy korábbi nevén is",
+        text: "A régi iratok Ljubljanát <em>Laibach</em> vagy <em>Lubiana</em>, Ptujt <em>Pettau</em> néven írták, a családfák pedig különbözőképpen teszik hozzá a helyhez az országot vagy a házszámot. A lehetséges egyezések ezeket mostantól egy helynek tekintik: a <em>Laibach</em>, a <em>Ljubljana, Slovenija</em> és a <em>Ljubljana</em> megegyezik, így az a rekord, amelyben a hely német, olasz vagy magyar alakban szerepel, alátámasztja az egyezést, ahelyett hogy ellene szólna.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

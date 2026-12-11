@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-11',
+    items: [
+      {
+        title: "Podudaranja prepoznaju mjesto pod stranim ili nekadašnjim imenom",
+        text: "Stari zapisi pisali su Ljubljanu kao <em>Laibach</em> ili <em>Lubiana</em>, a Ptuj kao <em>Pettau</em>, dok rodoslovna stabla mjestu na različite načine dodaju državu ili kućni broj. Moguća podudaranja to sada smatraju jednim mjestom: <em>Laibach</em>, <em>Ljubljana, Slovenija</em> i <em>Ljubljana</em> se podudaraju, pa zapis s mjestom u njemačkom, talijanskom ili mađarskom obliku podupire podudaranje umjesto da mu se protivi.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

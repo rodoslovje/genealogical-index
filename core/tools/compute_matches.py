@@ -66,6 +66,13 @@ ALT_SURNAME_PENALTY = 0.85  # multiplier applied to s_sur when the surname match
 # involves an alt_surname (a recorded married/maiden/alternate name) on either
 # side rather than both sides' primary surname_fold — a surname-altsurname hit
 # is weaker corroboration than a surname-surname one.
+PLACE_SAME_SCORE = 0.95  # place score when two places are written differently
+# but consist of the same names once place_parts() has normalised them
+# ("Laibach" vs "Ljubljana, Slovenija"). Slightly below 1.0, like
+# NAME_SYNONYM_SCORE, so identically written places still rank higher.
+PLACE_PART_SCORE = 0.90  # place score when one record's place names are all
+# among the other's ("Ljubljana" vs "Moste, Ljubljana"): the same place at a
+# coarser grain.
 MAX_LIFESPAN = 110  # years. A pair implying one person lived longer than this
 # (one record's birth year vs the other record's death year) is rejected.
 # Catches same-name father/son and grandfather/grandson pairs where each
@@ -90,11 +97,11 @@ FILL_BATCH_ROWS = 100_000  # rows per transaction when filling the precomputed
 # up. With batches, a killed run loses at most one batch: full recomputes
 # checkpoint their position in match_meta, incremental fills are driven by
 # the birth_q/marriage_q NULL markers.
-MATCH_COLUMN_SCHEMA_VERSION = 1  # bump when the definition of any
+MATCH_COLUMN_SCHEMA_VERSION = 2  # bump when the definition of any
 # precomputed match column changes (name_canon_text(), list_match_text(),
-# date_qualifier(), the *_full_date normalisation, ...) — it is hashed into
-# the match_meta version stamp, so bumping forces a full recompute of the
-# precomputed columns on the next run.
+# place_parts(), date_qualifier(), the *_full_date normalisation, ...) — it
+# is hashed into the match_meta version stamp, so bumping forces a full
+# recompute of the precomputed columns on the next run.
 NAME_SYNONYM_SCORE = 0.95  # s_name when two given names are known
 # cross-language forms of the same name (Johannes/Janez/Ivan) rather than the
 # same spelling. Slightly below 1.0 so exact agreement still ranks higher and
@@ -292,6 +299,241 @@ _NAME_CANON_SETUP_SQL = text(r"""
     $$;
 """)
 
+# Place-name equivalence groups: the Slovene name of a place and the names
+# other administrations gave it. A baptism entered at "Laibach" or "Pettau"
+# is the same event a tree records at "Ljubljana" or "Ptuj", and trigrams
+# cannot tell (ljubljana/laibach scores 0.06). Key = the name as trees write
+# it today, values = historical German, Italian and Hungarian names, and
+# Slovene names from before a renaming (Guštanj, Rihemberk, Marenberg).
+# Written as people write them; place_part_norm() folds both sides, so
+# "Großlupp" also covers "Grosslupp" and "GROSSLUPP".
+# The same rule as for given names: only unambiguous names. Left out on
+# purpose are names that several places carry — Marburg (an der Lahn), Stein,
+# Neustadtl, Lichtenwald, Schönstein, Friedau, Kronau, Reifnitz, Treffen,
+# Rann, Assling (Jesenice, and a village in East Tyrol that the index has
+# too) — and Slovene names of foreign cities that are also Slovenian
+# villages: Gradec (Graz), Gorica (Gorizia), Videm (Udine), Reka (Rijeka).
+# Dunaj is the one exception: a hamlet near Krško carries the name too, but
+# it is the everyday Slovene name of Vienna. A variant may appear in exactly
+# one group — place_synonyms.variant is a PRIMARY KEY, as with name_synonyms.
+PLACE_SYNONYM_GROUPS = {
+    # Slovenian places: historical German, Italian and Hungarian names, and
+    # Slovene names in use before a renaming.
+    "Ajdovščina": ["Haidenschaft", "Aidussina"],
+    "Anhovo": ["Salona d'Isonzo"],
+    "Beltinci": ["Belatinc"],
+    "Bled": ["Veldes"],
+    "Bohinjska Bistrica": ["Wocheiner Feistritz"],
+    "Borovnica": ["Franzdorf"],
+    "Bovec": ["Flitsch", "Plezzo"],
+    "Branik": ["Rihemberk", "Rifembergo"],
+    "Breginj": ["Bergogna"],
+    "Celje": ["Cilli"],
+    "Cerklje na Gorenjskem": ["Zirklach"],
+    "Cerknica": ["Zirknitz"],
+    "Cerkno": ["Circhina"],
+    "Col": ["Zolla"],
+    "Čepovan": ["Chiapovano"],
+    "Črniče": ["Cernizza"],
+    "Črnomelj": ["Tschernembl"],
+    "Dekani": ["Villa Decani"],
+    "Divača": ["Divaccia"],
+    "Dobrovo": ["Castel Dobra"],
+    "Domžale": ["Domschale"],
+    "Dornberk": ["Montespino"],
+    "Dravograd": ["Unterdrauburg"],
+    "Fram": ["Frauheim"],
+    "Gornja Radgona": ["Oberradkersburg"],
+    "Grosuplje": ["Großlupp"],
+    "Hrastnik": ["Hrastnigg"],
+    "Idrija": ["Idria"],
+    "Ilirska Bistrica": ["Illyrisch Feistritz", "Villa del Nevoso"],
+    "Izola": ["Isola d'Istria"],
+    "Kal nad Kanalom": ["Cal di Canale"],
+    "Kamna Gorica": ["Steinbüchel"],
+    "Kamnik": ["Stein in Krain"],
+    "Kanal": ["Canale d'Isonzo"],
+    "Kobarid": ["Karfreit", "Caporetto"],
+    "Kočevje": ["Gottschee"],
+    "Kojsko": ["Quisca"],
+    "Komen": ["Comeno"],
+    "Koper": ["Capodistria", "Capo d'Istria"],
+    "Koroška Bela": ["Karner Vellach"],
+    "Kostanjevica na Krki": ["Landstraß"],
+    "Kozje": ["Drachenburg"],
+    "Kranj": ["Krainburg"],
+    "Kropa": ["Kropp"],
+    "Krško": ["Gurkfeld"],
+    "Laško": ["Tüffer"],
+    "Lendava": ["Alsólendva", "Lendva"],
+    "Lesce": ["Lees"],
+    "Litija": ["Littai"],
+    "Ljubljana": ["Laibach", "Lubiana"],
+    "Ljutomer": ["Luttenberg"],
+    "Logatec": ["Loitsch", "Longatico"],
+    "Marezige": ["Maresego"],
+    "Maribor": ["Marburg an der Drau", "Marburg a. d. Drau", "Marburg a. Drau"],
+    "Medvode": ["Zwischenwässern"],
+    "Mengeš": ["Mannsburg"],
+    "Metlika": ["Möttling"],
+    "Mežica": ["Mieß", "Mießdorf"],
+    "Miren": ["Merna"],
+    "Mokronog": ["Nassenfuß"],
+    "Moravče": ["Moräutsch"],
+    "Most na Soči": ["Santa Lucia d'Isonzo"],
+    "Mozirje": ["Praßberg"],
+    "Murska Sobota": ["Muraszombat"],
+    "Muta": ["Hohenmauthen"],
+    "Novo mesto": ["Rudolfswert", "Rudolfswerth"],
+    "Odranci": ["Adorjánfalva"],
+    "Piran": ["Pirano"],
+    "Pivka": ["San Pietro del Carso"],
+    "Poljčane": ["Pöltschach"],
+    "Portorož": ["Portorose"],
+    "Postojna": ["Adelsberg", "Postumia"],
+    "Pragersko": ["Pragerhof"],
+    "Prevalje": ["Prävali"],
+    "Ptuj": ["Pettau"],
+    "Radlje ob Dravi": ["Mahrenberg", "Marenberg"],
+    "Radovljica": ["Radmannsdorf"],
+    "Ravne na Koroškem": ["Guštanj"],
+    "Renče": ["Ranziano"],
+    "Rogaška Slatina": ["Rohitsch-Sauerbrunn"],
+    "Rogatec": ["Rohitsch"],
+    "Semič": ["Semitsch"],
+    "Senožeče": ["Senosetsch", "Senosecchia"],
+    "Sežana": ["Sesana"],
+    "Slovenj Gradec": ["Windischgraz", "Windischgrätz"],
+    "Slovenska Bistrica": ["Windisch-Feistritz", "Windischfeistritz"],
+    "Slovenske Konjice": ["Gonobitz"],
+    "Smlednik": ["Flödnig"],
+    "Solkan": ["Salcano"],
+    "Stična": ["Sittich"],
+    "Škofja Loka": ["Bischoflack"],
+    "Štanjel": ["San Daniele del Carso"],
+    "Tolmin": ["Tolmein", "Tolmino"],
+    "Trbovlje": ["Trifail"],
+    "Tržič": ["Neumarktl"],
+    "Turjak": ["Auersperg"],
+    "Turnišče": ["Bántornya"],
+    "Velenje": ["Wöllan"],
+    "Velike Lašče": ["Großlaschitz"],
+    "Veržej": ["Wernsee"],
+    "Vipava": ["Wippach", "Vipacco"],
+    "Vipolže": ["Vipulzano"],
+    "Višnja Gora": ["Weixelburg"],
+    "Vogrsko": ["Villa Montevecchio"],
+    "Vrhnika": ["Oberlaibach"],
+    "Vuzenica": ["Saldenhofen"],
+    "Zagorje ob Savi": ["Sagor"],
+    "Žalec": ["Sachsenfeld"],
+    "Železniki": ["Eisnern"],
+    "Žerjav": ["Scheriau"],
+    "Žiri": ["Sairach"],
+    "Žužemberk": ["Seisenberg"],
+    # Cities abroad that Slovene trees name in Slovene.
+    "Dunaj": ["Wien", "Vienna", "Bécs"],
+    "Trst": ["Triest", "Trieste"],
+    "Celovec": ["Klagenfurt"],
+    "Beljak": ["Villach"],
+    "Zagreb": ["Agram"],
+    "Pula": ["Pulj", "Pola"],
+    "Rijeka": ["Fiume"],
+    "Gorizia": ["Görz"],
+    "Budimpešta": ["Budapest"],
+    "Praga": ["Prag", "Praha", "Prague"],
+    "Benetke": ["Venedig", "Venezia", "Venice"],
+    "Pliberk": ["Bleiburg"],
+    "Velikovec": ["Völkermarkt"],
+    "Trbiž": ["Tarvis", "Tarvisio"],
+    "Čedad": ["Cividale", "Cividale del Friuli"],
+}
+
+# Countries, historical lands and the words for a form of state. They say
+# nothing about WHICH place is meant, so they are dropped from a place before
+# comparing: "Ljubljana, Slovenija" and "Ljubljana" are the same place, and
+# "Slovenija" alone neither agrees with nor contradicts "Ljubljana". A part
+# made only of these words is dropped as well ("Slovenija EU", "Kraljevina
+# Jugoslavija", "Herzogtum Krain"). Folded by place_part_norm() like the
+# groups above.
+PLACE_GENERIC_TERMS = [
+    "Slovenija", "Slovenia", "Slowenien", "Jugoslavija", "Jugoslavia", "Yugoslavia", "Jugoslawien",
+    "Avstrija", "Austria", "Österreich", "Avstro-Ogrska", "Österreich-Ungarn", "Austria-Hungary",
+    "Italija", "Italia", "Italy", "Italien", "Hrvaška", "Hrvatska", "Croatia", "Kroatien",
+    "Madžarska", "Magyarország", "Hungary", "Ungarn", "Nemčija", "Deutschland", "Germany",
+    "ZDA", "USA", "Amerika", "America", "EU", "Evropa", "Europa", "Europe",
+    "Kranjska", "Krain", "Carniola", "Štajerska", "Steiermark", "Styria", "Untersteiermark",
+    "Spodnja Štajerska", "Koroška", "Kärnten", "Carinthia", "Primorska", "Küstenland", "Litorale",
+    "Gorenjska", "Oberkrain", "Dolenjska", "Unterkrain", "Notranjska", "Innerkrain",
+    "Prekmurje", "Bela krajina", "Istra", "Istria", "Istrien", "Tirolska", "Tirol",
+    "Dravska banovina", "SHS", "SFRJ",
+    "Kraljevina", "Republika", "Vojvodina", "Nadvojvodina", "Königreich", "Herzogtum", "Republik",
+]
+
+# Place machinery. A place is free text — "Ljubljana", "Ljubljana, Slovenija",
+# "Vorstadt 37, Laibach (St. Peter)" — and comparing the whole strings by
+# trigrams scored the same town at 0.50, 0.06 or less. Two functions reduce a
+# place to the names it consists of:
+#   place_part_norm(t)  one part of a place: folded, house numbers and
+#                       punctuation removed ("Borovci 46" -> "borovci",
+#                       "h. št. 12" -> "")
+#   place_parts(t)      the place split at commas, brackets, slashes and
+#                       spaced dashes; every part normalised and translated
+#                       through place_synonyms; countries and lands
+#                       (place_generic) dropped; sorted, duplicates removed.
+#                       NULL when no place name is left.
+# Only a WHOLE part is translated: "Laibach" and "Laibach 20" become
+# ljubljana, "St. Veit bei Laibach" stays what it is.
+# place_parts() is STABLE (reads the two tables), so its result is stored in
+# real columns by _run_fill(), like name_canon.
+_PLACE_SETUP_SQL = text(r"""
+    CREATE TABLE IF NOT EXISTS place_synonyms (
+        variant TEXT PRIMARY KEY,
+        canon   TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS place_generic (term TEXT PRIMARY KEY);
+
+    CREATE OR REPLACE FUNCTION place_part_norm(t text) RETURNS text
+        LANGUAGE sql IMMUTABLE PARALLEL SAFE AS
+    $$
+    SELECT btrim(regexp_replace(
+        regexp_replace(
+            fold_text(t),
+            -- "h. št. 46", "Nr. 5", then bare house numbers ("46", "12a")
+            '\m((h|his|hisna)\M\W*)?(st|stev|stevilka|nr|no|hst)\M\W*[0-9]+[a-z]?\M|\m[0-9]+[a-z]?\M',
+            ' ', 'g'),
+        '[^a-z]+', ' ', 'g'))
+    $$;
+
+    -- PL/pgSQL, not SQL: one aggregate query over the parts costs three times
+    -- as much per call as this loop of indexed lookups (measured), and the
+    -- function runs once per place of every row.
+    CREATE OR REPLACE FUNCTION place_parts(t text) RETURNS text[]
+        LANGUAGE plpgsql STABLE STRICT PARALLEL SAFE AS
+    $$
+    DECLARE
+        raw text; part text; canon text; res text[] := '{}';
+    BEGIN
+        FOREACH raw IN ARRAY regexp_split_to_array(t, '[][,;/()"„“”«»]+|\s+[-–—]\s+') LOOP
+            part := place_part_norm(raw);
+            CONTINUE WHEN part = '';
+            SELECT ps.canon INTO canon FROM place_synonyms ps WHERE ps.variant = part;
+            IF FOUND THEN part := canon; END IF;
+            -- generic: a listed term ("bela krajina") ...
+            CONTINUE WHEN EXISTS (SELECT 1 FROM place_generic g WHERE g.term = part);
+            -- ... or nothing but listed words ("slovenija eu")
+            CONTINUE WHEN position(' ' in part) > 0 AND NOT EXISTS (
+                SELECT 1 FROM unnest(string_to_array(part, ' ')) w(word)
+                WHERE NOT EXISTS (SELECT 1 FROM place_generic g WHERE g.term = w.word));
+            IF NOT part = ANY(res) THEN res := res || part; END IF;
+        END LOOP;
+        IF cardinality(res) = 0 THEN RETURN NULL; END IF;
+        IF cardinality(res) = 1 THEN RETURN res; END IF;
+        RETURN ARRAY(SELECT x FROM unnest(res) x ORDER BY x);
+    END
+    $$;
+""")
+
 # Precomputed match columns. The hot candidate join used to evaluate
 # date_qualifier()/has_day_precision() (regexes) and list_match_text()
 # (JSONB rebuild) once per CANDIDATE PAIR — a person joined against 500
@@ -301,6 +543,7 @@ _NAME_CANON_SETUP_SQL = text(r"""
 #   *_full_date       lower(trim(date)) when day-precise, else NULL —
 #                     full_*_match becomes a plain equality
 #   *_match_text      list_match_text() of the JSONB list
+#   *_place_parts     place_parts() of the place
 # birth_q/marriage_q double as the "row is filled in" marker (they are
 # never NULL after a fill), so the incremental backfill only touches
 # freshly imported rows.
@@ -316,7 +559,9 @@ _MATCH_COLUMNS_DDL = text("""
         ADD COLUMN IF NOT EXISTS birth_full_date TEXT,
         ADD COLUMN IF NOT EXISTS death_full_date TEXT,
         ADD COLUMN IF NOT EXISTS parents_match_text TEXT,
-        ADD COLUMN IF NOT EXISTS partners_match_text TEXT;
+        ADD COLUMN IF NOT EXISTS partners_match_text TEXT,
+        ADD COLUMN IF NOT EXISTS birth_place_parts TEXT[],
+        ADD COLUMN IF NOT EXISTS death_place_parts TEXT[];
     ALTER TABLE families
         ADD COLUMN IF NOT EXISTS husband_name_canon TEXT,
         ADD COLUMN IF NOT EXISTS wife_name_canon TEXT,
@@ -324,7 +569,8 @@ _MATCH_COLUMNS_DDL = text("""
         ADD COLUMN IF NOT EXISTS marriage_full_date TEXT,
         ADD COLUMN IF NOT EXISTS husband_parents_match_text TEXT,
         ADD COLUMN IF NOT EXISTS wife_parents_match_text TEXT,
-        ADD COLUMN IF NOT EXISTS children_match_text TEXT;
+        ADD COLUMN IF NOT EXISTS children_match_text TEXT,
+        ADD COLUMN IF NOT EXISTS marriage_place_parts TEXT[];
 """)
 
 # Extracts a canonical plain-text form of a parents/partners/children JSONB
@@ -472,13 +718,38 @@ _PERSON_INSERT = text(r"""
             CASE WHEN p1.name_fold = p2.name_fold AND p1.name_fold <> '' THEN 1.0
                  WHEN p1.name_canon = p2.name_canon AND p1.name_canon <> '' THEN :name_syn_score
                  ELSE similarity(p1.name_fold, p2.name_fold) END AS s_name,
+            -- Places written differently are compared by the names they
+            -- consist of (the precomputed *_place_parts, see place_parts()):
+            -- the same names on both sides is the same place however it was
+            -- written ("Laibach" / "Ljubljana, Slovenija"); one side's names
+            -- all among the other's is the same place at a coarser grain
+            -- ("Ljubljana" / "Moste, Ljubljana"); anything else falls back
+            -- to trigram similarity of the names. A place with no name left
+            -- (only a country or land) has NULL parts: against a named place
+            -- the result is NULL — "Slovenija" neither confirms nor
+            -- contradicts "Ljubljana", the same as a missing place — and two
+            -- such places are compared as whole strings, as before.
             CASE WHEN COALESCE(p1.place_of_birth,'') != ''
                       AND COALESCE(p2.place_of_birth,'') != ''
-                 THEN CASE WHEN p1.place_of_birth = p2.place_of_birth THEN 1.0 ELSE similarity(p1.place_of_birth, p2.place_of_birth) END
+                 THEN CASE WHEN p1.place_of_birth = p2.place_of_birth THEN 1.0
+                           WHEN p1.birth_place_parts IS NULL AND p2.birth_place_parts IS NULL
+                                THEN similarity(p1.place_of_birth, p2.place_of_birth)
+                           WHEN p1.birth_place_parts = p2.birth_place_parts THEN :place_same_score
+                           WHEN p1.birth_place_parts <@ p2.birth_place_parts
+                             OR p2.birth_place_parts <@ p1.birth_place_parts THEN :place_part_score
+                           ELSE similarity(array_to_string(p1.birth_place_parts, ', '),
+                                           array_to_string(p2.birth_place_parts, ', ')) END
                  ELSE NULL END AS s_bplace,
             CASE WHEN COALESCE(p1.place_of_death,'') != ''
                       AND COALESCE(p2.place_of_death,'') != ''
-                 THEN CASE WHEN p1.place_of_death = p2.place_of_death THEN 1.0 ELSE similarity(p1.place_of_death, p2.place_of_death) END
+                 THEN CASE WHEN p1.place_of_death = p2.place_of_death THEN 1.0
+                           WHEN p1.death_place_parts IS NULL AND p2.death_place_parts IS NULL
+                                THEN similarity(p1.place_of_death, p2.place_of_death)
+                           WHEN p1.death_place_parts = p2.death_place_parts THEN :place_same_score
+                           WHEN p1.death_place_parts <@ p2.death_place_parts
+                             OR p2.death_place_parts <@ p1.death_place_parts THEN :place_part_score
+                           ELSE similarity(array_to_string(p1.death_place_parts, ', '),
+                                           array_to_string(p2.death_place_parts, ', ')) END
                  ELSE NULL END AS s_dplace,
             -- *_match_text: list_match_text() of the JSONB list, precomputed
             -- per row by main(). Just the folded, sorted person names, so
@@ -886,9 +1157,17 @@ _FAMILY_INSERT = text(r"""
                            WHEN f1.wife_name_canon <> '' AND f1.wife_name_canon = f2.wife_name_canon THEN :name_syn_score
                            ELSE similarity(f1.wife_name_fold, f2.wife_name_fold) END
                  ELSE NULL END AS s_wname,
+            -- Compared by place names, as in the persons query.
             CASE WHEN COALESCE(f1.place_of_marriage,'') != ''
                       AND COALESCE(f2.place_of_marriage,'') != ''
-                 THEN CASE WHEN f1.place_of_marriage = f2.place_of_marriage THEN 1.0 ELSE similarity(f1.place_of_marriage, f2.place_of_marriage) END
+                 THEN CASE WHEN f1.place_of_marriage = f2.place_of_marriage THEN 1.0
+                           WHEN f1.marriage_place_parts IS NULL AND f2.marriage_place_parts IS NULL
+                                THEN similarity(f1.place_of_marriage, f2.place_of_marriage)
+                           WHEN f1.marriage_place_parts = f2.marriage_place_parts THEN :place_same_score
+                           WHEN f1.marriage_place_parts <@ f2.marriage_place_parts
+                             OR f2.marriage_place_parts <@ f1.marriage_place_parts THEN :place_part_score
+                           ELSE similarity(array_to_string(f1.marriage_place_parts, ', '),
+                                           array_to_string(f2.marriage_place_parts, ', ')) END
                  ELSE NULL END AS s_place,
             -- Precomputed names-only list columns — see the persons query.
             CASE WHEN f1.husband_parents_match_text IS NOT NULL AND f2.husband_parents_match_text IS NOT NULL
@@ -1168,6 +1447,8 @@ def process_job(contrib_a, contrib_b, pg_parallel=PG_PARALLEL_WORKERS):
         "alt_surname_penalty": ALT_SURNAME_PENALTY,
         "max_lifespan": MAX_LIFESPAN,
         "name_syn_score": NAME_SYNONYM_SCORE,
+        "place_same_score": PLACE_SAME_SCORE,
+        "place_part_score": PLACE_PART_SCORE,
         # precision gates (person pairs only; the family statement ignores them)
         "agree": AGREE,
         "partner_agree": PARTNER_AGREE,
@@ -1372,9 +1653,17 @@ def main(workers=4):
         for canon, variants in NAME_SYNONYM_GROUPS.items()
         for v in sorted(set(variants) | {canon})
     ]
+    place_rows = [
+        {"variant": v, "canon": canon}
+        for canon, variants in PLACE_SYNONYM_GROUPS.items()
+        for v in sorted(set(variants))
+    ]
+    generic_rows = [{"term": t} for t in sorted(set(PLACE_GENERIC_TERMS))]
     match_version = hashlib.sha1(
         repr((MATCH_COLUMN_SCHEMA_VERSION,
-              sorted((r["variant"], r["canon"]) for r in syn_rows))).encode()
+              sorted((r["variant"], r["canon"]) for r in syn_rows),
+              sorted((r["variant"], r["canon"]) for r in place_rows),
+              [r["term"] for r in generic_rows])).encode()
     ).hexdigest()[:12]
     persons_fill = (
         "UPDATE persons SET "
@@ -1384,7 +1673,9 @@ def main(workers=4):
         "birth_full_date = CASE WHEN has_day_precision(date_of_birth) THEN lower(trim(date_of_birth)) END, "
         "death_full_date = CASE WHEN has_day_precision(date_of_death) THEN lower(trim(date_of_death)) END, "
         "parents_match_text = list_match_text(parents_list), "
-        "partners_match_text = list_match_text(partners_list)"
+        "partners_match_text = list_match_text(partners_list), "
+        "birth_place_parts = place_parts(place_of_birth), "
+        "death_place_parts = place_parts(place_of_death)"
     )
     families_fill = (
         "UPDATE families SET "
@@ -1394,17 +1685,21 @@ def main(workers=4):
         "marriage_full_date = CASE WHEN has_day_precision(date_of_marriage) THEN lower(trim(date_of_marriage)) END, "
         "husband_parents_match_text = list_match_text(husband_parents), "
         "wife_parents_match_text = list_match_text(wife_parents), "
-        "children_match_text = list_match_text(children_list)"
+        "children_match_text = list_match_text(children_list), "
+        "marriage_place_parts = place_parts(place_of_marriage)"
     )
     t_syn = time.monotonic()
     with engine.begin() as conn:
         conn.execute(_LIST_MATCH_TEXT_SQL)  # date_qualifier() + list_match_text()
         conn.execute(_NAME_CANON_SETUP_SQL)
+        conn.execute(_PLACE_SETUP_SQL)
         # Add the precomputed columns only when actually missing — see
         # _MATCH_COLUMNS_DDL for why the no-op ALTER is not harmless.
         missing = conn.execute(text("""
             SELECT COUNT(*) FROM (VALUES ('persons', 'birth_q'),
-                                         ('families', 'marriage_q')) v(t, c)
+                                         ('families', 'marriage_q'),
+                                         ('persons', 'birth_place_parts'),
+                                         ('families', 'marriage_place_parts')) v(t, c)
             WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns
                               WHERE table_name = v.t AND column_name = v.c)
         """)).scalar()
@@ -1420,6 +1715,22 @@ def main(workers=4):
             conn.execute(
                 text("INSERT INTO name_synonyms (variant, canon) VALUES (:variant, :canon)"),
                 syn_rows,
+            )
+            # Place names are folded by the function that folds the data, so
+            # the lists can be written the way people write places. No ON
+            # CONFLICT for the synonyms: a form listed under two places must
+            # stop the run, not pick one silently.
+            conn.execute(text("DELETE FROM place_synonyms"))
+            conn.execute(text("DELETE FROM place_generic"))
+            conn.execute(
+                text("INSERT INTO place_synonyms (variant, canon) "
+                     "VALUES (place_part_norm(:variant), place_part_norm(:canon))"),
+                place_rows,
+            )
+            conn.execute(
+                text("INSERT INTO place_generic (term) VALUES (place_part_norm(:term)) "
+                     "ON CONFLICT DO NOTHING"),
+                generic_rows,
             )
     # Batched, restart-safe fills — each batch commits separately, and the
     # version is stamped only after BOTH tables completed, so an interrupted

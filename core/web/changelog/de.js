@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-11',
+    items: [
+      {
+        title: "Übereinstimmungen erkennen einen Ort unter seinem fremden oder früheren Namen",
+        text: "Alte Aufzeichnungen schrieben <em>Laibach</em> oder <em>Lubiana</em> für Ljubljana und <em>Pettau</em> für Ptuj, und Stammbäume ergänzen einen Ort unterschiedlich um das Land oder eine Hausnummer. Mögliche Übereinstimmungen behandeln das jetzt als einen Ort: <em>Laibach</em>, <em>Ljubljana, Slovenija</em> und <em>Ljubljana</em> stimmen überein, sodass ein Eintrag mit dem Ort in deutscher, italienischer oder ungarischer Form eine Übereinstimmung stützt, statt gegen sie zu sprechen.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

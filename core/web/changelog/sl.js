@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-11',
+    items: [
+      {
+        title: "Ujemanja prepoznajo kraj pod tujim ali nekdanjim imenom",
+        text: "Stari zapisi so Ljubljano pisali <em>Laibach</em> ali <em>Lubiana</em>, Ptuj pa <em>Pettau</em>, rodovniki pa kraju različno dodajajo državo ali hišno številko. Možna ujemanja zdaj to štejejo za en kraj: <em>Laibach</em>, <em>Ljubljana, Slovenija</em> in <em>Ljubljana</em> se ujemajo, zato zapis s krajem v nemški, italijanski ali madžarski obliki ujemanje podpre, namesto da bi mu nasprotoval.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {
