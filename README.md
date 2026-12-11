@@ -313,6 +313,8 @@ Birth, family, and death queries for each pair run in parallel. Multiple pair jo
 
 Place and year fall back to a neutral 0.5 weight when data is missing on either side. 100% confidence requires all four fields to be exact-string matches.
 
+Places are compared by the names they consist of rather than as whole strings. A place is split at commas, brackets and slashes; house numbers, countries and lands are dropped; and a known foreign or former name is replaced by today's (*Laibach* → *Ljubljana*, *Pettau* → *Ptuj* — `PLACE_SYNONYM_GROUPS` in `compute_matches.py`, unambiguous names only). Identically written places score 1.0; otherwise the same names on both sides score `PLACE_SAME_SCORE` = 0.95 (*Laibach* / *Ljubljana, Slovenija*), one side's names all among the other's `PLACE_PART_SCORE` = 0.90 (*Ljubljana* / *Moste, Ljubljana*), and anything else is the trigram similarity of the names. A place that gives only a country or land counts as missing when the other side names a town.
+
 **Default thresholds** (tunable in `core/tools/compute_matches.py`):
 
 | Constant         | Default | Description                                           |

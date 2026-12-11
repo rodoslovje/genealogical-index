@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-11',
+    items: [
+      {
+        title: "Les correspondances reconnaissent un lieu sous son nom étranger ou ancien",
+        text: "Les anciens documents écrivaient <em>Laibach</em> ou <em>Lubiana</em> pour Ljubljana et <em>Pettau</em> pour Ptuj, et les arbres généalogiques ajoutent au lieu le pays ou un numéro de maison de différentes façons. Les correspondances possibles y voient désormais un seul lieu : <em>Laibach</em>, <em>Ljubljana, Slovenija</em> et <em>Ljubljana</em> concordent, si bien qu'une fiche dont le lieu est en allemand, en italien ou en hongrois appuie une correspondance au lieu de la contredire.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

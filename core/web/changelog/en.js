@@ -18,6 +18,15 @@
 
 export default [
   {
+    date: '2026-12-11',
+    items: [
+      {
+        title: "Matches recognise a place under its foreign or former name",
+        text: "Old registers wrote <em>Laibach</em> or <em>Lubiana</em> for Ljubljana and <em>Pettau</em> for Ptuj, and family trees add the country or a house number to a place in different ways. Possible matches now treat these as one place: <em>Laibach</em>, <em>Ljubljana, Slovenija</em> and <em>Ljubljana</em> agree, so a record with the place in its German, Italian or Hungarian form supports a match instead of counting against it.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {
