@@ -77,27 +77,47 @@ async function drawChart(canvas, series) {
 
   const x = (p) => dayDate(p.date).getTime();
   const radius = series.map(p => (p.updated ? 3 : 0));
-  const dataset = (label, field, color) => ({
-    label,
-    data: series.map(p => ({ x: x(p), y: p[field] })),
-    borderColor: color,
-    backgroundColor: color,
-    borderWidth: 2,
-    // A value holds until the next snapshot that changed it.
-    stepped: 'after',
-    pointRadius: radius,
-    pointHoverRadius: 4,
-  });
+  // Relative growth: each line is its change in percent since its first
+  // value, so a 50,000-person tree's growth reads as clearly as a small
+  // one's, and persons, families and links share one scale. The tooltip
+  // carries the counts themselves. A series without a non-zero start
+  // (links that appeared later, match counts not yet recorded) has no base
+  // to measure from until it gets one.
+  const dataset = (label, field, color) => {
+    const base = series.find(p => p[field])?.[field];
+    if (!base) return null;
+    let started = false;
+    return {
+      label,
+      data: series.map(p => {
+        const v = p[field];
+        started = started || !!v;
+        return { x: x(p), y: started && v != null ? (v / base - 1) * 100 : null, v };
+      }),
+      borderColor: color,
+      backgroundColor: color,
+      borderWidth: 2,
+      // A value holds until the next snapshot that changed it.
+      stepped: 'after',
+      pointRadius: radius,
+      pointHoverRadius: 4,
+    };
+  };
   const datasets = [
     dataset(t('col_total_persons'), 'persons', '#3498db'),
     dataset(t('col_total_families'), 'families', '#2ecc71'),
-  ];
-  if (series.some(p => p.links)) datasets.push(dataset(t('col_total_links'), 'links', '#9b59b6'));
-  // Match counts are recorded from the first match run after snapshots
-  // began: a lone point would be a legend entry with no line.
-  if (series.filter(p => p.matched_persons != null).length > 1) {
-    datasets.push(dataset(t('history_matched_persons'), 'matched_persons', '#e67e22'));
-  }
+    dataset(t('col_total_links'), 'links', '#9b59b6'),
+    // Match counts are recorded from the first match run after snapshots
+    // began: a lone point would be a legend entry with no line.
+    series.filter(p => p.matched_persons).length > 1
+      ? dataset(t('history_matched_persons'), 'matched_persons', '#e67e22')
+      : null,
+  ].filter(Boolean);
+  if (!datasets.length) return;
+  const pct = new Intl.NumberFormat(getCurrentLang(), {
+    style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 1,
+  });
+  const fmtPct = (y) => pct.format(y / 100);
 
   const fmtTick = (ms) => fmtDay(new Date(ms));
   const span = x(series[series.length - 1]) - x(series[0]);
@@ -115,7 +135,7 @@ async function drawChart(canvas, series) {
         tooltip: {
           callbacks: {
             title: (items) => (items.length ? fmtTick(items[0].parsed.x) : ''),
-            label: (ctx) => ` ${ctx.dataset.label}: ${fmtNum(ctx.parsed.y)}`,
+            label: (ctx) => ` ${ctx.dataset.label}: ${fmtNum(ctx.raw.v)} (${fmtPct(ctx.parsed.y)})`,
           },
         },
       },
@@ -128,9 +148,12 @@ async function drawChart(canvas, series) {
           ticks: { maxTicksLimit: 6, callback: fmtTick },
           grid: { display: false },
         },
-        // Not from zero: a tree's growth is small next to its size and would
-        // read as a flat line. Clicking a legend entry hides a series.
-        y: { beginAtZero: false, ticks: { precision: 0, callback: fmtNum } },
+        // 0 % (the start) always shown, and drawn darker as the baseline.
+        y: {
+          beginAtZero: true,
+          ticks: { callback: fmtPct },
+          grid: { color: (c) => (c.tick?.value === 0 ? '#999' : 'rgba(0, 0, 0, 0.08)') },
+        },
       },
     },
   });
