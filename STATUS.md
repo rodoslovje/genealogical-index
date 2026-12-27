@@ -15,11 +15,9 @@ cro upgraded to current main 19. 11. (migrations 002–008 + 015–017, API
 rebuild, web) — both sites now run the same code.
 
 **Next**
-- [ ] Deploy statistics history (27. 12., not deployed yet): `stats_snapshots` + growth
-      section on contributor pages. slo: pull, restart api, copy
-      `stats-history-slo-2026.csv.v3` (scratchpad) to `data/`, `stats_snapshot.py --load …`, then
-      `stats_snapshot.py` (today's point with match counts), build + rsync web.
-      cro: pull, restart api, `stats_snapshot.py` (baseline), build + deploy web
+- [ ] Deploy statistics history to cro (slo done 27. 12.: history from
+      5. 4. loaded, first live snapshot with match counts): pull, restart api,
+      `stats_snapshot.py` (baseline), build + deploy web
 - [ ] Next steps of the statistics plan: own Statistics page (`?t=stats`, move
       the charts off Viri), then year in review 2026 (frozen JSON per year)
 - [ ] SIstory WW1 + WW2 victims (`SIstory-WW1-military` 33 501 persons,
