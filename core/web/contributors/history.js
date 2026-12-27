@@ -129,7 +129,8 @@ async function drawChart(canvas, series, arrived) {
   // (links that only just started) dwarf everything else. Persons as bars,
   // families and links as points on the same axis; the tooltip adds the
   // growth relative to the month's start and the number of updates. A month
-  // without a bar is a month without changes.
+  // without a bar is a month without changes. Nothing added is drawn as
+  // nothing (null), and left out of the tooltip.
   const fields = ['persons', 'families', 'links'];
   const months = monthlyGrowth(series, fields, arrived);
   const lang = getCurrentLang();
@@ -141,10 +142,10 @@ async function drawChart(canvas, series, arrived) {
     type: 'line',
     label,
     field,
-    data: months.map(mo => mo.growth[field]),
+    data: months.map(mo => mo.growth[field] || null),
     showLine: false,
     pointStyle,
-    pointRadius: months.map(mo => (mo.growth[field] ? 5 : 0)),
+    pointRadius: 5,
     pointHoverRadius: 6,
     borderColor: color,
     backgroundColor: color,
@@ -155,7 +156,7 @@ async function drawChart(canvas, series, arrived) {
       type: 'bar',
       label: t('col_total_persons'),
       field: 'persons',
-      data: months.map(mo => mo.growth.persons),
+      data: months.map(mo => mo.growth.persons || null),
       backgroundColor: '#3498db',
       borderRadius: 2,
       maxBarThickness: 40,
@@ -180,6 +181,8 @@ async function drawChart(canvas, series, arrived) {
           labels: { boxWidth: 12, usePointStyle: true, sort: (a, b) => a.datasetIndex - b.datasetIndex },
         },
         tooltip: {
+          filter: (item) => item.raw != null,
+          itemSort: (a, b) => a.datasetIndex - b.datasetIndex,
           callbacks: {
             label: (ctx) => {
               const mo = months[ctx.dataIndex];
