@@ -340,6 +340,12 @@ async function renderOverview(container) {
   }
   const yearLinks = (overview.review_years || []).map(y =>
     `<a class="stats-review-link" href="${toUnicodeHref({ t: 'stats', y })}" data-spa-nav>${tf('stats_review_title', String(y))} →</a>`).join('');
+  // A history of one snapshot (a site that has just started collecting)
+  // has no growth to show yet: leave the section out rather than show zeros.
+  if (history.daily.length < 2) {
+    container.innerHTML = yearLinks ? `<div class="stats-review-links">${yearLinks}</div>` : '';
+    return;
+  }
   const h = summarize(history);
   container.innerHTML = `
     ${yearLinks ? `<div class="stats-review-links">${yearLinks}</div>` : ''}
