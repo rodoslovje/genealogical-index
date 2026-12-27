@@ -17,6 +17,12 @@ the -matricula / -geneanet / -military indexes: their last_modified is not
 the date of their content (cemeteries were moved between transcribers under
 an unchanged one), so they keep each commit's own counts.
 
+A tree's history is also capped from above by its later counts: no day
+shows more persons (families, links) than any later day. During 2026 the
+privacy filtering became stricter, and versions converted before that
+counted living persons the later ones leave out, so a tree seemed to grow
+and then shrink. The lower, later number is the comparable one.
+
 Older commits (before 2026-05-10 on slo) used a previous metadata format
 whose births_count / deaths_count are not comparable with today's
 persons_count. A version that only exists in that format is converted again
@@ -115,6 +121,30 @@ def final_name(name, renames):
         name = renames[name]
         seen.add(name)
     return name
+
+
+def cap_tree_counts(rows):
+    """Lowers each tree's counts on a day to the lowest count it has on
+    any later day (see the module docstring). `rows` are
+    [day, name, persons, families, links, last_modified], in day order;
+    changed in place."""
+    by_name = {}
+    for row in rows:
+        if source_kind(row[1]) == "tree":
+            by_name.setdefault(row[1], []).append(row)
+    capped = 0
+    for series in by_name.values():
+        lowest = [None, None, None]
+        for row in reversed(series):
+            for i in range(3):
+                v = row[2 + i]
+                if lowest[i] is not None and v > lowest[i]:
+                    row[2 + i] = lowest[i]
+                    capped += 1
+                else:
+                    lowest[i] = v
+    if capped:
+        print(f"Capped {capped} tree count(s) to a later, lower value.", file=sys.stderr)
 
 
 def contributor_id(stem):
@@ -263,6 +293,8 @@ def main():
                     json.dump({"\t".join(k): v for k, v in cache.items()}, f,
                               ensure_ascii=False, indent=1)
             rows.append([day, name, *counts, lm or ""])
+
+    cap_tree_counts(rows)
 
     with open(args.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
