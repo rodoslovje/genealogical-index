@@ -156,9 +156,8 @@ function topUpdatesHtml(review) {
   );
 }
 
-/** New trees, newest first: the first few as a table, the rest behind a
- *  "show all"; the new indexes (parishes, cemeteries, military lists, which
- *  arrive by the dozen) only as counts per type. */
+/** New trees, newest first: the first few rows, the rest behind a "show
+ *  all" (the new indexes are counted in newIndexesHtml). */
 function newSourcesHtml(review) {
   const added = review.contributors.filter(c => c.arrived && c.end);
   const trees = added.filter(c => c.kind === 'tree')
@@ -176,12 +175,18 @@ function newSourcesHtml(review) {
     html += `<button type="button" class="stats-more" data-more="${escapeHtml(tf('stats_show_all', trees.length))}"`
       + ` data-less="${escapeHtml(t('stats_show_less'))}">${tf('stats_show_all', trees.length)}</button>`;
   }
+  return html;
+}
+
+/** The indexes (parishes, cemeteries, military lists) that arrived in the
+ *  review, which come by the dozen, as counts per type. */
+function newIndexesHtml(review) {
+  const added = review.contributors.filter(c => c.arrived && c.end);
   const indexes = KIND_ORDER.filter(k => k !== 'tree')
     .map(k => [k, added.filter(c => c.kind === k).length])
     .filter(([, n]) => n)
     .map(([k, n]) => `${t(KIND_LABEL[k])}: <strong>${fmtNum(n)}</strong>`);
-  if (indexes.length) html += `<p class="stats-muted">${t('stats_new_indexes')} ${indexes.join(' · ')}</p>`;
-  return html;
+  return indexes.length ? `<p>${t('stats_new_indexes')} ${indexes.join(' · ')}</p>` : '';
 }
 
 /** The index by type of source at the review's end, with each type's growth
@@ -299,6 +304,7 @@ async function renderOverview(container) {
     ${yearLinks ? `<div class="stats-review-links">${yearLinks}</div>` : ''}
     <h2 class="section-heading">${t('stats_growth_title')}</h2>
     <p>${tf('stats_growth_since', fmtDate(overview.since), count(h.persons), count(h.families), count(h.links))}</p>
+    ${newIndexesHtml(history)}
     <h3 class="stats-period">${recentIsAll ? tf('stats_period_since', fmtDate(recent.start)) : t('stats_period_recent')}</h3>
     ${reviewHtml(recent)}`;
   mountReview(container, recent);
@@ -329,6 +335,7 @@ async function renderYear(container, year) {
     ${back}
     <h2 class="section-heading">${tf('stats_review_title', String(year))}</h2>
     <p class="stats-lead">${tf('stats_year_end', String(year), count(all.persons), count(all.families), count(all.sources))}</p>
+    ${newIndexesHtml(review)}
     ${review.partial ? `<p class="stats-muted">${tf('stats_review_partial', fmtDate(review.start))}</p>` : ''}
     ${section(t('stats_by_kind'), byKindHtml(review))}
     ${reviewHtml(review)}
