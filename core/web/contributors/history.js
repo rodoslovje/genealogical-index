@@ -1,13 +1,11 @@
 // "Growth over time" section of a contributor's source panels: how often the
-// data was updated and how its persons / families / links (and, once match
-// runs record them, persons with matches) grew. Fed by
+// data was updated and how much its persons / families / links grew each
+// month. Fed by
 // /api/contributors/{name}/history, i.e. the daily stats snapshots, which
 // list only the days on which something changed.
 
 import { t, tf, getCurrentLang } from '../i18n.js';
 import { ensureChartJs } from '../lib/utils.js';
-
-const DAY_MS = 86400000;
 
 // Snapshot dates are calendar days; parsed as local midnight and formatted
 // from the Date, never via toISOString (UTC), which would shift them a day.
@@ -21,6 +19,12 @@ const todayIso = () => {
 };
 const fmtNum = (n) => Number(n ?? 0).toLocaleString(getCurrentLang());
 const strong = (html) => `<strong>${html}</strong>`;
+/** A signed percentage of `ratio`; under 1 % with two decimals, so a
+ *  change of +0.04 % does not read as 0 %. */
+const fmtPct = (ratio) => new Intl.NumberFormat(getCurrentLang(), {
+  style: 'percent', signDisplay: 'exceptZero',
+  maximumFractionDigits: Math.abs(ratio) < 0.01 ? 2 : 1,
+}).format(ratio);
 
 /** Placeholder a panel puts where the section goes. */
 export const historySectionHtml = '<div class="contributor-history-section"></div>';
@@ -44,7 +48,8 @@ export async function mountHistory(panelEl, rawName, historyPromise) {
       : tf('history_no_updates', strong(fmtDate(first.date))),
   ];
   if (last.persons !== first.persons) {
-    sentences.push(tf('history_persons', strong(fmtNum(first.persons)), strong(fmtNum(last.persons))));
+    const rel = first.persons ? ` (${fmtPct(last.persons / first.persons - 1)})` : '';
+    sentences.push(tf('history_persons', strong(fmtNum(first.persons)), strong(fmtNum(last.persons) + rel)));
   }
 
   const canvasId = `history-chart-${rawName.replace(/[^\w-]/g, '_')}`;
@@ -71,87 +76,125 @@ export async function mountHistory(panelEl, rawName, historyPromise) {
   if (showChart) await drawChart(el.querySelector('canvas'), points);
 }
 
+/** The month (YYYY-MM) a snapshot date falls in. */
+const monthOf = (iso) => iso.slice(0, 7);
+
+/** Per calendar month from the history's first month to the last point's:
+ *  how much each count grew in that month (its value at the month's end
+ *  minus its value at the previous month's end, or at the history's start
+ *  for the first month), its value before the month, and how many updates
+ *  arrived. `series` is in date order. */
+function monthlyGrowth(series, fields) {
+  const months = [];
+  let [y, m] = monthOf(series[0].date).split('-').map(Number);
+  const lastMonth = monthOf(series[series.length - 1].date);
+  for (;;) {
+    const key = `${y}-${String(m).padStart(2, '0')}`;
+    months.push(key);
+    if (key >= lastMonth) break;
+    m += 1;
+    if (m > 12) { m = 1; y += 1; }
+  }
+  let prev = series[0];
+  let i = 0;
+  return months.map(key => {
+    const before = prev;
+    let updates = 0;
+    while (i < series.length && monthOf(series[i].date) <= key) {
+      if (series[i].updated) updates += 1;
+      prev = series[i];
+      i += 1;
+    }
+    const growth = {};
+    const start = {};
+    for (const f of fields) {
+      growth[f] = (prev[f] ?? 0) - (before[f] ?? 0);
+      start[f] = before[f] ?? 0;
+    }
+    return { month: key, growth, start, updates };
+  });
+}
+
 async function drawChart(canvas, series) {
   try { await ensureChartJs(); } catch { return; }
   if (!window.Chart || !canvas) return;
 
-  const x = (p) => dayDate(p.date).getTime();
-  const radius = series.map(p => (p.updated ? 3 : 0));
-  // Relative growth: each line is its change in percent since its first
-  // value, so a 50,000-person tree's growth reads as clearly as a small
-  // one's, and persons, families and links share one scale. The tooltip
-  // carries the counts themselves. A series without a non-zero start
-  // (links that appeared later, match counts not yet recorded) has no base
-  // to measure from until it gets one.
-  const dataset = (label, field, color) => {
-    const base = series.find(p => p[field])?.[field];
-    if (!base) return null;
-    let started = false;
-    return {
-      label,
-      data: series.map(p => {
-        const v = p[field];
-        started = started || !!v;
-        return { x: x(p), y: started && v != null ? (v / base - 1) * 100 : null, v };
-      }),
-      borderColor: color,
-      backgroundColor: color,
-      borderWidth: 2,
-      // A value holds until the next snapshot that changed it.
-      stepped: 'after',
-      pointRadius: radius,
-      pointHoverRadius: 4,
-    };
-  };
-  const datasets = [
-    dataset(t('col_total_persons'), 'persons', '#3498db'),
-    dataset(t('col_total_families'), 'families', '#2ecc71'),
-    dataset(t('col_total_links'), 'links', '#9b59b6'),
-    // Match counts are recorded from the first match run after snapshots
-    // began: a lone point would be a legend entry with no line.
-    series.filter(p => p.matched_persons).length > 1
-      ? dataset(t('history_matched_persons'), 'matched_persons', '#e67e22')
-      : null,
-  ].filter(Boolean);
-  if (!datasets.length) return;
-  const pct = new Intl.NumberFormat(getCurrentLang(), {
-    style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 1,
-  });
-  const fmtPct = (y) => pct.format(y / 100);
+  // Growth per month rather than the counts themselves: a large tree's
+  // growth is invisible next to its size, and percentages from a small base
+  // (links that only just started) dwarf everything else. Persons as bars,
+  // families and links as points on the same axis; the tooltip adds the
+  // growth relative to the month's start and the number of updates. A month
+  // without a bar is a month without changes.
+  const fields = ['persons', 'families', 'links'];
+  const months = monthlyGrowth(series, fields);
+  const lang = getCurrentLang();
+  const labels = months.map(mo =>
+    new Date(`${mo.month}-01T00:00:00`).toLocaleDateString(lang, { month: 'short', year: 'numeric' }));
+  const signed = new Intl.NumberFormat(lang, { signDisplay: 'exceptZero' });
 
-  const fmtTick = (ms) => fmtDay(new Date(ms));
-  const span = x(series[series.length - 1]) - x(series[0]);
+  const points = (label, field, color, pointStyle) => ({
+    type: 'line',
+    label,
+    field,
+    data: months.map(mo => mo.growth[field]),
+    showLine: false,
+    pointStyle,
+    pointRadius: months.map(mo => (mo.growth[field] ? 5 : 0)),
+    pointHoverRadius: 6,
+    borderColor: color,
+    backgroundColor: color,
+    order: 0,
+  });
+  const datasets = [
+    {
+      type: 'bar',
+      label: t('col_total_persons'),
+      field: 'persons',
+      data: months.map(mo => mo.growth.persons),
+      backgroundColor: '#3498db',
+      borderRadius: 2,
+      maxBarThickness: 40,
+      order: 1,
+    },
+    points(t('col_total_families'), 'families', '#2ecc71', 'circle'),
+  ];
+  if (series.some(p => p.links)) datasets.push(points(t('col_total_links'), 'links', '#9b59b6', 'rectRot'));
 
   new Chart(canvas.getContext('2d'), {
-    type: 'line',
-    data: { datasets },
+    type: 'bar',
+    data: { labels, datasets },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      parsing: false,
-      interaction: { mode: 'nearest', axis: 'x', intersect: false },
+      interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { display: true, position: 'bottom', labels: { boxWidth: 12 } },
+        legend: {
+          display: true,
+          position: 'bottom',
+          // In dataset order (persons first), not in drawing `order`.
+          labels: { boxWidth: 12, usePointStyle: true, sort: (a, b) => a.datasetIndex - b.datasetIndex },
+        },
         tooltip: {
           callbacks: {
-            title: (items) => (items.length ? fmtTick(items[0].parsed.x) : ''),
-            label: (ctx) => ` ${ctx.dataset.label}: ${fmtNum(ctx.raw.v)} (${fmtPct(ctx.parsed.y)})`,
+            label: (ctx) => {
+              const mo = months[ctx.dataIndex];
+              const f = ctx.dataset.field;
+              const g = mo.growth[f];
+              const rel = mo.start[f] ? ` (${fmtPct(g / mo.start[f])})` : '';
+              return ` ${ctx.dataset.label}: ${signed.format(g)}${rel}`;
+            },
+            footer: (items) => {
+              const mo = items.length ? months[items[0].dataIndex] : null;
+              return mo?.updates ? tf('history_month_updates', mo.updates) : '';
+            },
           },
         },
       },
       scales: {
-        x: {
-          type: 'linear',
-          // Pad a short history so its points don't sit on the chart's edges.
-          min: x(series[0]) - Math.max(span * 0.02, DAY_MS),
-          max: x(series[series.length - 1]) + Math.max(span * 0.02, DAY_MS),
-          ticks: { maxTicksLimit: 6, callback: fmtTick },
-          grid: { display: false },
-        },
-        // 0 % (the start) always shown, and drawn darker as the baseline.
+        x: { grid: { display: false } },
         y: {
           beginAtZero: true,
-          ticks: { callback: fmtPct },
+          ticks: { precision: 0, callback: (v) => signed.format(v) },
           grid: { color: (c) => (c.tick?.value === 0 ? '#999' : 'rgba(0, 0, 0, 0.08)') },
         },
       },

@@ -218,7 +218,7 @@ export default {
     history_updates: 'Seit dem {0} wurden die Daten {1|einmal|#-mal} aktualisiert, zuletzt am {2}.',
     history_no_updates: 'Die Daten haben sich seit dem {0} nicht geändert.',
     history_persons: 'Personen: {0} → {1}.',
-    history_matched_persons: 'Personen mit Übereinstimmungen',
+    history_month_updates: '{0|# Aktualisierung|# Aktualisierungen}',
     section_geneanet_cemeteries: 'Fotografierte und indexierte Friedhöfe',
     geneanet_cemeteries_summary: 'Die Quelle {0} hat {1|# Friedhof|# Friedhöfe} mit insgesamt {2|# Person|# Personen} in den <a href="{3}" data-spa-nav>Friedhöfen (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'Die fotografierten und indexierten Friedhöfe enthalten die folgenden häufigsten Nachnamen:',
@@ -411,7 +411,7 @@ export default {
       <p>Die Seite der einzelnen Quelle enthält Informationen über ihren Beitrag:</p>
       <ul>
         <li><strong>Beitragsstatistik:</strong> Ein Raster mit der Anzahl von Personen, Familien und Links sowie dem Datum der letzten Aktualisierung.{matricula_cols}</li>
-        <li><strong>Entwicklung im Zeitverlauf:</strong> Jeder Teil der Quelle (Stammbaum, Matricula-Index, Friedhöfe, militärische Quellen) zeigt, wie oft seine Daten aktualisiert wurden, seit der Index diesen Verlauf aufzeichnet, sowie ein Diagramm, wie seine Personen, Familien und Links gewachsen sind, in Prozent seit Beginn des Verlaufs, damit kleine und große Quellen vergleichbar sind (beim Zeigen auf einen Tag erscheinen die Zahlen), mit einem Punkt an jedem Tag, an dem eine neue Version kam. Wo erfasst, zeigt das Diagramm auch, wie viele seiner Personen Übereinstimmungen haben. Ein Klick auf einen Eintrag der Legende blendet diese Linie aus.</li>
+        <li><strong>Entwicklung im Zeitverlauf:</strong> Jeder Teil der Quelle (Stammbaum, Matricula-Index, Friedhöfe, militärische Quellen) zeigt, wie oft seine Daten aktualisiert wurden, seit der Index diesen Verlauf aufzeichnet, und wie sich die Zahl der Personen in dieser Zeit verändert hat. Ein Diagramm zeigt Monat für Monat, wie viele Personen (Balken), Familien und Links (Punkte) hinzukamen; ein Monat ohne Balken brachte keine Änderungen. Beim Zeigen auf einen Monat erscheinen das Wachstum gegenüber dem Monatsanfang und die Zahl der Aktualisierungen.</li>
         <li><strong>Link:</strong> Wenn die Quelle eine persönliche Website angegeben hat, wird diese unter ihrem Namen angezeigt.</li>
         <li><strong>Häufigste Nachnamen:</strong> Eine Wortwolke und eine Liste zeigen die Nachnamen, die in seiner Datenbank am häufigsten vorkommen.</li>
         <li><strong>Mögliche Übereinstimmungen:</strong> Eine Liste anderer Quellen, die übereinstimmende historische Personen oder Familien mit dieser Quelle teilen. Diese Liste gibt es nur bei Genealogen, die einen Stammbaum beigetragen haben, und sie zählt nur Übereinstimmungen dieses Stammbaums. Auch eine eigenständige Militärquelle, etwa eine Liste von Kriegsopfern, hat sie: Sie nennt die Stammbäume, in denen ihre Personen vorkommen. Sie ist in Abschnitte gegliedert: andere Stammbäume, der Matricula-Index nach <em>Pfarrei</em>, Friedhöfe nach <em>Ort</em> und Militärquellen. Eine Pfarrei oder ein Ort erscheint nur einmal, auch wenn mehrere Personen sie indexiert haben (sie stehen in der Spalte <em>Quelle</em>), sodass Sie die Übereinstimmungen Pfarrei für Pfarrei bzw. Ort für Ort prüfen können, wo die Einträge einer Familie meist beisammen liegen.</li>

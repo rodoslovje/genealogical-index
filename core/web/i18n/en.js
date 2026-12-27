@@ -218,7 +218,7 @@ export default {
     history_updates: 'Since {0} the data has been updated {1|once|# times}, most recently on {2}.',
     history_no_updates: 'The data has not changed since {0}.',
     history_persons: 'Persons: {0} → {1}.',
-    history_matched_persons: 'Persons with matches',
+    history_month_updates: '{0|# update|# updates}',
     section_geneanet_cemeteries: 'Photographed and Indexed Cemeteries',
     geneanet_cemeteries_summary: 'Source {0} has {1|# cemetery|# cemeteries} with a total of {2|# person|# persons} in <a href="{3}" data-spa-nav>Cemeteries (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'Photographed and indexed cemeteries contain the following top surnames:',
@@ -411,7 +411,7 @@ export default {
       <p>The individual source's page gathers information about its contribution:</p>
       <ul>
         <li><strong>Contribution statistics:</strong> A grid with the number of persons, families, links, and the date of the last update.{matricula_cols}</li>
-        <li><strong>Growth over time:</strong> Each part of the source (family tree, Matricula index, cemeteries, military records) shows how many times its data has been updated since the index began keeping this history, and a chart of how its persons, families and links have grown, in percent since the start of the history so that small and large sources compare well (point at a day to see the counts), with a dot on each day a new version arrived. Where recorded, the chart also shows how many of its persons have matches. Click an entry in the chart's legend to hide that line.</li>
+        <li><strong>Growth over time:</strong> Each part of the source (family tree, Matricula index, cemeteries, military records) shows how many times its data has been updated since the index began keeping this history, and how its number of persons changed in that time. A chart shows, month by month, how many persons (bars), families and links (points) were added; a month without a bar brought no changes. Point at a month to see the growth relative to the month's start and the number of updates.</li>
         <li><strong>Link:</strong> If the source provided a personal website, it is displayed under its name.</li>
         <li><strong>Top surnames:</strong> A word cloud and list show the surnames that appear most frequently in their database.</li>
         <li><strong>Possible matches:</strong> A list of other sources that share matching historical persons or families with this source. Only genealogists who contributed a family tree have this list, and it counts matches of that tree only. A military source published on its own, such as a list of war casualties, has it too, listing the family trees its people appear in. It is split into sections: other family trees, the Matricula index listed by <em>parish</em>, cemeteries listed by <em>place</em>, and military records. A parish or place appears once even when several transcribers indexed it (they are named in the <em>Source</em> column), so you can review one parish or place at a time, where a family's records usually sit together.</li>

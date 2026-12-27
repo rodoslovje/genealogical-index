@@ -218,7 +218,7 @@ export default {
     history_updates: 'Dal {0} i dati sono stati aggiornati {1|una volta|# volte}, l\'ultima il {2}.',
     history_no_updates: 'I dati non sono cambiati dal {0}.',
     history_persons: 'Persone: {0} → {1}.',
-    history_matched_persons: 'Persone con corrispondenze',
+    history_month_updates: '{0|# aggiornamento|# aggiornamenti}',
     section_geneanet_cemeteries: 'Cimiteri fotografati e indicizzati',
     geneanet_cemeteries_summary: 'La fonte {0} ha {1|# cimitero|# cimiteri} con un totale di {2|# persona|# persone} nei <a href="{3}" data-spa-nav>Cimiteri (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'I cimiteri fotografati e indicizzati contengono i seguenti cognomi più frequenti:',
@@ -411,7 +411,7 @@ export default {
       <p>La pagina della singola fonte raccoglie informazioni sul suo contributo:</p>
       <ul>
         <li><strong>Statistiche del contributo:</strong> Una griglia con il numero di persone, famiglie, collegamenti e la data dell'ultimo aggiornamento.{matricula_cols}</li>
-        <li><strong>Crescita nel tempo:</strong> Ogni parte della fonte (albero genealogico, indice Matricula, cimiteri, fonti militari) mostra quante volte i suoi dati sono stati aggiornati da quando l'indice registra questa cronologia, e un grafico della crescita di persone, famiglie e link, in percentuale dall'inizio della cronologia così che fonti piccole e grandi si confrontino bene (puntando un giorno si vedono i numeri), con un punto in ogni giorno in cui è arrivata una nuova versione. Dove registrato, il grafico mostra anche quante delle sue persone hanno corrispondenze. Un clic su una voce della legenda nasconde quella linea.</li>
+        <li><strong>Crescita nel tempo:</strong> Ogni parte della fonte (albero genealogico, indice Matricula, cimiteri, fonti militari) mostra quante volte i suoi dati sono stati aggiornati da quando l'indice registra questa cronologia e come è cambiato nel frattempo il numero di persone. Un grafico mostra, mese per mese, quante persone (barre), famiglie e link (punti) sono stati aggiunti; un mese senza barra non ha portato modifiche. Puntando un mese si vedono la crescita rispetto all'inizio del mese e il numero di aggiornamenti.</li>
         <li><strong>Collegamento:</strong> Se la fonte ha fornito un sito web personale, viene visualizzato sotto il suo nome.</li>
         <li><strong>Cognomi più frequenti:</strong> Una nuvola di parole e un elenco mostrano i cognomi che compaiono più frequentemente nel suo database.</li>
         <li><strong>Possibili corrispondenze:</strong> Un elenco di altre fonti che condividono persone o famiglie storiche corrispondenti con questa fonte. L'elenco è presente solo per i genealogisti che hanno contribuito un albero genealogico e conta solo le corrispondenze di quell'albero. Ce l'ha anche una fonte militare autonoma, come un elenco di vittime di guerra, dove sono indicati gli alberi genealogici in cui compaiono le sue persone. È diviso in sezioni: altri alberi genealogici, l'indice Matricula per <em>parrocchia</em>, i cimiteri per <em>luogo</em> e le fonti militari. Una parrocchia o un luogo compare una sola volta anche se l'hanno indicizzato più persone (indicate nella colonna <em>Fonte</em>), così potete esaminare le corrispondenze una parrocchia o un luogo alla volta, dove i record di una famiglia si trovano di solito insieme.</li>

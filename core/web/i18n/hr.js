@@ -218,7 +218,7 @@ export default {
     history_updates: 'Od {0} podaci su ažurirani {1|# put|# puta|# puta}, posljednji put {2}.',
     history_no_updates: 'Podaci se od {0} nisu mijenjali.',
     history_persons: 'Broj osoba: {0} → {1}.',
-    history_matched_persons: 'Osobe s podudaranjima',
+    history_month_updates: '{0|# ažuriranje|# ažuriranja|# ažuriranja}',
     section_geneanet_cemeteries: 'Fotografirana i indeksirana groblja',
     geneanet_cemeteries_summary: 'Izvor {0} ima u <a href="{3}" data-spa-nav>Grobljima (Geneanet)</a> {1|# groblje|# groblja|# groblja} s ukupno {2|# osobom|# osobe|# osoba}.',
     contributor_geneanet_surnames_intro: 'Fotografirana i indeksirana groblja sadrže sljedeća najčešća prezimena:',
@@ -411,7 +411,7 @@ export default {
       <p>Na stranici pojedinog izvora prikupljene su informacije o njegovu doprinosu:</p>
       <ul>
         <li><strong>Statistika doprinosa:</strong> Mreža s brojem osoba, obitelji i poveznica te datumom posljednjeg ažuriranja.{matricula_cols}</li>
-        <li><strong>Rast kroz vrijeme:</strong> Svaki dio izvora (obiteljsko stablo, indeks Matricula, groblja, vojni izvori) pokazuje koliko su puta njegovi podaci ažurirani otkad indeks to bilježi te grafikon rasti broja osoba, obitelji i poveznica u postocima od početka povijesti, da se mali i veliki izvori dobro uspoređuju (pokazivačem na danu vidite brojeve), s točkom na svaki dan kad je stigla nova verzija. Gdje je zabilježeno, grafikon pokazuje i koliko njegovih osoba ima podudaranja. Klik na stavku u legendi grafikona skriva tu liniju.</li>
+        <li><strong>Rast kroz vrijeme:</strong> Svaki dio izvora (obiteljsko stablo, indeks Matricula, groblja, vojni izvori) pokazuje koliko su puta njegovi podaci ažurirani otkad indeks to bilježi i kako se u tom razdoblju promijenio broj osoba. Grafikon po mjesecima pokazuje koliko je osoba (stupci), obitelji i poveznica (točke) dodano; mjesec bez stupca nije donio promjene. Pokazivačem na mjesecu vidite rast u odnosu na početak mjeseca i broj ažuriranja.</li>
         <li><strong>Poveznica:</strong> Ako je izvor naveo svoju mrežnu stranicu, ona se prikazuje ispod njegova imena.</li>
         <li><strong>Najčešća prezimena:</strong> Oblak riječi i popis prikazuju prezimena koja se u njegovoj bazi najčešće pojavljuju.</li>
         <li><strong>Moguća podudaranja:</strong> Popis drugih izvora s kojima ovaj izvor dijeli zajedničke (podudarne) povijesne osobe ili obitelji. Popis imaju samo rodoslovci koji su priložili rodoslovno stablo i on broji samo podudaranja tog stabla. Ima ga i samostalan vojni izvor, na primjer popis žrtava rata, gdje su navedena rodoslovna stabla u kojima se pojavljuju njegove osobe. Podijeljen je na odjeljke: druga rodoslovna stabla, indeks Matricula po <em>župama</em>, groblja po <em>mjestima</em> i vojni izvori. Župa ili mjesto pojavljuje se samo jednom, čak i ako ju je indeksiralo više ljudi (navedeni su u stupcu <em>Izvor</em>), pa podudaranja možete pregledavati po pojedinoj župi ili mjestu, gdje su zapisi jedne obitelji obično zajedno.</li>
