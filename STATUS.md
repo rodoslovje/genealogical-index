@@ -15,11 +15,9 @@ cro upgraded to current main 19. 11. (migrations 002–008 + 015–017, API
 rebuild, web) — both sites now run the same code.
 
 **Next**
-- [ ] Deploy statistics history to cro (slo done 27. 12.: history from
-      5. 4. loaded, first live snapshot with match counts): pull, restart api,
-      `stats_snapshot.py` (baseline), build + deploy web
 - [ ] Statistics page (`?t=stats`) + year in review + search-type switcher
-      deployed to slo 27. 12. (cro: with the statistics-history deploy).
+      deployed to slo and cro 27. 12. (cro: history starts with the
+      27. 12. baseline snapshot; backup cgi-pre-stats-2026-12-27.sql.gz).
       Overview counts the current year; on 1. 1. 2027 it restarts as 2027
       and review 2026 goes public by itself (API `review_years`);
       preview via `?t=stats&y=2026&preview=1`. Check its numbers once more
