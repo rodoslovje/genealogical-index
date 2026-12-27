@@ -219,6 +219,33 @@ export default {
     history_no_updates: 'The data has not changed since {0}.',
     history_persons: 'Persons: {0} → {1}.',
     history_month_updates: '{0|# update|# updates}',
+    stats_growth_title: 'Growth of the index',
+    stats_growth_since: 'Since {0} the index has grown by {1|# person|# persons}, {2|# family|# families} and {3|# link|# links}.',
+    stats_period_recent: 'The last 12 months',
+    stats_period_since: 'Since {0}',
+    stats_added_persons: 'persons added',
+    stats_added_families: 'families added',
+    stats_added_links: 'links added',
+    stats_new_sources: 'new sources',
+    stats_updates: 'data updates',
+    stats_updated_sources: 'sources updated',
+    stats_nothing: 'Nothing in this period.',
+    stats_col_growth: 'Growth',
+    stats_col_updates: 'Updates',
+    stats_col_arrived: 'Added',
+    stats_col_sources: 'Sources',
+    stats_col_matched: 'Also in another source',
+    stats_top_growth: 'Trees that grew the most',
+    stats_top_relative: 'Fastest-growing trees (from {0} persons)',
+    stats_top_updates: 'Most frequently updated',
+    stats_new_in_index: 'New in the index',
+    stats_by_kind: 'By type of source',
+    stats_review_title: 'The year {0} in review',
+    stats_year_end: 'At the end of {0} the index held {1|# person|# persons} and {2|# family|# families} from {3|# source|# sources}.',
+    stats_review_partial: 'The statistics history begins on {0}, so the year is counted from that day.',
+    stats_no_review: 'There is no review for this year.',
+    stats_show_all: 'Show all {0|# tree|# trees}',
+    stats_new_indexes: 'New indexes:',
     section_geneanet_cemeteries: 'Photographed and Indexed Cemeteries',
     geneanet_cemeteries_summary: 'Source {0} has {1|# cemetery|# cemeteries} with a total of {2|# person|# persons} in <a href="{3}" data-spa-nav>Cemeteries (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'Photographed and indexed cemeteries contain the following top surnames:',
@@ -310,7 +337,7 @@ export default {
     help_auth_tree: ' This feature is only available to logged-in members.',
     help_auth_match: ' (this feature is only available to logged-in members)',
     help_auth_section: `
-      <h3>6. System Login</h3>
+      <h3>7. System Login</h3>
       <p>To get full access to trees and matches, you need to log in. Open the login window by clicking the user icon (<strong>{USER_ICON}</strong>) in the top right corner. Enter the username and password you use to access the society's main portal.</p>`,
     help_auth_mcp: ' Family trees, tree comparisons and match details, which need a login on this site, are not available to the assistant.',
     help_source_marks: `<p>In the <em>Source</em> column, a mark after the name shows which kind of source the record comes from — the same kinds the search engine can be restricted to:</p>`,
@@ -324,19 +351,18 @@ export default {
       <h2>User Manual</h2>
       <p>Welcome to the Genealogical Index, an archival database of persons and families. This manual will help you search and browse genealogical data.</p>
       <h3>1. Overview and Navigation</h3>
-      <p>At the top of the screen is the main navigation menu. By clicking on the site title, you always return to the start page. The menu contains four main tabs:</p>
+      <p>At the top of the screen is the main navigation menu. By clicking on the site title, you always return to the start page. The menu contains three main tabs:</p>
       <ul>
-        <li><strong>Search:</strong> Enables general search across all persons and families simultaneously.</li>
-        <li><strong>Person:</strong> Enables detailed search for individuals only.</li>
-        <li><strong>Family:</strong> Enables detailed search for specific families (by husband, wife, and children).</li>
-        <li><strong>Sources:</strong> Displays a list of genealogists and other sources and overall statistics.</li>
+        <li><strong>Search:</strong> Opens the search engine: a general search across all persons and families at once, or a detailed search for a person or a family.</li>
+        <li><strong>Sources:</strong> Displays a list of genealogists and other sources.</li>
+        <li><strong>Statistics:</strong> Shows the size of the index and how it grows.</li>
       </ul>
       <p>On the right side of the navigation bar, you will find the menu icon (<strong>☰</strong>) to open the search engine, as well as buttons for help (<strong>?</strong>){auth_nav}, and language selection. At the bottom of the page is a footer with the application version and the date of the last data update.</p>
       <p><strong>Shareable links:</strong> Every search and every opened page is saved in the browser's address bar (URL), so you can easily copy the current view, bookmark it, or share it with others.</p>
       <h3>2. How to search the index?</h3>
-      <p>The index offers a flexible search engine on the right side of the screen. Open it by clicking the menu icon (<strong>☰</strong>) in the top right corner. The content of the search engine adapts to the selected tab:</p>
+      <p>The index offers a flexible search engine on the right side of the screen. Open it by clicking the menu icon (<strong>☰</strong>) in the top right corner. At its top you choose the kind of search – <strong>General</strong>, <strong>Person</strong> or <strong>Family</strong>:</p>
       <ul>
-        <li><strong>Search:</strong> The most general search engine – you can enter any combination of name, surname, date, and place into the search fields, and the search engine will display two separate tables with results: found persons and found families.</li>
+        <li><strong>General:</strong> The most general search engine – you can enter any combination of name, surname, date, and place into the search fields, and the search engine will display two separate tables with results: found persons and found families.</li>
         <li><strong>Person:</strong> Enables precise searching by individual life events (exact date and place of birth and death).</li>
         <li><strong>Family:</strong> Enables searching by husband's and wife's data simultaneously (names, surnames, birth dates), date and place of marriage, and searching by children's names.</li>
       </ul>
@@ -400,12 +426,10 @@ export default {
         <li><strong>Overview map:</strong> on larger screens a small map in the top-left corner shows the whole tree and the currently visible area; click it to jump to another part.</li>
       </ul>
       <h3>4. Sources</h3>
-      <p>The <strong>Sources</strong> tab shows the overall statistics of the index and a list of all genealogists and other sources.</p>
+      <p>The <strong>Sources</strong> tab shows a list of all genealogists and other sources.</p>
       <ul>
-        <li><strong>Statistics:</strong> At the top, there are graphs with contributions by source and the timeline of records.</li>
-        <li><strong>Top surnames:</strong> A cloud displays the most frequent surnames. By clicking the <strong>CSV</strong> or <strong>SVG</strong> button, you can download this data to your computer.</li>
         <li><strong>List of sources:</strong> The table displays all contributors and the number of their persons, families, links, and possible matches with other sources. By clicking the <strong>CSV</strong> button, you export the table, and by clicking a source name, you open its detailed page.</li>
-        <li><strong>Filtering the list:</strong> The search field next to the table's title lets you quickly narrow down the list by the source name. The cloud of top surnames will then display only the surnames from the matched sources.</li>
+        <li><strong>Filtering the list:</strong> The search field next to the table's title lets you quickly narrow down the list by the source name.</li>
       </ul>
       <h4>Source Details</h4>
       <p>The individual source's page gathers information about its contribution:</p>
@@ -427,7 +451,16 @@ export default {
         <li><strong>Exporting matches:</strong> Clicking the <strong>CSV</strong> button next to each section's title exports the displayed matching records. The export can be used to complete your own tree, for example with a tool such as <a href="https://gedmerge.com" target="_blank" rel="noopener">GED Merge</a>.</li>
         <li><strong>Tree comparison:</strong> for a matching person, the <strong>🌳 Compare</strong> button opens a side-by-side view of both sources' family trees. Every person is colour-coded — <em>match</em>, <em>minor difference</em>, <em>key difference</em> (name, surname or birth date differs), or present in <em>only one</em> of the trees — and clicking a person reveals a field-by-field comparison, including source links. The comparison offers the same drawings, directions and generation limit as the tree page; you can jump to any person from the coloured legend, and download the result as a <strong>CSV</strong> table, an <strong>SVG</strong> image, or a <strong>GEDCOM</strong> file for either of the two genealogists.</li>
       </ul>
-      <h3 id="ai-assistant">5. Using the Index with an AI Assistant</h3>
+      <h3 id="statistics">5. Statistics</h3>
+      <p>The <strong>Statistics</strong> tab shows the size of the index and how it grows.</p>
+      <ul>
+        <li><strong>Totals and charts:</strong> At the top are the totals of sources, persons, families and links, a chart of contributions by source and the timeline of records.</li>
+        <li><strong>Top surnames:</strong> A cloud displays the most frequent surnames. By clicking the <strong>CSV</strong> or <strong>SVG</strong> button, you can download this data to your computer.</li>
+        <li><strong>Growth of the index:</strong> How much the index has grown since it began keeping its history, and the tallies for the last 12 months: persons, families and links added, new sources, the number of data updates and how many sources were updated. A chart shows the growth month by month; point at a month to see the details.</li>
+        <li><strong>Trees and sources:</strong> The trees that grew the most, the fastest-growing trees (relative to their size, among trees with at least 1,000 persons), the most frequently updated trees, the trees new to the index, and an overview by type of source with the share of persons also found in another source.</li>
+        <li><strong>Year in review:</strong> Once a year is over, a link at the top of the page opens a review of the whole year: how the index grew, which trees stood out, what was new and, if any, the genealogists who passed away that year.</li>
+      </ul>
+      <h3 id="ai-assistant">6. Using the Index with an AI Assistant</h3>
       <p>The index can be connected to an AI assistant such as <strong>Claude</strong>, <strong>Gemini</strong> or <strong>ChatGPT</strong>. You then ask questions in your own words, and the assistant searches the index itself, combines the results and sums up what it found. The connection uses the open <em>MCP</em> standard (Model Context Protocol).</p>
       <p>What it helps with:</p>
       <ul>

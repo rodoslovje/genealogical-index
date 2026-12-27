@@ -219,6 +219,33 @@ export default {
     history_no_updates: 'Podaci se od {0} nisu mijenjali.',
     history_persons: 'Broj osoba: {0} → {1}.',
     history_month_updates: '{0|# ažuriranje|# ažuriranja|# ažuriranja}',
+    stats_growth_title: 'Rast indeksa',
+    stats_growth_since: 'Od {0} indeks je narastao za {1|# osobu|# osobe|# osoba}, {2|# obitelj|# obitelji|# obitelji} i {3|# poveznicu|# poveznice|# poveznica}.',
+    stats_period_recent: 'Posljednjih 12 mjeseci',
+    stats_period_since: 'Od {0}',
+    stats_added_persons: 'dodanih osoba',
+    stats_added_families: 'dodanih obitelji',
+    stats_added_links: 'dodanih poveznica',
+    stats_new_sources: 'novih izvora',
+    stats_updates: 'ažuriranja podataka',
+    stats_updated_sources: 'ažuriranih izvora',
+    stats_nothing: 'U ovom razdoblju nema ničega.',
+    stats_col_growth: 'Rast',
+    stats_col_updates: 'Ažuriranja',
+    stats_col_arrived: 'Dodano',
+    stats_col_sources: 'Izvori',
+    stats_col_matched: 'I u drugom izvoru',
+    stats_top_growth: 'Stabla koja su najviše narasla',
+    stats_top_relative: 'Najbrže rastuća stabla (od {0} osoba)',
+    stats_top_updates: 'Najčešće ažurirani',
+    stats_new_in_index: 'Novo u indeksu',
+    stats_by_kind: 'Po vrsti izvora',
+    stats_review_title: 'Godina {0} u pregledu',
+    stats_year_end: 'Na kraju {0}. indeks je sadržavao {1|# osobu|# osobe|# osoba} i {2|# obitelj|# obitelji|# obitelji} iz {3|# izvora|# izvora|# izvora}.',
+    stats_review_partial: 'Povijest statistike počinje {0}, pa se godina računa od tog dana.',
+    stats_no_review: 'Za ovu godinu nema pregleda.',
+    stats_show_all: 'Prikaži {0|# stablo|sva # stabla|svih # stabala}',
+    stats_new_indexes: 'Novi indeksi:',
     section_geneanet_cemeteries: 'Fotografirana i indeksirana groblja',
     geneanet_cemeteries_summary: 'Izvor {0} ima u <a href="{3}" data-spa-nav>Grobljima (Geneanet)</a> {1|# groblje|# groblja|# groblja} s ukupno {2|# osobom|# osobe|# osoba}.',
     contributor_geneanet_surnames_intro: 'Fotografirana i indeksirana groblja sadrže sljedeća najčešća prezimena:',
@@ -310,7 +337,7 @@ export default {
     help_auth_tree: ' Ova je funkcija dostupna samo prijavljenim članovima.',
     help_auth_match: ' (ova je funkcija dostupna samo prijavljenim članovima)',
     help_auth_section: `
-      <h3>6. Prijava u sustav</h3>
+      <h3>7. Prijava u sustav</h3>
       <p>Za potpun pristup stablima i podudaranjima morate se prijaviti. Prozor za prijavu otvarate klikom na ikonu osobe (<strong>{USER_ICON}</strong>) gore desno. U prozor upišite korisničko ime i lozinku koje inače upotrebljavate za pristup mrežnom portalu matičnoga rodoslovnog društva.</p>`,
     help_auth_mcp: ' Rodoslovna stabla, usporedbe stabala i pojedinosti podudaranja, za koje je na ovoj stranici potrebna prijava, pomoćniku nisu dostupni.',
     help_source_marks: `<p>U stupcu <em>Izvor</em> oznaka iza imena govori iz koje vrste izvora zapis potječe — to su iste vrste na koje možete ograničiti pretraživanje:</p>`,
@@ -324,19 +351,18 @@ export default {
       <h2>Upute za korištenje</h2>
       <p>Dobro došli u Rodoslovni indeks, arhivsku zbirku podataka o osobama i obiteljima. Ove će vam upute pomoći pri pretraživanju i pregledavanju rodoslovnih podataka.</p>
       <h3>1. Osnovni pregled i navigacija</h3>
-      <p>Na vrhu zaslona nalazi se glavni navigacijski izbornik. Klikom na naslov stranice uvijek se vraćate na početnu stranicu. Izbornik sadrži četiri glavne kartice:</p>
+      <p>Na vrhu zaslona nalazi se glavni navigacijski izbornik. Klikom na naslov stranice uvijek se vraćate na početnu stranicu. Izbornik sadrži tri glavne kartice:</p>
       <ul>
-        <li><strong>Pretraživanje:</strong> Omogućuje opće pretraživanje svih osoba i obitelji istodobno.</li>
-        <li><strong>Osoba:</strong> Omogućuje detaljno pretraživanje samo pojedinih osoba.</li>
-        <li><strong>Obitelj:</strong> Omogućuje detaljno pretraživanje pojedinih obitelji (prema mužu, ženi i djeci).</li>
-        <li><strong>Izvori:</strong> Prikazuje popis rodoslovaca i drugih izvora te ukupnu statistiku.</li>
+        <li><strong>Pretraživanje:</strong> Otvara tražilicu: opće pretraživanje svih osoba i obitelji istodobno ili detaljno pretraživanje osobe odnosno obitelji.</li>
+        <li><strong>Izvori:</strong> Prikazuje popis rodoslovaca i drugih izvora.</li>
+        <li><strong>Statistika:</strong> Prikazuje opseg indeksa i kako raste.</li>
       </ul>
       <p>Na desnoj strani navigacijske trake nalaze se ikona izbornika (<strong>☰</strong>) za otvaranje tražilice te gumbi za pomoć (<strong>?</strong>){auth_nav} i odabir jezika. Na dnu stranice nalazi se podnožje s inačicom aplikacije i datumom posljednjeg ažuriranja podataka.</p>
       <p><strong>Poveznice za dijeljenje:</strong> Svako pretraživanje i svaka otvorena stranica spremaju se u adresnu traku preglednika (URL), pa trenutačni prikaz možete jednostavno kopirati, spremiti među oznake ili proslijediti drugima.</p>
       <h3>2. Kako pretraživati indeks?</h3>
-      <p>Indeks nudi prilagodljivu tražilicu na desnoj strani zaslona. Otvarate je klikom na ikonu izbornika (<strong>☰</strong>) u gornjem desnom kutu. Sadržaj tražilice prilagođava se odabranoj kartici:</p>
+      <p>Indeks nudi prilagodljivu tražilicu na desnoj strani zaslona. Otvarate je klikom na ikonu izbornika (<strong>☰</strong>) u gornjem desnom kutu. Na vrhu tražilice birate vrstu pretraživanja – <strong>Opće</strong>, <strong>Osoba</strong> ili <strong>Obitelj</strong>:</p>
       <ul>
-        <li><strong>Pretraživanje:</strong> Najopćenitija tražilica – u polja možete unijeti bilo koju kombinaciju imena, prezimena, datuma i mjesta, a tražilica prikazuje dvije odvojene tablice rezultata: pronađene osobe i pronađene obitelji.</li>
+        <li><strong>Opće:</strong> Najopćenitija tražilica – u polja možete unijeti bilo koju kombinaciju imena, prezimena, datuma i mjesta, a tražilica prikazuje dvije odvojene tablice rezultata: pronađene osobe i pronađene obitelji.</li>
         <li><strong>Osoba:</strong> Omogućuje precizno pretraživanje prema pojedinim životnim događajima (točan datum i mjesto rođenja te smrti).</li>
         <li><strong>Obitelj:</strong> Omogućuje istodobno pretraživanje prema podacima muža i žene (imena, prezimena, datumi rođenja), prema datumu i mjestu vjenčanja te prema imenima djece.</li>
       </ul>
@@ -400,12 +426,10 @@ export default {
         <li><strong>Pregledna karta:</strong> Na većim je zaslonima u gornjem lijevom kutu prikazana mala karta cijelog stabla i trenutačno vidljivog dijela; klikom na nju pomičete se na drugi dio.</li>
       </ul>
       <h3>4. Izvori</h3>
-      <p>Kartica <strong>Izvori</strong> prikazuje ukupnu statistiku indeksa te popis svih rodoslovaca i drugih izvora.</p>
+      <p>Kartica <strong>Izvori</strong> prikazuje popis svih rodoslovaca i drugih izvora.</p>
       <ul>
-        <li><strong>Statistika:</strong> Na vrhu su prikazani grafikoni s doprinosima po izvorima i vremenskim pregledom zapisa.</li>
-        <li><strong>Najčešća prezimena:</strong> Prikazan je oblak najčešćih prezimena. Klikom na gumb <strong>CSV</strong> ili <strong>SVG</strong> te podatke možete preuzeti na svoje računalo.</li>
         <li><strong>Popis izvora:</strong> Tablica prikazuje sve suradnike te broj njihovih osoba, obitelji, poveznica i mogućih podudaranja s drugim izvorima. Klikom na gumb <strong>CSV</strong> izvozite tablicu, a klikom na ime izvora otvarate njegovu stranicu s pojedinostima.</li>
-        <li><strong>Filtriranje popisa:</strong> Polje za pretraživanje uz naslov tablice omogućuje brzo sužavanje popisa prema nazivu izvora. Oblak najčešćih prezimena tada prikazuje samo prezimena iz pronađenih izvora.</li>
+        <li><strong>Filtriranje popisa:</strong> Polje za pretraživanje uz naslov tablice omogućuje brzo sužavanje popisa prema nazivu izvora.</li>
       </ul>
       <h4>Pojedinosti o izvoru</h4>
       <p>Na stranici pojedinog izvora prikupljene su informacije o njegovu doprinosu:</p>
@@ -427,7 +451,16 @@ export default {
         <li><strong>Izvoz podudaranja:</strong> Klikom na gumb <strong>CSV</strong> uz naslov pojedinog odjeljka izvozite prikazane podudarne zapise. Izvoz možete iskoristiti za dopunu svojeg stabla, primjerice alatom kao što je <a href="https://gedmerge.com" target="_blank" rel="noopener">GED Merge</a>.</li>
         <li><strong>Usporedba stabala:</strong> Za podudarnu osobu gumb <strong>🌳 Usporedi</strong> otvara usporedni prikaz rodoslovnih stabala obaju izvora. Svaka je osoba označena bojom – <em>podudaranje</em>, <em>manja razlika</em>, <em>ključna razlika</em> (razlikuju se ime, prezime ili datum rođenja) ili prisutna samo u <em>jednom</em> stablu – a klikom na osobu prikazuje se detaljna usporedba po pojedinim poljima, uključujući poveznice na izvore. Usporedba nudi iste oblike crteža, smjerove i ograničenje generacija kao i stranica sa stablom; preko legende u bojama možete skočiti na bilo koju osobu, a rezultat preuzeti kao tablicu <strong>CSV</strong>, sliku <strong>SVG</strong> ili datoteku <strong>GEDCOM</strong> za bilo kojeg od dvaju rodoslovaca.</li>
       </ul>
-      <h3 id="ai-assistant">5. Korištenje indeksa s AI pomoćnikom</h3>
+      <h3 id="statistics">5. Statistika</h3>
+      <p>Kartica <strong>Statistika</strong> prikazuje opseg indeksa i kako raste.</p>
+      <ul>
+        <li><strong>Zbrojevi i grafikoni:</strong> Na vrhu su ukupan broj izvora, osoba, obitelji i poveznica, grafikon doprinosa po izvorima i vremenski pregled zapisa.</li>
+        <li><strong>Najčešća prezimena:</strong> Prikazan je oblak najčešćih prezimena. Klikom na gumb <strong>CSV</strong> ili <strong>SVG</strong> te podatke možete preuzeti na svoje računalo.</li>
+        <li><strong>Rast indeksa:</strong> Koliko je indeks narastao otkako bilježi svoju povijest te zbrojevi za posljednjih 12 mjeseci: dodane osobe, obitelji i poveznice, novi izvori, broj ažuriranja podataka i koliko je izvora ažurirano. Grafikon prikazuje rast po mjesecima; pokazivačem iznad mjeseca vidite pojedinosti.</li>
+        <li><strong>Stabla i izvori:</strong> Stabla koja su najviše narasla, najbrže rastuća stabla (u odnosu na svoju veličinu, među stablima s najmanje 1000 osoba), najčešće ažurirana stabla, stabla koja su nova u indeksu te pregled po vrsti izvora s udjelom osoba koje su i u drugom izvoru.</li>
+        <li><strong>Godina u pregledu:</strong> Kada godina završi, poveznica na vrhu stranice otvara pregled cijele godine: kako je indeks narastao, koja su se stabla istaknula, što je bilo novo i, ako ih ima, rodoslovce koji su nas te godine napustili.</li>
+      </ul>
+      <h3 id="ai-assistant">6. Korištenje indeksa s AI pomoćnikom</h3>
       <p>Indeks možete povezati s AI pomoćnikom kao što su <strong>Claude</strong>, <strong>Gemini</strong> ili <strong>ChatGPT</strong>. Tada ga pitate svojim riječima, a pomoćnik sam pretražuje indeks, spaja rezultate i sažima što je pronašao. Veza koristi otvoreni standard <em>MCP</em> (Model Context Protocol).</p>
       <p>U čemu pomaže:</p>
       <ul>

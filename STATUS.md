@@ -18,8 +18,11 @@ rebuild, web) — both sites now run the same code.
 - [ ] Deploy statistics history to cro (slo done 27. 12.: history from
       5. 4. loaded, first live snapshot with match counts): pull, restart api,
       `stats_snapshot.py` (baseline), build + deploy web
-- [ ] Next steps of the statistics plan: own Statistics page (`?t=stats`, move
-      the charts off Viri), then year in review 2026 (frozen JSON per year)
+- [ ] Statistics page (`?t=stats`) + year in review + search-type switcher
+      deployed to slo 27. 12. (cro: with the statistics-history deploy).
+      Review 2026 goes public by itself on 1. 1. 2027 (API `review_years`);
+      preview via `?t=stats&y=2026&preview=1`. Check its numbers once more
+      on 1. 1. ("Tudi v drugem viru" fills from the first match run)
 - [ ] SIstory WW1 + WW2 victims (`SIstory-WW1-military` 33 501 persons,
       `SIstory-WW2-military` 101 611, no families) converted 22.–23. 11.: sync +
       `import_to_db --mode update` on slo, `trigger_matches`, then
@@ -41,6 +44,11 @@ rebuild, web) — both sites now run the same code.
   history starts 5. 4. 2026 (data repo's first commit), cro starts at deploy.
   Only trees: an index's last_modified is not its content's date, so
   indexes keep each commit's counts
+- Year in review is computed live from the snapshots (no frozen JSON): past
+  days' snapshots never change. Shown only once the year is over, decided
+  by the API's date; `preview=1` is an unlisted look-ahead
+- Navbar: Search / Sources / Statistics; General / Person / Family is a
+  switcher at the top of the search panel (`?t=` URLs unchanged)
 - Renamed contributors carry their history to the new name (auto-detected
   when unambiguous: same last_modified / folded name / counts; else
   `stats_snapshot.py --rename`)

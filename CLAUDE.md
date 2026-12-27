@@ -144,7 +144,7 @@ Person pairs that clear the confidence threshold then pass a set of **precision 
 
 ### Frontend SPA Routing
 
-The app is a single-page application. Tabs map to `?t=` URL parameters (general, person, family, contributors, tree). `router.js` handles tab switching, history management, and three "side routes" that bypass the tab system: `?t=matricula`, `?t=geneanet`, and `?t=compare`. Premium views (tree, compare) require a valid JWT when auth is configured. Legacy `?t=ancestors` / `?t=descendants` links are rewritten to `?t=tree&dir=anc|desc` by `normalizeLegacyURL()`.
+The app is a single-page application. Tabs map to `?t=` URL parameters (general, person, family, contributors, stats, tree). The navbar has one **Search** entry (`data-target="tab-search"`, reopens the last search type); general / person / family are switched by the `.search-type-tabs` strip at the top of the sidebar. `?t=stats` (`core/web/stats/index.js`) shows the totals, the records charts, the top-surnames cloud and the index's growth from `/api/stats/overview`; `?t=stats&y=YEAR` is the year in review (`/api/stats/year/{year}`), which the API serves only once the year is over (`review_years`) unless `preview=1`. `router.js` handles tab switching, history management, and three "side routes" that bypass the tab system: `?t=matricula`, `?t=geneanet`, and `?t=compare`. Premium views (tree, compare) require a valid JWT when auth is configured. Legacy `?t=ancestors` / `?t=descendants` links are rewritten to `?t=tree&dir=anc|desc` by `normalizeLegacyURL()`.
 
 ### Tree page
 

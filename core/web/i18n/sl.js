@@ -218,6 +218,33 @@ export default {
     history_no_updates: 'Podatki se od {0} niso spremenili.',
     history_persons: 'Število oseb: {0} → {1}.',
     history_month_updates: '{0|# posodobitev|# posodobitvi|# posodobitve|# posodobitev}',
+    stats_growth_title: 'Rast indeksa',
+    stats_growth_since: 'Od {0} se je indeks povečal za {1|# osebo|# osebi|# osebe|# oseb}, {2|# družino|# družini|# družine|# družin} in {3|# povezavo|# povezavi|# povezave|# povezav}.',
+    stats_period_recent: 'Zadnjih 12 mesecev',
+    stats_period_since: 'Od {0}',
+    stats_added_persons: 'dodanih oseb',
+    stats_added_families: 'dodanih družin',
+    stats_added_links: 'dodanih povezav',
+    stats_new_sources: 'novih virov',
+    stats_updates: 'posodobitev podatkov',
+    stats_updated_sources: 'posodobljenih virov',
+    stats_nothing: 'V tem obdobju ni ničesar.',
+    stats_col_growth: 'Rast',
+    stats_col_updates: 'Posodobitve',
+    stats_col_arrived: 'Dodan',
+    stats_col_sources: 'Viri',
+    stats_col_matched: 'Tudi v drugem viru',
+    stats_top_growth: 'Drevesa, ki so najbolj zrasla',
+    stats_top_relative: 'Najhitreje rastoča drevesa (od {0} oseb)',
+    stats_top_updates: 'Najpogosteje posodobljeni',
+    stats_new_in_index: 'Novo v indeksu',
+    stats_by_kind: 'Po vrsti vira',
+    stats_review_title: 'Leto {0} v pregledu',
+    stats_year_end: 'Ob koncu leta {0} je indeks obsegal {1|# osebo|# osebi|# osebe|# oseb} in {2|# družino|# družini|# družine|# družin} iz {3|# vira|# virov|# virov|# virov}.',
+    stats_review_partial: 'Zgodovina statistike se začne {0}, zato je leto šteto od tega dne.',
+    stats_no_review: 'Za to leto ni pregleda.',
+    stats_show_all: 'Pokaži {0|# drevo|obe drevesi|vsa # drevesa|vseh # dreves}',
+    stats_new_indexes: 'Novi indeksi:',
     section_geneanet_cemeteries: 'Fotografirana in indeksirana pokopališča',
     geneanet_cemeteries_summary: 'Vir {0} ima v <a href="{3}" data-spa-nav>Pokopališčih (Geneanet)</a> {1|# pokopališče|# pokopališči|# pokopališča|# pokopališč} s skupno {2|# osebo|# osebama|# osebami|# osebami}.',
     contributor_geneanet_surnames_intro: 'Fotografirana in indeksirana pokopališča vsebujejo naslednje najpogostejše priimke:',
@@ -309,7 +336,7 @@ export default {
     help_auth_tree: ' Ta funkcija je na voljo samo za prijavljene člane.',
     help_auth_match: ' (ta funkcija je na voljo le prijavljenim članom)',
     help_auth_section: `
-      <h3>6. Prijava v sistem</h3>
+      <h3>7. Prijava v sistem</h3>
       <p>Za poln dostop do dreves in ujemanj se morate prijaviti. Prijavno okno odprete s klikom na ikono osebe (<strong>{USER_ICON}</strong>) zgoraj desno. V okno vpišite uporabniško ime in geslo, ki ga sicer uporabljate za dostop do spletnega portala matičnega rodoslovnega društva.</p>`,
     help_auth_mcp: ' Rodovniki, primerjave dreves in podrobnosti ujemanj, ki na tej strani zahtevajo prijavo, pomočniku niso dostopni.',
     help_source_marks: `<p>V stolpcu <em>Vir</em> oznaka za imenom pove, iz katere vrste vira je zapis — to so iste vrste, na katere lahko omejite iskanje:</p>`,
@@ -323,19 +350,18 @@ export default {
       <h2>Navodila za uporabo</h2>
       <p>Dobrodošli v rodoslovnem indeksu, arhivski zbirki podatkov o osebah in družinah. Ta navodila vam bodo pomagala pri iskanju in pregledovanju rodoslovnih podatkov.</p>
       <h3>1. Osnovni pregled in navigacija</h3>
-      <p>Na vrhu zaslona se nahaja glavni navigacijski meni. S klikom na naslov strani se vedno vrnete na začetno stran. Meni vsebuje štiri glavne zavihke:</p>
+      <p>Na vrhu zaslona se nahaja glavni navigacijski meni. S klikom na naslov strani se vedno vrnete na začetno stran. Meni vsebuje tri glavne zavihke:</p>
       <ul>
-        <li><strong>Iskanje:</strong> Omogoča splošno iskanje po vseh osebah in družinah hkrati.</li>
-        <li><strong>Oseba:</strong> Omogoča podrobno iskanje samo po posameznikih.</li>
-        <li><strong>Družina:</strong> Omogoča podrobno iskanje specifičnih družin (po možu, ženi in otrocih).</li>
-        <li><strong>Viri:</strong> Prikazuje seznam rodoslovcev in drugih virov ter skupno statistiko.</li>
+        <li><strong>Iskanje:</strong> Odpre iskalnik: splošno iskanje po vseh osebah in družinah hkrati ali podrobno iskanje osebe oziroma družine.</li>
+        <li><strong>Viri:</strong> Prikazuje seznam rodoslovcev in drugih virov.</li>
+        <li><strong>Statistika:</strong> Prikazuje obseg indeksa in kako raste.</li>
       </ul>
       <p>Na desni strani navigacijske vrstice boste našli ikono menija (<strong>☰</strong>) za odpiranje iskalnika ter gumbe za pomoč (<strong>?</strong>){auth_nav} in izbiro jezika. Na dnu strani je noga z različico aplikacije in datumom zadnje posodobitve podatkov.</p>
       <p><strong>Deljive povezave:</strong> Vsako iskanje in vsaka odprta stran se shrani v naslovno vrstico brskalnika (URL), zato lahko trenutni pogled enostavno kopirate, shranite med zaznamke ali posredujete drugim.</p>
       <h3>2. Kako iskati po indeksu?</h3>
-      <p>Indeks ponuja prilagodljiv iskalnik na desni strani zaslona. Odprete ga s klikom na ikono menija (<strong>☰</strong>) v zgornjem desnem kotu. Vsebina iskalnika se prilagodi izbranemu zavihku:</p>
+      <p>Indeks ponuja prilagodljiv iskalnik na desni strani zaslona. Odprete ga s klikom na ikono menija (<strong>☰</strong>) v zgornjem desnem kotu. Na vrhu iskalnika izberete vrsto iskanja – <strong>Splošno</strong>, <strong>Oseba</strong> ali <strong>Družina</strong>:</p>
       <ul>
-        <li><strong>Iskanje:</strong> Najsplošnejši iskalnik – v iskalna polja vnesete katero koli kombinacijo imena, priimka, datuma in kraja, iskalnik pa prikaže dve ločeni tabeli rezultatov: najdene osebe in najdene družine.</li>
+        <li><strong>Splošno:</strong> Najsplošnejši iskalnik – v iskalna polja vnesete katero koli kombinacijo imena, priimka, datuma in kraja, iskalnik pa prikaže dve ločeni tabeli rezultatov: najdene osebe in najdene družine.</li>
         <li><strong>Oseba:</strong> Omogoča natančno iskanje po posameznih življenjskih dogodkih (točen datum in kraj rojstva ter smrti).</li>
         <li><strong>Družina:</strong> Omogoča iskanje po podatkih moža in žene hkrati (imena, priimki, datumi rojstva), po datumu in kraju poroke ter po imenih otrok.</li>
       </ul>
@@ -399,12 +425,10 @@ export default {
         <li><strong>Pregledna karta:</strong> na večjih zaslonih je v zgornjem levem kotu prikazana majhna karta celotnega drevesa in trenutno vidnega dela; s klikom nanjo se premaknete na drug del.</li>
       </ul>
       <h3>4. Viri</h3>
-      <p>V zavihku <strong>Viri</strong> je prikazana skupna statistika indeksa in seznam vseh rodoslovcev in drugih virov.</p>
+      <p>V zavihku <strong>Viri</strong> je prikazan seznam vseh rodoslovcev in drugih virov.</p>
       <ul>
-        <li><strong>Statistika:</strong> Na vrhu sta prikazana grafa s prispevki po virih in s časovnico zapisov.</li>
-        <li><strong>Najpogostejši priimki:</strong> Prikazan je oblak najpogostejših priimkov. S klikom na gumb <strong>CSV</strong> ali <strong>SVG</strong> lahko te podatke prenesete na svoj računalnik.</li>
         <li><strong>Seznam virov:</strong> Tabela prikazuje vse sodelujoče ter število njihovih oseb, družin, povezav in morebitnih ujemanj z drugimi viri. S klikom na gumb <strong>CSV</strong> izvozite tabelo, s klikom na ime vira pa odprete njegovo podrobno stran.</li>
-        <li><strong>Filtriranje seznama:</strong> Iskalno polje ob naslovu tabele omogoča hitro zožanje seznama po nazivu vira. Oblak najpogostejših priimkov bo prikazal samo priimke iz najdenih virov.</li>
+        <li><strong>Filtriranje seznama:</strong> Iskalno polje ob naslovu tabele omogoča hitro zožanje seznama po nazivu vira.</li>
       </ul>
       <h4>Podrobnosti vira</h4>
       <p>Na strani posameznega vira so zbrane informacije o njegovem prispevku:</p>
@@ -426,7 +450,16 @@ export default {
         <li><strong>Izvoz ujemkov:</strong> S klikom na gumb <strong>CSV</strong> ob naslovu posameznega razdelka izvozite prikazane ujemajoče se zapise. Izvoz lahko uporabite za dopolnitev svojega drevesa, na primer z orodjem, kot je <a href="https://gedmerge.com" target="_blank" rel="noopener">GED Merge</a>.</li>
         <li><strong>Primerjava dreves:</strong> za ujemajočo se osebo gumb <strong>🌳 Primerjaj</strong> odpre vzporedni prikaz rodovniških dreves obeh virov. Vsaka oseba je barvno označena — <em>ujemanje</em>, <em>manjša razlika</em>, <em>ključna razlika</em> (razlikujejo se ime, priimek ali datum rojstva) ali prisotna le v <em>enem</em> drevesu —, s klikom na osebo pa se prikaže podrobna primerjava po posameznih poljih, vključno s povezavami do virov. Primerjava ponuja enake oblike risbe, smeri in omejitev generacij kot stran z drevesom; prek barvne legende skočite na poljubno osebo, rezultat pa prenesete kot tabelo <strong>CSV</strong>, sliko <strong>SVG</strong> ali datoteko <strong>GEDCOM</strong> za katerega koli od obeh rodoslovcev.</li>
       </ul>
-      <h3 id="ai-assistant">5. Uporaba indeksa z AI pomočnikom</h3>
+      <h3 id="statistics">5. Statistika</h3>
+      <p>Zavihek <strong>Statistika</strong> prikazuje obseg indeksa in kako raste.</p>
+      <ul>
+        <li><strong>Seštevki in grafi:</strong> Na vrhu so skupno število virov, oseb, družin in povezav, graf prispevkov po virih in časovnica zapisov.</li>
+        <li><strong>Najpogostejši priimki:</strong> Prikazan je oblak najpogostejših priimkov. S klikom na gumb <strong>CSV</strong> ali <strong>SVG</strong> lahko te podatke prenesete na svoj računalnik.</li>
+        <li><strong>Rast indeksa:</strong> Koliko je indeks zrasel, odkar beleži svojo zgodovino, in seštevki za zadnjih 12 mesecev: dodane osebe, družine in povezave, novi viri, število posodobitev podatkov in koliko virov je bilo posodobljenih. Graf prikazuje rast po mesecih; s kazalcem nad mesecem vidite podrobnosti.</li>
+        <li><strong>Drevesa in viri:</strong> Drevesa, ki so najbolj zrasla, najhitreje rastoča drevesa (glede na svojo velikost, med drevesi z vsaj 1000 osebami), najpogosteje posodobljena drevesa, drevesa, ki so nova v indeksu, ter pregled po vrsti vira z deležem oseb, ki so tudi v drugem viru.</li>
+        <li><strong>Leto v pregledu:</strong> Ko se leto izteče, povezava na vrhu strani odpre pregled celega leta: kako je indeks zrasel, katera drevesa so izstopala, kaj je bilo novega in, če so, rodoslovce, ki so nas tisto leto zapustili.</li>
+      </ul>
+      <h3 id="ai-assistant">6. Uporaba indeksa z AI pomočnikom</h3>
       <p>Indeks lahko povežete z AI pomočnikom, kot so <strong>Claude</strong>, <strong>Gemini</strong> ali <strong>ChatGPT</strong>. Nato ga sprašujete s svojimi besedami, pomočnik pa sam išče po indeksu, združi zadetke in povzame, kaj je našel. Povezava uporablja odprti standard <em>MCP</em> (Model Context Protocol).</p>
       <p>Pri čem pomaga:</p>
       <ul>

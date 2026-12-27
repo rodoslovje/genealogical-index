@@ -204,6 +204,19 @@ def get_contributor_history(name: str, db: Session = Depends(get_db)):
     return crud.get_contributor_history(db, name)
 
 
+@app.get("/api/stats/overview")
+def get_stats_overview(db: Session = Depends(get_db)):
+    return crud.get_stats_overview(db)
+
+
+@app.get("/api/stats/year/{year}")
+def get_stats_year(year: int, preview: bool = False, db: Session = Depends(get_db)):
+    data = crud.get_stats_year(db, year, preview)
+    if data is None:
+        raise HTTPException(status_code=404, detail="No statistics for that year")
+    return data
+
+
 @app.get("/api/matricula/stats")
 def get_matricula_stats(db: Session = Depends(get_db)):
     return crud.get_matricula_stats(db)

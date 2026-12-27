@@ -12,7 +12,7 @@ import { ensureChartJs } from '../lib/utils.js';
 const dayDate = (iso) => new Date(`${iso}T00:00:00`);
 const fmtDay = (date) =>
   date.toLocaleDateString(getCurrentLang(), { day: 'numeric', month: 'numeric', year: 'numeric' });
-const fmtDate = (iso) => fmtDay(dayDate(iso));
+export const fmtDate = (iso) => fmtDay(dayDate(iso));
 const todayIso = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -21,7 +21,7 @@ const fmtNum = (n) => Number(n ?? 0).toLocaleString(getCurrentLang());
 const strong = (html) => `<strong>${html}</strong>`;
 /** A signed percentage of `ratio`; under 1 % with two decimals, so a
  *  change of +0.04 % does not read as 0 %. */
-const fmtPct = (ratio) => new Intl.NumberFormat(getCurrentLang(), {
+export const fmtPct = (ratio) => new Intl.NumberFormat(getCurrentLang(), {
   style: 'percent', signDisplay: 'exceptZero',
   maximumFractionDigits: Math.abs(ratio) < 0.01 ? 2 : 1,
 }).format(ratio);
@@ -106,7 +106,9 @@ function monthlyGrowth(series, fields, arrived) {
     const before = prev;
     let updates = 0;
     while (i < series.length && monthOf(series[i].date) <= key) {
-      if (series[i].updated || (arrived && i === 0)) updates += 1;
+      // A contributor's point says whether its data changed that day; a
+      // whole-index point (stats page) how many sources' data did.
+      updates += series[i].updates ?? (series[i].updated || (arrived && i === 0) ? 1 : 0);
       prev = series[i];
       i += 1;
     }
@@ -120,7 +122,7 @@ function monthlyGrowth(series, fields, arrived) {
   });
 }
 
-async function drawChart(canvas, series, arrived) {
+export async function drawChart(canvas, series, arrived) {
   try { await ensureChartJs(); } catch { return; }
   if (!window.Chart || !canvas) return;
 

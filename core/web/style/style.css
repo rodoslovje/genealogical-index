@@ -356,13 +356,6 @@ h2 {
   margin-bottom: 0.5rem;
 }
 
-/* Contributors-page Statistika heading: explicit margin-bottom so the gap
-   to the next section (Najpogostejši priimki) matches the gap before
-   tableHeader (Rodoslovci) when all three are collapsed. */
-#contributors-stats-heading {
-  margin-bottom: 0;
-}
-
 .loading {
   text-align: center;
   font-size: 1.05rem;
@@ -837,6 +830,43 @@ body.tree-view .section-bar {
   color: var(--srd-brand);
   font-weight: 600;
   opacity: 1;
+}
+
+/* Search type switcher (General / Person / Family) at the top of the search
+   panel: a segmented control. Hidden while no search section is active
+   (contributors, tree and index pages open the sidebar as a menu only). */
+.search-type-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 18px;
+  background: var(--srd-bg);
+  border: 1px solid var(--srd-line);
+  border-radius: 8px;
+}
+#sidebar:not(:has(.sidebar-section.active)) .search-type-tabs {
+  display: none;
+}
+.search-type-tabs .tab-btn {
+  flex: 1 1 0;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--srd-ink-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.search-type-tabs .tab-btn:hover {
+  color: var(--srd-ink);
+}
+.search-type-tabs .tab-btn.active {
+  background: var(--srd-surface);
+  color: var(--srd-brand);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 34, 64, 0.12);
 }
 
 .sidebar-section {
@@ -1959,3 +1989,56 @@ a.deceased-indicator:hover {
 @media (max-width: 600px) {
   .match-surname-input { flex: 1 1 100%; }
 }
+
+/* =============================================================
+ * Statistics page (?t=stats, stats/index.js)
+ * ============================================================= */
+#stats-content h2.section-heading { margin-top: 1.5rem; }
+.stats-period { margin: 1.5rem 0 0.75rem; }
+.stats-muted { color: var(--srd-ink-subtle); }
+.stats-lead { font-size: 1.05rem; }
+.stats-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0.75rem 0 1.5rem;
+}
+.stats-tile {
+  background: var(--srd-surface);
+  border: 1px solid var(--srd-line);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.stats-tile-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--srd-brand);
+  font-variant-numeric: tabular-nums;
+}
+.stats-tile-label { color: var(--srd-ink-muted); font-size: 0.9rem; }
+.stats-growth-chart { position: relative; height: 280px; margin-bottom: 1.5rem; }
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 2rem;
+}
+@media (min-width: 1000px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+.stats-section h3 { margin: 1rem 0 0.5rem; font-size: 1.05rem; }
+.stats-table td, .stats-table th { font-variant-numeric: tabular-nums; }
+.stats-empty { color: var(--srd-ink-subtle); }
+.stats-review-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0.5rem 0 1rem; }
+.stats-review-link {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--srd-brand-tint);
+  color: var(--srd-brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+.stats-review-link:hover { background: var(--srd-brand); color: #fff; }
+.stats-memoriam { margin: 0.25rem 0 1rem; }
+.stats-more { margin: 0.5rem 0; }
+.stats-more summary { cursor: pointer; color: var(--srd-accent); }

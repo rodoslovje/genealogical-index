@@ -661,6 +661,168 @@ def get_contributor_history(db: Session, contributor: str):
     return {"since": since.isoformat() if since else None, "sources": sources}
 
 
+# --- Index statistics (stats page, year in review) ---------------------------
+#
+# Built from stats_snapshots (tools/stats_snapshot.py): one full snapshot of
+# every contributor per day on which something changed, so the index's state
+# on any date is the latest snapshot on or before it.
+
+
+def _source_kind(name: str) -> str:
+    """'tree', 'matricula', 'geneanet' or 'military'."""
+    return _partner_source(name or "")
+
+
+def _load_snapshots(db: Session):
+    """{"days": [date, ...] oldest first, "by_day": {date: {contributor:
+    (persons, families, links, last_modified, matched_persons)}}}."""
+    if db.execute(text("SELECT to_regclass('stats_snapshots')")).scalar() is None:
+        return {"days": [], "by_day": {}}
+    by_day = {}
+    for day, name, p, f, l, lm, matched in db.execute(text(
+        "SELECT snapshot_date, contributor, persons_count, families_count, "
+        "links_count, last_modified, matched_persons FROM stats_snapshots"
+    )):
+        by_day.setdefault(day, {})[name] = (p or 0, f or 0, l or 0, lm, matched)
+    return {"days": sorted(by_day), "by_day": by_day}
+
+
+_snapshots_cache = _Cache("stats-snapshots", CACHE_TTL, _load_snapshots)
+
+
+def _counts(row):
+    return {"persons": row[0], "families": row[1], "links": row[2]} if row else None
+
+
+def _kind_totals(state):
+    totals = {}
+    for name, row in state.items():
+        t = totals.setdefault(_source_kind(name), {
+            "sources": 0, "persons": 0, "families": 0, "links": 0, "matched_persons": None,
+        })
+        t["sources"] += 1
+        t["persons"] += row[0]
+        t["families"] += row[1]
+        t["links"] += row[2]
+        if row[4] is not None:
+            t["matched_persons"] = (t["matched_persons"] or 0) + row[4]
+    return totals
+
+
+def _review(snap, start_day, end_day):
+    """What changed between two snapshot days. `start_day` is the baseline:
+    a contributor already there counts from its state that day, one that
+    arrived later from nothing. Per contributor: its state at both ends, how
+    many new versions of its data arrived (`updates`, a change of
+    last_modified; the arrival itself is not one) and when it arrived.
+    `daily` is the whole index per snapshot day, for the monthly chart."""
+    days = [d for d in snap["days"] if start_day <= d <= end_day]
+    by_day = snap["by_day"]
+    start, end = by_day[start_day], by_day[end_day]
+
+    updates, arrived, last_lm = {}, {}, {n: r[3] for n, r in start.items()}
+    daily = []
+    for d in days:
+        state = by_day[d]
+        day_updates = 0
+        if d != start_day:
+            for name, row in state.items():
+                if name not in last_lm:
+                    arrived.setdefault(name, d)
+                elif row[3] != last_lm[name]:
+                    updates[name] = updates.get(name, 0) + 1
+                    day_updates += 1
+                last_lm[name] = row[3]
+        daily.append({
+            "date": d.isoformat(),
+            "persons": sum(r[0] for r in state.values()),
+            "families": sum(r[1] for r in state.values()),
+            "links": sum(r[2] for r in state.values()),
+            "trees": sum(1 for n in state if _source_kind(n) == "tree"),
+            "sources": len(state),
+            "updates": day_updates,
+        })
+
+    contributors = []
+    for name in sorted(set(start) | set(end)):
+        contributors.append({
+            "contributor": name,
+            "base": _base_contributor_name(name),
+            "kind": _source_kind(name),
+            "start": _counts(start.get(name)),
+            "end": _counts(end.get(name)),
+            "updates": updates.get(name, 0),
+            "arrived": arrived[name].isoformat() if name in arrived else None,
+            "matched_persons": end[name][4] if name in end else None,
+        })
+    return {
+        "start": start_day.isoformat(),
+        "end": end_day.isoformat(),
+        "totals": {"start": _kind_totals(start), "end": _kind_totals(end)},
+        "daily": daily,
+        "contributors": contributors,
+    }
+
+
+def get_stats_overview(db: Session):
+    """The index's growth over its whole recorded history, and the last 12
+    months. Empty when no snapshot exists yet."""
+    snap = _snapshots_cache.get(db)
+    days = snap["days"]
+    if not days:
+        return {"since": None}
+    first, last = days[0], days[-1]
+    window = last - datetime.timedelta(days=365)
+    window_start = max([d for d in days if d <= window], default=first)
+    return {
+        "since": first.isoformat(),
+        "review_years": _review_years(days),
+        "history": _review(snap, first, last),
+        "recent": _review(snap, window_start, last),
+    }
+
+
+def _review_years(days):
+    """Years with a year in review: those with snapshots that are over. A
+    year's review only appears once it has ended (on 1 January), never while
+    it is still running."""
+    this_year = datetime.date.today().year
+    return sorted({d.year for d in days if d.year < this_year}, reverse=True)
+
+
+def get_stats_year(db: Session, year: int, preview: bool = False):
+    """The year in review: changes between the state at the end of the
+    previous year and at the end of `year`. When the history only starts
+    during the year, it is counted from its first snapshot (`partial`).
+    None when there is no snapshot in that year, or the year is not over;
+    `preview` (an unlisted URL) shows a running year up to its last snapshot."""
+    snap = _snapshots_cache.get(db)
+    days = snap["days"]
+    if not preview and year not in _review_years(days):
+        return None
+    year_start, year_end = datetime.date(year, 1, 1), datetime.date(year, 12, 31)
+    end_day = max([d for d in days if d <= year_end], default=None)
+    if end_day is None or end_day < year_start:
+        return None
+    start_day = max([d for d in days if d < year_start], default=days[0])
+    in_memoriam = []
+    for name, full_name, deceased, memorial_url in db.execute(text(
+        "SELECT name, full_name, deceased, memorial_url FROM contributors "
+        "WHERE deceased IS NOT NULL ORDER BY name"
+    )):
+        if str(deceased).split("-")[-1].strip() == str(year):
+            in_memoriam.append({
+                "contributor": name, "full_name": full_name,
+                "deceased": deceased, "memorial_url": memorial_url,
+            })
+    return {
+        "year": year,
+        "partial": start_day >= year_start,
+        "in_memoriam": in_memoriam,
+        **_review(snap, start_day, end_day),
+    }
+
+
 def get_geneanet_cemeteries(db: Session, contributor: str):
     """Return the Geneanet cemeteries indexed by the given contributor, keyed
     by the base name (geneanet-index.json stores entries under the base name,

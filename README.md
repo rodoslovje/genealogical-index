@@ -447,6 +447,16 @@ docker compose exec api python tools/stats_snapshot.py --list   # list them
 docker compose exec api python tools/stats_snapshot.py --load data/stats-history.csv
 ```
 
+**Where it is shown.** The history feeds three API endpoints, all public:
+
+- `GET /api/contributors/{name}/history` gives a contributor's own growth, shown on its page.
+- `GET /api/stats/overview` covers the whole index since the history began and over the last 12 months. It feeds the Statistics page (`?t=stats`) and lists in `review_years` the years that have a review.
+- `GET /api/stats/year/{year}` is the year in review (`?t=stats&y=2026`): what changed between the last snapshot of the previous year and the last one of `year`. It is counted from the first snapshot when the history starts during the year (`partial`).
+
+  A year gets a review only once it is over: until 1 January the endpoint answers 404 and nothing links to it. Adding `?preview=1` (`?t=stats&y=2026&preview=1` in the app) shows a running year up to its latest snapshot, for checking before it goes public.
+
+  Nothing is frozen: past snapshots don't change, so a past year's numbers stay the same, except that a later rename moves a source's history to its new name.
+
 ---
 
 ## 3. Caddy Setup (Docker)
@@ -745,7 +755,7 @@ The tools are read-only and call `crud.py` directly, so they return what the web
 | Tool                                 | What it returns                                                                  |
 | ------------------------------------ | -------------------------------------------------------------------------------- |
 | `search`                             | Quick search over persons and families (name, surname, years, place, source, id) |
-| `search_persons` / `search_families` | Field-by-field search, like the Person / Family tabs; best hit first, with `total`, `skip`, `exclude_contributor`; persons carry `same_as` (matched records' contributor + ext_id) |
+| `search_persons` / `search_families` | Field-by-field search, like the app's Person / Family search; best hit first, with `total`, `skip`, `exclude_contributor`; persons carry `same_as` (matched records' contributor + ext_id) |
 | `get_person`                         | One person with parents, partners, marriages and children as full records, plus `same_as` |
 | `list_contributors` / `top_surnames` | Genealogists with record counts; most frequent surnames                          |
 | `get_contributor_matches`            | A tree's match partners and counts (per tree / parish / cemetery place)          |

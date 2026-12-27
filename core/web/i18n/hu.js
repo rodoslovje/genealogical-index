@@ -219,6 +219,33 @@ export default {
     history_no_updates: 'Az adatok {0} óta nem változtak.',
     history_persons: 'Személyek: {0} → {1}.',
     history_month_updates: '{0} frissítés',
+    stats_growth_title: 'Az index növekedése',
+    stats_growth_since: '{0} óta az index {1} személlyel, {2} családdal és {3} hivatkozással bővült.',
+    stats_period_recent: 'Az elmúlt 12 hónap',
+    stats_period_since: '{0} óta',
+    stats_added_persons: 'hozzáadott személy',
+    stats_added_families: 'hozzáadott család',
+    stats_added_links: 'hozzáadott hivatkozás',
+    stats_new_sources: 'új forrás',
+    stats_updates: 'adatfrissítés',
+    stats_updated_sources: 'frissített forrás',
+    stats_nothing: 'Ebben az időszakban nincs semmi.',
+    stats_col_growth: 'Növekedés',
+    stats_col_updates: 'Frissítések',
+    stats_col_arrived: 'Hozzáadva',
+    stats_col_sources: 'Források',
+    stats_col_matched: 'Más forrásban is',
+    stats_top_growth: 'A legtöbbet nőtt családfák',
+    stats_top_relative: 'A leggyorsabban növő családfák ({0} személytől)',
+    stats_top_updates: 'Leggyakrabban frissítve',
+    stats_new_in_index: 'Új az indexben',
+    stats_by_kind: 'Forrástípus szerint',
+    stats_review_title: 'A {0}. év áttekintése',
+    stats_year_end: '{0} végén az index {1} személyt és {2} családot tartalmazott {3} forrásból.',
+    stats_review_partial: 'A statisztikai előzmények kezdete: {0}, ezért az évet ettől a naptól számoljuk.',
+    stats_no_review: 'Erre az évre nincs áttekintés.',
+    stats_show_all: 'Mind a(z) {0} családfa megjelenítése',
+    stats_new_indexes: 'Új indexek:',
     section_geneanet_cemeteries: 'Lefényképezett és indexelt temetők',
     geneanet_cemeteries_summary: 'A(z) {0} forrásnak {1} temetője van összesen {2} személlyel a <a href="{3}" data-spa-nav>Temetőkben (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'A lefényképezett és indexelt temetők a következő leggyakoribb vezetékneveket tartalmazzák:',
@@ -310,7 +337,7 @@ export default {
     help_auth_tree: ' Ez a funkció csak bejelentkezett tagok számára érhető el.',
     help_auth_match: ' (ez a funkció csak bejelentkezett tagok számára érhető el)',
     help_auth_section: `
-      <h3>6. Bejelentkezés</h3>
+      <h3>7. Bejelentkezés</h3>
       <p>A családfákhoz és egyezésekhez való teljes hozzáféréshez be kell jelentkeznie. Nyissa meg a bejelentkezési ablakot a jobb felső sarokban található felhasználó ikonra (<strong>{USER_ICON}</strong>) kattintva. Adja meg azt a felhasználónevet és jelszót, amelyet a társaság fő portáljának eléréséhez használ.</p>`,
     help_auth_mcp: ' A családfák, a fák összehasonlítása és az egyezések részletei, amelyekhez ezen az oldalon bejelentkezés kell, az asszisztens számára nem érhetők el.',
     help_source_marks: `<p>A <em>Forrás</em> oszlopban a név utáni jel mutatja, milyen típusú forrásból származik a rekord — ugyanazok a típusok, amelyekre a keresés is korlátozható:</p>`,
@@ -324,19 +351,18 @@ export default {
       <h2>Használati útmutató</h2>
       <p>Üdvözöljük a Genealógiai Indexben, amely a személyek és családok archív adatbázisa. Ez a kézikönyv segít a genealógiai adatok keresésében és böngészésében.</p>
       <h3>1. Áttekintés és navigáció</h3>
-      <p>A képernyő tetején található a fő navigációs menü. Az oldal címére kattintva mindig visszatérhet a kezdőlapra. A menü négy fő lapot tartalmaz:</p>
+      <p>A képernyő tetején található a fő navigációs menü. Az oldal címére kattintva mindig visszatérhet a kezdőlapra. A menü három fő lapot tartalmaz:</p>
       <ul>
-        <li><strong>Keresés:</strong> Általános keresést tesz lehetővé az összes személy és család között egyszerre.</li>
-        <li><strong>Személy:</strong> Részletes keresést tesz lehetővé csak egyénekre.</li>
-        <li><strong>Család:</strong> Részletes keresést tesz lehetővé adott családokra (férj, feleség és gyermekek szerint).</li>
-        <li><strong>Források:</strong> Megjeleníti a genealógusok és más források listáját, valamint az összesített statisztikákat.</li>
+        <li><strong>Keresés:</strong> Megnyitja a keresőt: általános keresés az összes személy és család között egyszerre, vagy részletes keresés egy személyre, illetve családra.</li>
+        <li><strong>Források:</strong> Megjeleníti a genealógusok és más források listáját.</li>
+        <li><strong>Statisztika:</strong> Megmutatja az index méretét és növekedését.</li>
       </ul>
       <p>A navigációs sáv jobb oldalán található a menüikon (<strong>☰</strong>) a kereső megnyitásához, valamint a súgót (<strong>?</strong>){auth_nav} és a nyelvválasztást szolgáló gombok. Az oldal alján található a lábléc az alkalmazás verziójával és az adatok utolsó frissítésének dátumával.</p>
       <p><strong>Megosztható hivatkozások:</strong> Minden keresés és minden megnyitott oldal mentésre kerül a böngésző címsorában (URL), így az aktuális nézetet könnyedén lemásolhatja, könyvjelzők közé mentheti vagy továbbíthatja másoknak.</p>
       <h3>2. Hogyan keressen az indexben?</h3>
-      <p>Az index rugalmas keresőt kínál a képernyő jobb oldalán. Nyissa meg a jobb felső sarokban található menüikonra (<strong>☰</strong>) kattintva. A kereső tartalma a kiválasztott laphoz igazodik:</p>
+      <p>Az index rugalmas keresőt kínál a képernyő jobb oldalán. Nyissa meg a jobb felső sarokban található menüikonra (<strong>☰</strong>) kattintva. A tetején választhatja ki a keresés típusát – <strong>Általános</strong>, <strong>Személy</strong> vagy <strong>Család</strong>:</p>
       <ul>
-        <li><strong>Keresés:</strong> A legáltalánosabb kereső – a keresőmezőkbe bármilyen név, vezetéknév, dátum és hely kombinációját beírhatja, a kereső pedig két külön táblázatot ad vissza az eredményekkel: talált személyek és talált családok.</li>
+        <li><strong>Általános:</strong> A legáltalánosabb kereső – a keresőmezőkbe bármilyen név, vezetéknév, dátum és hely kombinációját beírhatja, a kereső pedig két külön táblázatot ad vissza az eredményekkel: talált személyek és talált családok.</li>
         <li><strong>Személy:</strong> Pontos keresést tesz lehetővé egyedi életesemények (a születés és a halál pontos dátuma és helye) alapján.</li>
         <li><strong>Család:</strong> Lehetővé teszi a férj és a feleség adatainak (nevek, vezetéknevek, születési dátumok) egyidejű keresését, a házasságkötés dátumát és helyét, valamint a gyermekek neveinek keresését.</li>
       </ul>
@@ -400,12 +426,10 @@ export default {
         <li><strong>Áttekintő térkép:</strong> nagyobb képernyőkön a bal felső sarokban egy kis térkép mutatja a teljes fát és az éppen látható területet; rákattintva egy másik részre ugorhat.</li>
       </ul>
       <h3>4. Források</h3>
-      <p>A <strong>Források</strong> fül megmutatja az index általános statisztikáit és a genealógusok és más források listáját.</p>
+      <p>A <strong>Források</strong> fül a genealógusok és más források listáját mutatja.</p>
       <ul>
-        <li><strong>Statisztika:</strong> Felül diagramok találhatók a forrásonkénti hozzájárulásokkal és a rekordok időrendjével.</li>
-        <li><strong>Leggyakoribb vezetéknevek:</strong> Egy szófelhő mutatja a leggyakoribb vezetékneveket. A <strong>CSV</strong> vagy <strong>SVG</strong> gombra kattintva letöltheti ezeket az adatokat a számítógépére.</li>
         <li><strong>Források listája:</strong> A táblázat megjeleníti az összes közreműködőt és a személyeik, családjaik, hivatkozásaik és más forrásokkal való lehetséges egyezéseik számát. A <strong>CSV</strong> gombra kattintva exportálhatja a táblázatot, egy forrás nevére kattintva pedig megnyitja a részletes oldalát.</li>
-        <li><strong>A lista szűrése:</strong> A táblázat címe melletti keresőmezőben gyorsan szűkítheti a listát a forrás neve alapján. A leggyakoribb vezetéknevek szófelhője ezután csak a megtalált forrásokból származó vezetékneveket jeleníti meg.</li>
+        <li><strong>A lista szűrése:</strong> A táblázat címe melletti keresőmezőben gyorsan szűkítheti a listát a forrás neve alapján.</li>
       </ul>
       <h4>Forrás részletei</h4>
       <p>Az egyes forrás oldala összegyűjti az annak hozzájárulásával kapcsolatos információkat:</p>
@@ -427,7 +451,16 @@ export default {
         <li><strong>Egyezések exportálása:</strong> Az egyes szakaszok címe melletti <strong>CSV</strong> gombra kattintva exportálhatja a megjelenített egyező rekordokat. Az exportot felhasználhatja saját családfája kiegészítéséhez, például egy olyan eszközzel, mint a <a href="https://gedmerge.com" target="_blank" rel="noopener">GED Merge</a>.</li>
         <li><strong>Fák összehasonlítása:</strong> egy egyező személynél a <strong>🌳 Összehasonlítás</strong> gomb megnyitja mindkét forrás családfájának egymás melletti nézetét. Minden személy színkóddal jelölt — <em>egyezés</em>, <em>kisebb eltérés</em>, <em>fő eltérés</em> (eltér a keresztnév, a vezetéknév vagy a születési dátum) vagy csak az <em>egyik</em> fában szerepel —, és egy személyre kattintva mezőnkénti összehasonlítás jelenik meg, beleértve a forráshivatkozásokat is. Az összehasonlítás ugyanazokat a rajzformákat, irányokat és generációs korlátot kínálja, mint a családfa oldal; a színes jelmagyarázatból bármely személyre ugorhat, az eredményt pedig letöltheti <strong>CSV</strong> táblázatként, <strong>SVG</strong> képként vagy <strong>GEDCOM</strong> fájlként a két családfakutató bármelyike számára.</li>
       </ul>
-      <h3 id="ai-assistant">5. Az index használata MI-asszisztenssel</h3>
+      <h3 id="statistics">5. Statisztika</h3>
+      <p>A <strong>Statisztika</strong> lap az index méretét és növekedését mutatja.</p>
+      <ul>
+        <li><strong>Összesítések és diagramok:</strong> Felül a források, személyek, családok és hivatkozások teljes száma, a forrásonkénti hozzájárulások diagramja és a rekordok időrendje látható.</li>
+        <li><strong>Leggyakoribb vezetéknevek:</strong> Egy szófelhő mutatja a leggyakoribb vezetékneveket. A <strong>CSV</strong> vagy <strong>SVG</strong> gombra kattintva letöltheti ezeket az adatokat a számítógépére.</li>
+        <li><strong>Az index növekedése:</strong> Mennyit nőtt az index, amióta az előzményeit rögzíti, és az elmúlt 12 hónap összesítései: hozzáadott személyek, családok és hivatkozások, új források, az adatfrissítések száma és hány forrást frissítettek. Egy diagram hónapról hónapra mutatja a növekedést; egy hónap fölé mutatva láthatja a részleteket.</li>
+        <li><strong>Családfák és források:</strong> A legtöbbet nőtt családfák, a leggyorsabban növők (méretükhöz képest, a legalább 1000 személyt tartalmazó családfák közül), a leggyakrabban frissítettek, az indexben új családfák, valamint egy forrástípus szerinti áttekintés azon személyek arányával, akik más forrásban is szerepelnek.</li>
+        <li><strong>Az év áttekintése:</strong> Egy év lezárulta után az oldal tetején egy hivatkozás megnyitja az egész év áttekintését: hogyan nőtt az index, mely családfák emelkedtek ki, mi volt új, és ha voltak, azokat a genealógusokat, akik abban az évben elhunytak.</li>
+      </ul>
+      <h3 id="ai-assistant">6. Az index használata MI-asszisztenssel</h3>
       <p>Az index összekapcsolható egy MI-asszisztenssel, például a <strong>Claude</strong>, a <strong>Gemini</strong> vagy a <strong>ChatGPT</strong> szolgáltatással. Ezután saját szavaival kérdezhet, az asszisztens pedig maga keres az indexben, összesíti a találatokat, és összefoglalja, mit talált. A kapcsolat a nyílt <em>MCP</em> szabványt (Model Context Protocol) használja.</p>
       <p>Miben segít:</p>
       <ul>

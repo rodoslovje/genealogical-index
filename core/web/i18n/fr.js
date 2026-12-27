@@ -219,6 +219,33 @@ export default {
     history_no_updates: 'Les données n\'ont pas changé depuis le {0}.',
     history_persons: 'Personnes : {0} → {1}.',
     history_month_updates: '{0|# mise à jour|# mises à jour}',
+    stats_growth_title: 'Croissance de l’index',
+    stats_growth_since: 'Depuis le {0}, l’index s’est enrichi de {1|# personne|# personnes}, {2|# famille|# familles} et {3|# lien|# liens}.',
+    stats_period_recent: 'Les 12 derniers mois',
+    stats_period_since: 'Depuis le {0}',
+    stats_added_persons: 'personnes ajoutées',
+    stats_added_families: 'familles ajoutées',
+    stats_added_links: 'liens ajoutés',
+    stats_new_sources: 'nouvelles sources',
+    stats_updates: 'mises à jour des données',
+    stats_updated_sources: 'sources mises à jour',
+    stats_nothing: 'Rien sur cette période.',
+    stats_col_growth: 'Croissance',
+    stats_col_updates: 'Mises à jour',
+    stats_col_arrived: 'Ajoutée',
+    stats_col_sources: 'Sources',
+    stats_col_matched: 'Aussi dans une autre source',
+    stats_top_growth: 'Arbres ayant le plus grandi',
+    stats_top_relative: 'Arbres à la croissance la plus rapide (dès {0} personnes)',
+    stats_top_updates: 'Les plus souvent mis à jour',
+    stats_new_in_index: 'Nouveau dans l’index',
+    stats_by_kind: 'Par type de source',
+    stats_review_title: 'L’année {0} en revue',
+    stats_year_end: 'Fin {0}, l’index comptait {1|# personne|# personnes} et {2|# famille|# familles} provenant de {3|# source|# sources}.',
+    stats_review_partial: 'L’historique des statistiques commence le {0} ; l’année est donc comptée à partir de ce jour.',
+    stats_no_review: 'Il n’y a pas de bilan pour cette année.',
+    stats_show_all: 'Afficher {0|l’arbre|les # arbres}',
+    stats_new_indexes: 'Nouveaux index :',
     section_geneanet_cemeteries: 'Cimetières photographiés et indexés',
     geneanet_cemeteries_summary: 'La source {0} compte {1|# cimetière|# cimetières} totalisant {2|# personne|# personnes} dans les <a href="{3}" data-spa-nav>Cimetières (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'Les cimetières photographiés et indexés contiennent les noms de famille les plus fréquents suivants :',
@@ -310,7 +337,7 @@ export default {
     help_auth_tree: ' Cette fonctionnalité est réservée aux membres connectés.',
     help_auth_match: ' (cette fonctionnalité est réservée aux membres connectés)',
     help_auth_section: `
-      <h3>6. Connexion au système</h3>
+      <h3>7. Connexion au système</h3>
       <p>Pour accéder pleinement aux arbres et aux correspondances, vous devez vous connecter. Ouvrez la fenêtre de connexion en cliquant sur l'icône utilisateur (<strong>{USER_ICON}</strong>) dans le coin supérieur droit. Saisissez le nom d'utilisateur et le mot de passe que vous utilisez pour accéder au portail principal de la société.</p>`,
     help_auth_mcp: " Les arbres généalogiques, les comparaisons d'arbres et le détail des correspondances, qui demandent une connexion sur ce site, ne sont pas accessibles à l'assistant.",
     help_source_marks: `<p>Dans la colonne <em>Source</em>, une marque après le nom indique de quel type de source provient l'enregistrement — les mêmes types auxquels la recherche peut être restreinte :</p>`,
@@ -324,19 +351,18 @@ export default {
       <h2>Guide d'utilisation</h2>
       <p>Bienvenue dans l'Index généalogique, une base de données archivistique de personnes et de familles. Ce guide vous aidera à rechercher et à parcourir les données généalogiques.</p>
       <h3>1. Aperçu et navigation</h3>
-      <p>En haut de l'écran se trouve le menu de navigation principal. En cliquant sur le titre du site, vous revenez toujours à la page d'accueil. Le menu contient quatre onglets principaux :</p>
+      <p>En haut de l'écran se trouve le menu de navigation principal. En cliquant sur le titre du site, vous revenez toujours à la page d'accueil. Le menu contient trois onglets principaux :</p>
       <ul>
-        <li><strong>Recherche :</strong> Permet une recherche générale simultanée parmi toutes les personnes et familles.</li>
-        <li><strong>Personne :</strong> Permet une recherche détaillée portant uniquement sur les individus.</li>
-        <li><strong>Famille :</strong> Permet une recherche détaillée de familles précises (par époux, épouse et enfants).</li>
-        <li><strong>Sources :</strong> Affiche la liste des généalogistes et des autres sources ainsi que les statistiques globales.</li>
+        <li><strong>Recherche :</strong> Ouvre le moteur de recherche : recherche générale simultanée parmi toutes les personnes et familles, ou recherche détaillée d'une personne ou d'une famille.</li>
+        <li><strong>Sources :</strong> Affiche la liste des généalogistes et des autres sources.</li>
+        <li><strong>Statistiques :</strong> Montre la taille de l'index et sa croissance.</li>
       </ul>
       <p>Sur le côté droit de la barre de navigation se trouvent l'icône du menu (<strong>☰</strong>) pour ouvrir le moteur de recherche, ainsi que les boutons d'aide (<strong>?</strong>){auth_nav} et de sélection de la langue. En bas de la page, un pied de page indique la version de l'application et la date de la dernière mise à jour des données.</p>
       <p><strong>Liens partageables :</strong> Chaque recherche et chaque page ouverte sont enregistrées dans la barre d'adresse du navigateur (URL), ce qui vous permet de copier facilement la vue actuelle, de l'ajouter à vos favoris ou de la partager.</p>
       <h3>2. Comment rechercher dans l'index ?</h3>
-      <p>L'index propose un moteur de recherche flexible sur le côté droit de l'écran. Ouvrez-le en cliquant sur l'icône du menu (<strong>☰</strong>) dans le coin supérieur droit. Le contenu du moteur de recherche s'adapte à l'onglet sélectionné :</p>
+      <p>L'index propose un moteur de recherche flexible sur le côté droit de l'écran. Ouvrez-le en cliquant sur l'icône du menu (<strong>☰</strong>) dans le coin supérieur droit. En haut, vous choisissez le type de recherche – <strong>Général</strong>, <strong>Personne</strong> ou <strong>Famille</strong> :</p>
       <ul>
-        <li><strong>Recherche :</strong> Le moteur de recherche le plus général – vous pouvez saisir n'importe quelle combinaison de prénom, nom, date et lieu dans les champs de recherche, et le moteur affichera deux tableaux distincts de résultats : les personnes trouvées et les familles trouvées.</li>
+        <li><strong>Général :</strong> Le moteur de recherche le plus général – vous pouvez saisir n'importe quelle combinaison de prénom, nom, date et lieu dans les champs de recherche, et le moteur affichera deux tableaux distincts de résultats : les personnes trouvées et les familles trouvées.</li>
         <li><strong>Personne :</strong> Permet une recherche précise par événement de vie (date et lieu exacts de naissance et de décès).</li>
         <li><strong>Famille :</strong> Permet de rechercher simultanément par les données de l'époux et de l'épouse (prénoms, noms, dates de naissance), par la date et le lieu du mariage, ainsi que par les prénoms des enfants.</li>
       </ul>
@@ -400,12 +426,10 @@ export default {
         <li><strong>Carte d'aperçu :</strong> sur les grands écrans, une petite carte dans le coin supérieur gauche montre l'arbre entier et la zone actuellement visible ; cliquez dessus pour vous déplacer vers une autre partie.</li>
       </ul>
       <h3>4. Sources</h3>
-      <p>L'onglet <strong>Sources</strong> présente les statistiques globales de l'index et la liste de tous les généalogistes et autres sources.</p>
+      <p>L'onglet <strong>Sources</strong> présente la liste de tous les généalogistes et autres sources.</p>
       <ul>
-        <li><strong>Statistiques :</strong> En haut se trouvent des graphiques présentant les contributions par source et la chronologie des enregistrements.</li>
-        <li><strong>Noms les plus fréquents :</strong> Un nuage affiche les noms les plus fréquents. En cliquant sur le bouton <strong>CSV</strong> ou <strong>SVG</strong>, vous pouvez télécharger ces données sur votre ordinateur.</li>
         <li><strong>Liste des sources :</strong> Le tableau affiche tous les contributeurs ainsi que le nombre de leurs personnes, familles, liens et correspondances possibles avec d'autres sources. En cliquant sur le bouton <strong>CSV</strong>, vous exportez le tableau, et en cliquant sur le nom d'une source, vous ouvrez sa page détaillée.</li>
-        <li><strong>Filtrage de la liste :</strong> Le champ de recherche situé à côté du titre du tableau permet de restreindre rapidement la liste par nom de source. Le nuage des noms les plus fréquents n'affichera alors que les noms provenant des sources correspondantes.</li>
+        <li><strong>Filtrage de la liste :</strong> Le champ de recherche situé à côté du titre du tableau permet de restreindre rapidement la liste par nom de source.</li>
       </ul>
       <h4>Détails d'une source</h4>
       <p>La page de chaque source rassemble les informations relatives à sa contribution :</p>
@@ -427,7 +451,16 @@ export default {
         <li><strong>Export des correspondances :</strong> Un clic sur le bouton <strong>CSV</strong> à côté du titre de chaque section exporte les enregistrements correspondants affichés. L'export peut servir à compléter votre propre arbre, par exemple avec un outil tel que <a href="https://gedmerge.com" target="_blank" rel="noopener">GED Merge</a>.</li>
         <li><strong>Comparaison des arbres :</strong> pour une personne correspondante, le bouton <strong>🌳 Comparer</strong> ouvre une vue côte à côte des arbres généalogiques des deux sources. Chaque personne reçoit un code couleur — <em>correspondance</em>, <em>différence mineure</em>, <em>différence majeure</em> (le prénom, le nom ou la date de naissance diffère) ou présente dans <em>un seul</em> des arbres — et un clic sur une personne révèle une comparaison champ par champ, y compris les liens vers les sources. La comparaison offre les mêmes dessins, les mêmes directions et la même limite de générations que la page de l'arbre ; la légende colorée permet d'accéder à n'importe quelle personne et le résultat se télécharge sous forme de tableau <strong>CSV</strong>, d'image <strong>SVG</strong> ou de fichier <strong>GEDCOM</strong> pour l'un ou l'autre des deux généalogistes.</li>
       </ul>
-      <h3 id="ai-assistant">5. Utiliser l'index avec un assistant IA</h3>
+      <h3 id="statistics">5. Statistiques</h3>
+      <p>L'onglet <strong>Statistiques</strong> montre la taille de l'index et sa croissance.</p>
+      <ul>
+        <li><strong>Totaux et graphiques :</strong> En haut figurent le nombre total de sources, de personnes, de familles et de liens, un graphique des contributions par source et la chronologie des enregistrements.</li>
+        <li><strong>Noms les plus fréquents :</strong> Un nuage affiche les noms les plus fréquents. En cliquant sur le bouton <strong>CSV</strong> ou <strong>SVG</strong>, vous pouvez télécharger ces données sur votre ordinateur.</li>
+        <li><strong>Croissance de l'index :</strong> De combien l'index a grandi depuis qu'il garde son historique, et les totaux des 12 derniers mois : personnes, familles et liens ajoutés, nouvelles sources, nombre de mises à jour des données et nombre de sources mises à jour. Un graphique montre la croissance mois par mois ; survolez un mois pour en voir le détail.</li>
+        <li><strong>Arbres et sources :</strong> Les arbres ayant le plus grandi, ceux à la croissance la plus rapide (par rapport à leur taille, parmi les arbres d'au moins 1000 personnes), les plus souvent mis à jour, les arbres nouveaux dans l'index et un aperçu par type de source avec la part des personnes présentes aussi dans une autre source.</li>
+        <li><strong>L'année en revue :</strong> Une fois l'année terminée, un lien en haut de la page ouvre le bilan de toute l'année : comment l'index a grandi, quels arbres se sont distingués, ce qui était nouveau et, le cas échéant, les généalogistes qui nous ont quittés cette année-là.</li>
+      </ul>
+      <h3 id="ai-assistant">6. Utiliser l'index avec un assistant IA</h3>
       <p>L'index peut être relié à un assistant IA comme <strong>Claude</strong>, <strong>Gemini</strong> ou <strong>ChatGPT</strong>. Vous posez alors vos questions avec vos propres mots, et l'assistant cherche lui-même dans l'index, rassemble les résultats et résume ce qu'il a trouvé. La connexion utilise le standard ouvert <em>MCP</em> (Model Context Protocol).</p>
       <p>Ce qu'il permet :</p>
       <ul>

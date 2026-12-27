@@ -124,9 +124,6 @@ function renderContributorStats(contribData) {
 export async function renderMatchesPage(contributor, withPartner) {
   window.scrollTo(0, 0);
 
-  const totalsBar = document.getElementById('totals-bar');
-  if (totalsBar) totalsBar.style.display = 'none';
-
   const container = document.getElementById('table-contributors');
 
   const overlay = document.getElementById('search-overlay');

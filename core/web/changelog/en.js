@@ -21,6 +21,14 @@ export default [
     date: '2026-12-27',
     items: [
       {
+        title: "A new Statistics page",
+        text: "The <strong>Statistics</strong> tab gathers the overall figures of the index and shows how it grows: month by month, over the last 12 months, which trees grew the most and the fastest, which were updated most often and which sources are new. The totals, charts and the cloud of the most common surnames have moved there from the Sources page.",
+      },
+      {
+        title: "Search types at the top of the search panel",
+        text: "The navigation bar now has a single <strong>Search</strong> entry; you choose between a <strong>General</strong>, <strong>Person</strong> or <strong>Family</strong> search at the top of the search panel.",
+      },
+      {
         title: "See how a source has grown",
         text: "Every genealogist's page now shows how often their data has been updated and a chart of how their persons, families and links have grown over time, separately for the family tree and for each index they contributed.",
       },

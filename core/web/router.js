@@ -1,7 +1,8 @@
 import { t } from './i18n.js';
 import { toUnicodeSearch, LEGACY_TAB_MAP, LEGACY_TAB_PARAMS, currentParams } from './lib/url.js';
 import { isPremiumLocked, requireLogin } from './auth.js';
-import { renderContributors, renderTotalsBar } from './contributors.js';
+import { renderContributors } from './contributors.js';
+import { renderStatsPage } from './stats/index.js';
 import { renderTreePage } from './tree/index.js';
 import { renderComparePage } from './tree/compare.js';
 import { renderMatriculaStatsPage } from './contributors/matricula-stats.js';
@@ -15,6 +16,10 @@ import { leaveCurrentView, evictView } from './lib/view-cache.js';
 const sidebar = document.getElementById('sidebar');
 
 const SEARCH_TABS = ['tab-general', 'tab-person', 'tab-family'];
+// The navbar's single "Search" entry (data-target="tab-search") opens the
+// search type used last; the panel's switcher picks between them.
+const SEARCH_NAV_TARGET = 'tab-search';
+let lastSearchTab = 'tab-general';
 
 // URL ?t= value → DOM tab id (and the inverse used when serializing).
 const TAB_BY_TYPE = {
@@ -22,6 +27,7 @@ const TAB_BY_TYPE = {
   person:       'tab-person',
   family:       'tab-family',
   contributors: 'tab-contributors',
+  stats:        'tab-stats',
   tree:         'tab-tree',
 };
 
@@ -134,6 +140,7 @@ export function maybeRouteCompare(urlParams) {
  *  history write and lets a deep-linked premium tab fall back to general
  *  instead of prompting for login. */
 export function activateTab(targetTab, { skipHistory = false, initial = false } = {}) {
+  if (targetTab === SEARCH_NAV_TARGET) targetTab = lastSearchTab;
   // Intercept if trying to open a premium tab without being logged in.
   const isPremium = PREMIUM_TABS.has(targetTab);
   if (isPremium && isPremiumLocked()) {
@@ -152,7 +159,7 @@ export function activateTab(targetTab, { skipHistory = false, initial = false } 
 
   const urlT = TYPE_BY_TAB[targetTab];
   if (urlT && !initial && !skipHistory) {
-    const params = urlT === 'contributors' || urlT === 'tree' ? { t: urlT } : getTabURLParams(urlT);
+    const params = ['contributors', 'stats', 'tree'].includes(urlT) ? { t: urlT } : getTabURLParams(urlT);
     const url = new URL(window.location);
     url.search = '';
     for (const [k, v] of Object.entries(params)) {
@@ -170,7 +177,6 @@ export function activateTab(targetTab, { skipHistory = false, initial = false } 
   if (targetTab === 'tab-contributors') {
     document.body.classList.add('contributors-view');
     renderContributors();
-    renderTotalsBar();
   } else {
     document.body.classList.remove('contributors-view');
   }
@@ -180,6 +186,8 @@ export function activateTab(targetTab, { skipHistory = false, initial = false } 
 
   if (isTreeTab) {
     renderTreePage();
+  } else if (targetTab === 'tab-stats') {
+    renderStatsPage();
   } else if (targetTab !== 'tab-contributors') {
     document.title = t('site_title');
   }
@@ -236,6 +244,10 @@ export function activateTab(targetTab, { skipHistory = false, initial = false } 
   }
 
   document.querySelectorAll(`.tab-btn[data-target="${targetTab}"]`).forEach(b => b.classList.add('active'));
+  if (SEARCH_TABS.includes(targetTab)) {
+    lastSearchTab = targetTab;
+    document.querySelectorAll(`.tab-btn[data-target="${SEARCH_NAV_TARGET}"]`).forEach(b => b.classList.add('active'));
+  }
   const tabEl = document.getElementById(targetTab);
   if (tabEl) tabEl.classList.add('active');
 

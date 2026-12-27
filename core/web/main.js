@@ -2,6 +2,7 @@ import { t, initI18n, onLanguageChange } from './i18n.js';
 import { BUILD_TIME } from './build-info.js';
 import { initAuth } from './auth.js';
 import { refreshContributorsIfVisible, prefetchContributors, updateFooterDataDate } from './contributors.js';
+import { refreshStatsIfVisible } from './stats/index.js';
 import { initHelp } from './help.js';
 import { setupGeneralSearch, setupPersonSearchForm, setupFamilySearchForm, restoreFromURL } from './search.js';
 import { currentParams } from './lib/url.js';
@@ -103,6 +104,7 @@ async function init() {
       clearViewCache();
       renderIntros();
       refreshContributorsIfVisible();
+      refreshStatsIfVisible();
       // Re-renders the toolbar + chart from the already-fetched data (no refetch).
       if (document.getElementById('tab-tree').classList.contains('active')) {
         renderTreePage();

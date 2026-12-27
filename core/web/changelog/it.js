@@ -8,6 +8,14 @@ export default [
     date: '2026-12-27',
     items: [
       {
+        title: "Una nuova pagina Statistiche",
+        text: "La scheda <strong>Statistiche</strong> raccoglie i dati complessivi dell'indice e mostra come cresce: mese per mese, negli ultimi 12 mesi, quali alberi sono cresciuti di più e più rapidamente, quali sono stati aggiornati più spesso e quali fonti sono nuove. Vi sono stati spostati dalla pagina Fonti anche i totali, i grafici e la nuvola dei cognomi più frequenti.",
+      },
+      {
+        title: "Tipo di ricerca in cima al pannello di ricerca",
+        text: "La barra di navigazione ha ora un'unica voce <strong>Ricerca</strong>; la ricerca <strong>Generale</strong>, <strong>Persona</strong> o <strong>Famiglia</strong> si sceglie in cima al pannello di ricerca.",
+      },
+      {
         title: "Come è cresciuta una fonte",
         text: "La pagina di ogni genealogista mostra ora quanto spesso i suoi dati sono stati aggiornati e un grafico della crescita di persone, famiglie e link nel tempo, separatamente per l'albero genealogico e per ogni indice che ha contribuito.",
       },

@@ -219,6 +219,33 @@ export default {
     history_no_updates: 'Die Daten haben sich seit dem {0} nicht geändert.',
     history_persons: 'Personen: {0} → {1}.',
     history_month_updates: '{0|# Aktualisierung|# Aktualisierungen}',
+    stats_growth_title: 'Wachstum des Index',
+    stats_growth_since: 'Seit {0} ist der Index um {1|# Person|# Personen}, {2|# Familie|# Familien} und {3|# Link|# Links} gewachsen.',
+    stats_period_recent: 'Die letzten 12 Monate',
+    stats_period_since: 'Seit {0}',
+    stats_added_persons: 'Personen hinzugefügt',
+    stats_added_families: 'Familien hinzugefügt',
+    stats_added_links: 'Links hinzugefügt',
+    stats_new_sources: 'neue Quellen',
+    stats_updates: 'Datenaktualisierungen',
+    stats_updated_sources: 'aktualisierte Quellen',
+    stats_nothing: 'In diesem Zeitraum nichts.',
+    stats_col_growth: 'Wachstum',
+    stats_col_updates: 'Aktualisierungen',
+    stats_col_arrived: 'Hinzugefügt',
+    stats_col_sources: 'Quellen',
+    stats_col_matched: 'Auch in anderer Quelle',
+    stats_top_growth: 'Am stärksten gewachsene Stammbäume',
+    stats_top_relative: 'Am schnellsten wachsende Stammbäume (ab {0} Personen)',
+    stats_top_updates: 'Am häufigsten aktualisiert',
+    stats_new_in_index: 'Neu im Index',
+    stats_by_kind: 'Nach Art der Quelle',
+    stats_review_title: 'Das Jahr {0} im Rückblick',
+    stats_year_end: 'Ende {0} umfasste der Index {1|# Person|# Personen} und {2|# Familie|# Familien} aus {3|# Quelle|# Quellen}.',
+    stats_review_partial: 'Die Statistik beginnt am {0}, daher wird das Jahr ab diesem Tag gezählt.',
+    stats_no_review: 'Für dieses Jahr gibt es keinen Rückblick.',
+    stats_show_all: 'Alle {0|# Stammbaum|# Stammbäume} anzeigen',
+    stats_new_indexes: 'Neue Indizes:',
     section_geneanet_cemeteries: 'Fotografierte und indexierte Friedhöfe',
     geneanet_cemeteries_summary: 'Die Quelle {0} hat {1|# Friedhof|# Friedhöfe} mit insgesamt {2|# Person|# Personen} in den <a href="{3}" data-spa-nav>Friedhöfen (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'Die fotografierten und indexierten Friedhöfe enthalten die folgenden häufigsten Nachnamen:',
@@ -310,7 +337,7 @@ export default {
     help_auth_tree: ' Diese Funktion steht nur angemeldeten Mitgliedern zur Verfügung.',
     help_auth_match: ' (diese Funktion steht nur angemeldeten Mitgliedern zur Verfügung)',
     help_auth_section: `
-      <h3>6. Systemanmeldung</h3>
+      <h3>7. Systemanmeldung</h3>
       <p>Um vollen Zugriff auf Stammbäume und Übereinstimmungen zu erhalten, müssen Sie sich anmelden. Öffnen Sie das Anmeldefenster, indem Sie auf das Benutzersymbol (<strong>{USER_ICON}</strong>) in der oberen rechten Ecke klicken. Geben Sie den Benutzernamen und das Passwort ein, die Sie für den Zugriff auf das Hauptportal der Gesellschaft verwenden.</p>`,
     help_auth_mcp: ' Stammbäume, Stammbaum-Vergleiche und Einzelheiten der Übereinstimmungen, für die auf dieser Seite eine Anmeldung nötig ist, stehen dem Assistenten nicht zur Verfügung.',
     help_source_marks: `<p>In der Spalte <em>Quelle</em> zeigt ein Zeichen hinter dem Namen, aus welcher Art von Quelle der Eintrag stammt — dieselben Arten, auf die sich die Suche einschränken lässt:</p>`,
@@ -324,19 +351,18 @@ export default {
       <h2>Benutzerhandbuch</h2>
       <p>Willkommen beim Genealogischen Index, einer Archivdatenbank von Personen und Familien. Dieses Handbuch hilft Ihnen beim Suchen und Durchsuchen der genealogischen Daten.</p>
       <h3>1. Übersicht und Navigation</h3>
-      <p>Oben auf dem Bildschirm befindet sich das Hauptnavigationsmenü. Durch Klicken auf den Seitentitel kehren Sie immer zur Startseite zurück. Das Menü enthält vier Hauptreiter:</p>
+      <p>Oben auf dem Bildschirm befindet sich das Hauptnavigationsmenü. Durch Klicken auf den Seitentitel kehren Sie immer zur Startseite zurück. Das Menü enthält drei Hauptreiter:</p>
       <ul>
-        <li><strong>Suche:</strong> Ermöglicht die allgemeine Suche über alle Personen und Familien gleichzeitig.</li>
-        <li><strong>Person:</strong> Ermöglicht die detaillierte Suche nur nach Einzelpersonen.</li>
-        <li><strong>Familie:</strong> Ermöglicht die detaillierte Suche nach bestimmten Familien (nach Mann, Frau und Kindern).</li>
-        <li><strong>Quellen:</strong> Zeigt eine Liste aller Genealogen und anderen Quellen sowie die Gesamtstatistik an.</li>
+        <li><strong>Suche:</strong> Öffnet die Suchmaschine: allgemeine Suche über alle Personen und Familien gleichzeitig oder detaillierte Suche nach einer Person bzw. Familie.</li>
+        <li><strong>Quellen:</strong> Zeigt eine Liste aller Genealogen und anderen Quellen an.</li>
+        <li><strong>Statistik:</strong> Zeigt den Umfang des Index und sein Wachstum.</li>
       </ul>
       <p>Auf der rechten Seite der Navigationsleiste finden Sie das Menüsymbol (<strong>☰</strong>) zum Öffnen der Suchmaschine sowie Schaltflächen für Hilfe (<strong>?</strong>){auth_nav} und Sprachauswahl. Am unteren Rand der Seite befindet sich eine Fußzeile mit der Versionsnummer der Anwendung und dem Datum der letzten Datenaktualisierung.</p>
       <p><strong>Teilbare Links:</strong> Jede Suche und jede geöffnete Seite wird in der Adressleiste des Browsers (URL) gespeichert. Sie können die aktuelle Ansicht also einfach kopieren, als Lesezeichen speichern oder an andere weiterleiten.</p>
       <h3>2. Wie suche ich im Index?</h3>
-      <p>Der Index bietet eine flexible Suchmaschine auf der rechten Seite des Bildschirms. Öffnen Sie diese, indem Sie auf das Menüsymbol (<strong>☰</strong>) in der oberen rechten Ecke klicken. Der Inhalt der Suchmaschine passt sich dem ausgewählten Reiter an:</p>
+      <p>Der Index bietet eine flexible Suchmaschine auf der rechten Seite des Bildschirms. Öffnen Sie diese, indem Sie auf das Menüsymbol (<strong>☰</strong>) in der oberen rechten Ecke klicken. Oben wählen Sie die Art der Suche – <strong>Allgemein</strong>, <strong>Person</strong> oder <strong>Familie</strong>:</p>
       <ul>
-        <li><strong>Suche:</strong> Die allgemeinste Suchmaschine – Sie können eine beliebige Kombination aus Vorname, Nachname, Datum und Ort in die Suchfelder eingeben, und die Suchmaschine zeigt zwei separate Ergebnistabellen an: gefundene Personen und gefundene Familien.</li>
+        <li><strong>Allgemein:</strong> Die allgemeinste Suchmaschine – Sie können eine beliebige Kombination aus Vorname, Nachname, Datum und Ort in die Suchfelder eingeben, und die Suchmaschine zeigt zwei separate Ergebnistabellen an: gefundene Personen und gefundene Familien.</li>
         <li><strong>Person:</strong> Ermöglicht die präzise Suche nach einzelnen Lebensereignissen (genaues Datum und Ort von Geburt und Tod).</li>
         <li><strong>Familie:</strong> Ermöglicht die gleichzeitige Suche nach Daten von Mann und Frau (Vornamen, Nachnamen, Geburtsdaten), Datum und Ort der Heirat sowie die Suche nach den Vornamen der Kinder.</li>
       </ul>
@@ -400,12 +426,10 @@ export default {
         <li><strong>Übersichtskarte:</strong> Auf größeren Bildschirmen zeigt eine kleine Karte in der oberen linken Ecke den gesamten Baum und den aktuell sichtbaren Bereich; ein Klick darauf springt zu einem anderen Teil.</li>
       </ul>
       <h3>4. Quellen</h3>
-      <p>Der Reiter <strong>Quellen</strong> zeigt die Gesamtstatistik des Index und eine Liste aller Genealogen und anderen Quellen.</p>
+      <p>Der Reiter <strong>Quellen</strong> zeigt eine Liste aller Genealogen und anderen Quellen.</p>
       <ul>
-        <li><strong>Statistik:</strong> Oben befinden sich Diagramme mit den Beiträgen pro Quelle und dem zeitlichen Verlauf der Einträge.</li>
-        <li><strong>Häufigste Nachnamen:</strong> Eine Wortwolke zeigt die häufigsten Nachnamen an. Durch Klicken auf die Schaltfläche <strong>CSV</strong> oder <strong>SVG</strong> können Sie diese Daten auf Ihren Computer herunterladen.</li>
         <li><strong>Liste der Quellen:</strong> Die Tabelle zeigt alle Beitragenden und die Anzahl ihrer Personen, Familien, Links und möglicher Übereinstimmungen mit anderen Quellen an. Durch Klicken auf die Schaltfläche <strong>CSV</strong> exportieren Sie die Tabelle, und durch Klicken auf den Namen einer Quelle öffnen Sie ihre Detailseite.</li>
-        <li><strong>Liste filtern:</strong> Das Suchfeld neben dem Tabellentitel ermöglicht es Ihnen, die Liste schnell nach dem Namen der Quelle einzugrenzen. Die Wortwolke der häufigsten Nachnamen zeigt dann nur Nachnamen aus den gefundenen Quellen an.</li>
+        <li><strong>Liste filtern:</strong> Das Suchfeld neben dem Tabellentitel ermöglicht es Ihnen, die Liste schnell nach dem Namen der Quelle einzugrenzen.</li>
       </ul>
       <h4>Details zur Quelle</h4>
       <p>Die Seite der einzelnen Quelle enthält Informationen über ihren Beitrag:</p>
@@ -427,7 +451,16 @@ export default {
         <li><strong>Übereinstimmungen exportieren:</strong> Mit Klick auf die Schaltfläche <strong>CSV</strong> neben dem Titel eines Abschnitts exportieren Sie die angezeigten übereinstimmenden Datensätze. Den Export können Sie zur Ergänzung Ihres eigenen Stammbaums nutzen, zum Beispiel mit einem Werkzeug wie <a href="https://gedmerge.com" target="_blank" rel="noopener">GED Merge</a>.</li>
         <li><strong>Stammbaum-Vergleich:</strong> Für eine übereinstimmende Person öffnet die Schaltfläche <strong>🌳 Vergleichen</strong> eine Gegenüberstellung der Stammbäume beider Quellen. Jede Person ist farblich gekennzeichnet — <em>Übereinstimmung</em>, <em>geringe Abweichung</em>, <em>wesentliche Abweichung</em> (Vorname, Nachname oder Geburtsdatum weichen ab) oder nur in <em>einem</em> der Bäume vorhanden —, und ein Klick auf eine Person zeigt einen feldweisen Vergleich einschließlich der Quellenlinks. Der Vergleich bietet dieselben Zeichnungen, Richtungen und Generationengrenzen wie die Stammbaum-Seite; über die farbige Legende springen Sie zu jeder Person und laden das Ergebnis als <strong>CSV</strong>-Tabelle, <strong>SVG</strong>-Bild oder <strong>GEDCOM</strong>-Datei für einen der beiden Genealogen herunter.</li>
       </ul>
-      <h3 id="ai-assistant">5. Den Index mit einem KI-Assistenten nutzen</h3>
+      <h3 id="statistics">5. Statistik</h3>
+      <p>Der Reiter <strong>Statistik</strong> zeigt den Umfang des Index und sein Wachstum.</p>
+      <ul>
+        <li><strong>Gesamtzahlen und Diagramme:</strong> Oben stehen die Gesamtzahl der Quellen, Personen, Familien und Links, ein Diagramm der Beiträge pro Quelle und der zeitliche Verlauf der Einträge.</li>
+        <li><strong>Häufigste Nachnamen:</strong> Eine Wortwolke zeigt die häufigsten Nachnamen an. Durch Klicken auf die Schaltfläche <strong>CSV</strong> oder <strong>SVG</strong> können Sie diese Daten auf Ihren Computer herunterladen.</li>
+        <li><strong>Wachstum des Index:</strong> Wie stark der Index gewachsen ist, seit er seine Geschichte aufzeichnet, und die Zahlen der letzten 12 Monate: hinzugefügte Personen, Familien und Links, neue Quellen, die Zahl der Datenaktualisierungen und wie viele Quellen aktualisiert wurden. Ein Diagramm zeigt das Wachstum Monat für Monat; zeigen Sie auf einen Monat, um die Details zu sehen.</li>
+        <li><strong>Stammbäume und Quellen:</strong> Die am stärksten gewachsenen Stammbäume, die am schnellsten wachsenden (im Verhältnis zu ihrer Größe, unter Stammbäumen mit mindestens 1000 Personen), die am häufigsten aktualisierten, die neu in den Index aufgenommenen sowie eine Übersicht nach Art der Quelle mit dem Anteil der Personen, die auch in einer anderen Quelle vorkommen.</li>
+        <li><strong>Jahresrückblick:</strong> Nach Ablauf eines Jahres öffnet ein Link oben auf der Seite den Rückblick auf das ganze Jahr: wie der Index gewachsen ist, welche Stammbäume herausragten, was neu war und gegebenenfalls die Genealogen, die uns in diesem Jahr verlassen haben.</li>
+      </ul>
+      <h3 id="ai-assistant">6. Den Index mit einem KI-Assistenten nutzen</h3>
       <p>Der Index lässt sich mit einem KI-Assistenten wie <strong>Claude</strong>, <strong>Gemini</strong> oder <strong>ChatGPT</strong> verbinden. Sie stellen dann Fragen in eigenen Worten, und der Assistent durchsucht den Index selbst, führt die Ergebnisse zusammen und fasst zusammen, was er gefunden hat. Die Verbindung nutzt den offenen Standard <em>MCP</em> (Model Context Protocol).</p>
       <p>Wobei er hilft:</p>
       <ul>

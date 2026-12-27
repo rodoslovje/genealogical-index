@@ -10,13 +10,10 @@ import { toUnicodeHref, toUnicodeSearch, currentParams } from './lib/url.js';
 import { isPremiumLocked, requireLogin } from './auth.js';
 
 import {
-  ensureData, ensureTimelineData, ensureMatchCounts,
-  enrichWithMatchCounts, expandContributorNames,
+  ensureData, ensureMatchCounts,
+  enrichWithMatchCounts,
   getContributorUrlMap, prefetchContributors,
 } from './contributors/data.js';
-import { renderChart, renderTimelineChart } from './contributors/charts.js';
-import { ensureChartJs } from './lib/utils.js';
-import { loadSurnameCloud } from './contributors/cloud.js';
 import {
   contributorColumns,
   readContributorParam, readWithParam,
@@ -47,8 +44,6 @@ export async function renderTotalsBar() {
     setEl('total-links',    links.toLocaleString());
     setEl('total-last-update', lastUpdate);
     setEl('data-updated', lastUpdate);
-    const totalsBar = document.getElementById('totals-bar');
-    if (totalsBar) totalsBar.style.display = readContributorParam(currentParams()) ? 'none' : '';
   } catch { /* silently skip if API unavailable */ }
 }
 
@@ -77,13 +72,10 @@ export async function renderContributors() {
     history.replaceState(null, '', window.location.pathname + (newSearch ? '?' + newSearch : ''));
   }
 
-  const chartsContainer = document.getElementById('charts-container');
-  const surnameCloudSection = document.getElementById('surname-cloud-section');
   let tableHeader = document.getElementById('table-contributors-header');
-  const statsHeading = document.getElementById('contributors-stats-heading');
 
   // Caching is scoped to `#table-contributors`'s own children, never the
-  // element itself or its fixed-ID siblings (charts/totals/cloud/heading) —
+  // element itself or its fixed-ID siblings (link/heading) —
   // the rest of this module finds those via getElementById on every render,
   // so detaching any of them (as a whole-panel cache would) leaves later
   // lookups returning null and the page rendering blank.
@@ -94,10 +86,7 @@ export async function renderContributors() {
   const viewKey = window.location.pathname + window.location.search;
 
   if (contributor) {
-    if (statsHeading) statsHeading.style.display = 'none';
-    if (chartsContainer) chartsContainer.style.display = 'none';
     if (matriculaLink) matriculaLink.style.display = 'none';
-    if (surnameCloudSection) surnameCloudSection.style.display = 'none';
     if (tableHeader) tableHeader.style.display = 'none';
     // Detail view fills the container with multiple sections (heading, stats,
     // clouds, matches table). Drop the .table-responsive card chrome so the
@@ -132,12 +121,6 @@ export async function renderContributors() {
 
   document.title = t('site_title');
 
-  const totalsBar = document.getElementById('totals-bar');
-  const statsCollapsed = statsHeading?.classList.contains('collapsed');
-
-  if (statsHeading) statsHeading.style.display = '';
-  if (chartsContainer) chartsContainer.style.display = statsCollapsed ? 'none' : 'grid';
-  if (totalsBar && !readContributorParam(urlParams)) totalsBar.style.display = statsCollapsed ? 'none' : '';
   // Both special sources gated (e.g. the Croatian site): the intro sentence
   // references both, so hide the whole line rather than break its grammar.
   const specialSourcesGated = siteConfig.gatedFeatures?.includes('matricula')
@@ -150,26 +133,9 @@ export async function renderContributors() {
     matriculaLink.innerHTML = t('contributors_index_links_intro')
       .replace('{0}', matriculaHtml)
       .replace('{1}', geneanetHtml);
-    matriculaLink.style.display = statsCollapsed ? 'none' : '';
+    matriculaLink.style.display = '';
   }
-  if (surnameCloudSection) surnameCloudSection.style.display = '';
   if (tableHeader) tableHeader.style.display = '';
-
-  // Wire the Statistika heading to collapse the totals bar + charts (its two
-  // visual children). One-time attach guarded via the .collapsible-header class.
-  if (statsHeading && !statsHeading.classList.contains('collapsible-header')) {
-    statsHeading.classList.add('collapsible-header');
-    statsHeading.addEventListener('click', () => {
-      const willCollapse = !statsHeading.classList.contains('collapsed');
-      statsHeading.classList.toggle('collapsed', willCollapse);
-      const tb = document.getElementById('totals-bar');
-      const cc = document.getElementById('charts-container');
-      const ml = document.getElementById('matricula-stats-link');
-      if (tb) tb.style.display = willCollapse ? 'none' : '';
-      if (cc) cc.style.display = willCollapse ? 'none' : 'grid';
-      if (ml && !specialSourcesGated) ml.style.display = willCollapse ? 'none' : '';
-    });
-  }
 
   if (!tableHeader) {
     tableHeader = document.createElement('h2');
@@ -197,7 +163,7 @@ export async function renderContributors() {
   // earlier this session: restore its cached table instead of re-fetching and
   // rebuilding from scratch, so the page doesn't appear to reload and the
   // user stays at their previous scroll position. The siblings above
-  // (charts/totals/cloud/heading) were never torn down — only shown/hidden —
+  // (link/heading) were never torn down — only shown/hidden —
   // so nothing needs restoring for them.
   if (tableContainer && tryRestoreView(viewKey, tableContainer)) return;
 
@@ -208,22 +174,14 @@ export async function renderContributors() {
   }
 
   try {
-    // Kick off Chart.js load alongside the API calls so the charts can paint
-    // as soon as both arrive instead of waiting serially.
-    const [data, timeline] = await Promise.all([
-      ensureData(), ensureTimelineData(), ensureMatchCounts(),
-      ensureChartJs().catch(() => {}),
-    ]);
+    const [data] = await Promise.all([ensureData(), ensureMatchCounts()]);
 
-    renderChart(data);
-    renderTimelineChart(timeline);
     const enriched = enrichWithMatchCounts(data);
     const tableData = enriched.map(d => ({
       ...d,
       _contributor_href: toUnicodeHref({ t: 'contributors', c: d.contributor_ID }),
     }));
     renderTable(tableData, 'table-contributors', contributorColumns, 'total', false);
-    loadSurnameCloud(expandContributorNames(enriched), 'surname-cloud');
   } catch {
     tableContainer.innerHTML = `<p>${t('contributors_failed')}</p>`;
   } finally {

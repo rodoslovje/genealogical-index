@@ -8,6 +8,14 @@ export default [
     date: '2026-12-27',
     items: [
       {
+        title: "Nova stranica Statistika",
+        text: "Kartica <strong>Statistika</strong> okuplja ukupne brojke indeksa i pokazuje kako raste: po mjesecima, u posljednjih 12 mjeseci, koja su stabla najviše i najbrže narasla, koja su najčešće ažurirana i koji su izvori novi. Onamo su sa stranice Izvori preseljeni i ukupni zbrojevi, grafikoni i oblak najčešćih prezimena.",
+      },
+      {
+        title: "Vrsta pretraživanja na vrhu tražilice",
+        text: "Navigacijska traka sada ima jedan unos <strong>Pretraživanje</strong>; između pretraživanja <strong>Opće</strong>, <strong>Osoba</strong> i <strong>Obitelj</strong> birate na vrhu tražilice.",
+      },
+      {
         title: "Rast izvora kroz vrijeme",
         text: "Stranica svakog rodoslovca sada pokazuje koliko su često njegovi podaci ažurirani te grafikon rasti broja osoba, obitelji i poveznica kroz vrijeme, zasebno za obiteljsko stablo i za svaki indeks koji je pridonio.",
       },

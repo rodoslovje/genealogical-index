@@ -8,6 +8,14 @@ export default [
     date: '2026-12-27',
     items: [
       {
+        title: "Nova stran Statistika",
+        text: "Zavihek <strong>Statistika</strong> zbira skupne številke indeksa in kaže, kako raste: po mesecih, v zadnjih 12 mesecih, katera drevesa so najbolj in najhitreje zrasla, katera so bila najpogosteje posodobljena in kateri viri so novi. Tja so se s strani Viri preselili tudi skupni seštevki, grafi in oblak najpogostejših priimkov.",
+      },
+      {
+        title: "Vrsta iskanja na vrhu iskalnika",
+        text: "Navigacijska vrstica ima zdaj en sam vnos <strong>Iskanje</strong>; med iskanjem <strong>Splošno</strong>, <strong>Oseba</strong> in <strong>Družina</strong> izberete na vrhu iskalnika.",
+      },
+      {
         title: "Rast vira skozi čas",
         text: "Na strani vsakega rodoslovca je zdaj vidno, kako pogosto so bili njegovi podatki posodobljeni, in graf rasti števila oseb, družin in povezav skozi čas, posebej za rodovnik in za vsak indeks, ki ga je prispeval.",
       },

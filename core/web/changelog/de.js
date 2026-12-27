@@ -8,6 +8,14 @@ export default [
     date: '2026-12-27',
     items: [
       {
+        title: "Eine neue Statistikseite",
+        text: "Der Reiter <strong>Statistik</strong> bündelt die Gesamtzahlen des Index und zeigt sein Wachstum: Monat für Monat, in den letzten 12 Monaten, welche Stammbäume am stärksten und am schnellsten gewachsen sind, welche am häufigsten aktualisiert wurden und welche Quellen neu sind. Dorthin sind auch die Gesamtzahlen, die Diagramme und die Wolke der häufigsten Nachnamen von der Seite Quellen umgezogen.",
+      },
+      {
+        title: "Suchart oben in der Suchleiste",
+        text: "Die Navigationsleiste hat jetzt einen einzigen Eintrag <strong>Suche</strong>; zwischen <strong>Allgemein</strong>, <strong>Person</strong> und <strong>Familie</strong> wählen Sie oben in der Suchleiste.",
+      },
+      {
         title: "Wie eine Quelle gewachsen ist",
         text: "Die Seite jedes Genealogen zeigt jetzt, wie oft seine Daten aktualisiert wurden, und ein Diagramm, wie seine Personen, Familien und Links im Lauf der Zeit gewachsen sind – getrennt für den Stammbaum und für jeden beigetragenen Index.",
       },

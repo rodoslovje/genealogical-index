@@ -219,6 +219,33 @@ export default {
     history_no_updates: 'I dati non sono cambiati dal {0}.',
     history_persons: 'Persone: {0} → {1}.',
     history_month_updates: '{0|# aggiornamento|# aggiornamenti}',
+    stats_growth_title: 'Crescita dell’indice',
+    stats_growth_since: 'Dal {0} l’indice è cresciuto di {1|# persona|# persone}, {2|# famiglia|# famiglie} e {3|# collegamento|# collegamenti}.',
+    stats_period_recent: 'Ultimi 12 mesi',
+    stats_period_since: 'Dal {0}',
+    stats_added_persons: 'persone aggiunte',
+    stats_added_families: 'famiglie aggiunte',
+    stats_added_links: 'collegamenti aggiunti',
+    stats_new_sources: 'nuove fonti',
+    stats_updates: 'aggiornamenti dei dati',
+    stats_updated_sources: 'fonti aggiornate',
+    stats_nothing: 'Nulla in questo periodo.',
+    stats_col_growth: 'Crescita',
+    stats_col_updates: 'Aggiornamenti',
+    stats_col_arrived: 'Aggiunta',
+    stats_col_sources: 'Fonti',
+    stats_col_matched: 'Anche in un’altra fonte',
+    stats_top_growth: 'Alberi cresciuti di più',
+    stats_top_relative: 'Alberi in crescita più rapida (da {0} persone)',
+    stats_top_updates: 'Aggiornati più spesso',
+    stats_new_in_index: 'Novità nell’indice',
+    stats_by_kind: 'Per tipo di fonte',
+    stats_review_title: 'L’anno {0} in rassegna',
+    stats_year_end: 'Alla fine del {0} l’indice conteneva {1|# persona|# persone} e {2|# famiglia|# famiglie} da {3|# fonte|# fonti}.',
+    stats_review_partial: 'La cronologia delle statistiche inizia il {0}, quindi l’anno è contato da quel giorno.',
+    stats_no_review: 'Non c’è una rassegna per quest’anno.',
+    stats_show_all: 'Mostra tutti {0|# albero|# alberi}',
+    stats_new_indexes: 'Nuovi indici:',
     section_geneanet_cemeteries: 'Cimiteri fotografati e indicizzati',
     geneanet_cemeteries_summary: 'La fonte {0} ha {1|# cimitero|# cimiteri} con un totale di {2|# persona|# persone} nei <a href="{3}" data-spa-nav>Cimiteri (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'I cimiteri fotografati e indicizzati contengono i seguenti cognomi più frequenti:',
@@ -310,7 +337,7 @@ export default {
     help_auth_tree: " Questa funzione è disponibile solo per i membri che hanno effettuato l'accesso.",
     help_auth_match: " (questa funzione è disponibile solo per i membri che hanno effettuato l'accesso)",
     help_auth_section: `
-      <h3>6. Accesso al sistema</h3>
+      <h3>7. Accesso al sistema</h3>
       <p>Per avere pieno accesso agli alberi e alle corrispondenze, è necessario effettuare l'accesso. Apri la finestra di accesso cliccando sull'icona dell'utente (<strong>{USER_ICON}</strong>) nell'angolo in alto a destra. Inserisci il nome utente e la password che utilizzi per accedere al portale principale della società.</p>`,
     help_auth_mcp: " Gli alberi genealogici, i confronti tra alberi e i dettagli delle corrispondenze, che su questo sito richiedono l'accesso, non sono disponibili per l'assistente.",
     help_source_marks: `<p>Nella colonna <em>Fonte</em>, un segno dopo il nome indica da quale tipo di fonte proviene il record — gli stessi tipi a cui si può limitare la ricerca:</p>`,
@@ -324,19 +351,18 @@ export default {
       <h2>Manuale d'uso</h2>
       <p>Benvenuti nell'Indice genealogico, un database archivistico di persone e famiglie. Questo manuale vi aiuterà a cercare e navigare nei dati genealogici.</p>
       <h3>1. Panoramica e navigazione</h3>
-      <p>Nella parte superiore dello schermo si trova il menu di navigazione principale. Cliccando sul titolo del sito, si torna sempre alla pagina iniziale. Il menu contiene quattro schede principali:</p>
+      <p>Nella parte superiore dello schermo si trova il menu di navigazione principale. Cliccando sul titolo del sito, si torna sempre alla pagina iniziale. Il menu contiene tre schede principali:</p>
       <ul>
-        <li><strong>Ricerca:</strong> Consente la ricerca generale su tutte le persone e le famiglie contemporaneamente.</li>
-        <li><strong>Persona:</strong> Consente la ricerca dettagliata solo per individui.</li>
-        <li><strong>Famiglia:</strong> Consente la ricerca dettagliata per famiglie specifiche (per marito, moglie e figli).</li>
-        <li><strong>Fonti:</strong> Visualizza un elenco di genealogisti e altre fonti, nonché le statistiche generali.</li>
+        <li><strong>Ricerca:</strong> Apre il motore di ricerca: ricerca generale su tutte le persone e le famiglie contemporaneamente oppure ricerca dettagliata di una persona o di una famiglia.</li>
+        <li><strong>Fonti:</strong> Visualizza un elenco di genealogisti e altre fonti.</li>
+        <li><strong>Statistiche:</strong> Mostra le dimensioni dell'indice e come cresce.</li>
       </ul>
       <p>Sul lato destro della barra di navigazione si trova l'icona del menu (<strong>☰</strong>) per aprire il motore di ricerca, oltre ai pulsanti per l'aiuto (<strong>?</strong>){auth_nav} e la selezione della lingua. In fondo alla pagina si trova un piè di pagina con la versione dell'applicazione e la data dell'ultimo aggiornamento dei dati.</p>
       <p><strong>Collegamenti condivisibili:</strong> Ogni ricerca e ogni pagina aperta viene salvata nella barra degli indirizzi del browser (URL), in modo da poter facilmente copiare la visualizzazione corrente, salvarla nei segnalibri o condividerla con altri.</p>
       <h3>2. Come cercare nell'indice?</h3>
-      <p>L'indice offre un motore di ricerca flessibile sul lato destro dello schermo. Per aprirlo, fare clic sull'icona del menu (<strong>☰</strong>) nell'angolo in alto a destra. Il contenuto del motore di ricerca si adatta alla scheda selezionata:</p>
+      <p>L'indice offre un motore di ricerca flessibile sul lato destro dello schermo. Per aprirlo, fare clic sull'icona del menu (<strong>☰</strong>) nell'angolo in alto a destra. In alto si sceglie il tipo di ricerca – <strong>Generale</strong>, <strong>Persona</strong> o <strong>Famiglia</strong>:</p>
       <ul>
-        <li><strong>Ricerca:</strong> Il motore di ricerca più generale: è possibile inserire qualsiasi combinazione di nome, cognome, data e luogo nei campi di ricerca e il motore di ricerca restituirà due tabelle separate con i risultati: persone trovate e famiglie trovate.</li>
+        <li><strong>Generale:</strong> Il motore di ricerca più generale: è possibile inserire qualsiasi combinazione di nome, cognome, data e luogo nei campi di ricerca e il motore di ricerca restituirà due tabelle separate con i risultati: persone trovate e famiglie trovate.</li>
         <li><strong>Persona:</strong> Consente la ricerca precisa in base a singoli eventi della vita (data esatta e luogo di nascita e morte).</li>
         <li><strong>Famiglia:</strong> Consente la ricerca simultanea sui dati del marito e della moglie (nomi, cognomi, date di nascita), data e luogo del matrimonio e la ricerca per nomi dei figli.</li>
       </ul>
@@ -400,12 +426,10 @@ export default {
         <li><strong>Mappa panoramica:</strong> sugli schermi più grandi una piccola mappa nell'angolo in alto a sinistra mostra l'intero albero e l'area attualmente visibile; cliccandola ci si sposta in un'altra parte.</li>
       </ul>
       <h3>4. Fonti</h3>
-      <p>La scheda <strong>Fonti</strong> mostra le statistiche generali dell'indice e un elenco di tutti i genealogisti e altre fonti.</p>
+      <p>La scheda <strong>Fonti</strong> mostra un elenco di tutti i genealogisti e altre fonti.</p>
       <ul>
-        <li><strong>Statistiche:</strong> In alto sono presenti grafici con i contributi per fonte e la cronologia dei record.</li>
-        <li><strong>Cognomi più frequenti:</strong> Una nuvola di parole mostra i cognomi più frequenti. Cliccando sul pulsante <strong>CSV</strong> o <strong>SVG</strong>, è possibile scaricare questi dati sul proprio computer.</li>
         <li><strong>Elenco delle fonti:</strong> La tabella visualizza tutti i collaboratori e il numero di persone, famiglie, collegamenti e possibili corrispondenze con altre fonti. Cliccando sul pulsante <strong>CSV</strong> si esporta la tabella e cliccando sul nome della fonte si apre la sua pagina dettagliata.</li>
-        <li><strong>Filtrare l'elenco:</strong> Il campo di ricerca accanto al titolo della tabella permette di restringere rapidamente l'elenco in base al nome della fonte. La nuvola dei cognomi più frequenti mostrerà allora soltanto i cognomi dalle fonti trovate.</li>
+        <li><strong>Filtrare l'elenco:</strong> Il campo di ricerca accanto al titolo della tabella permette di restringere rapidamente l'elenco in base al nome della fonte.</li>
       </ul>
       <h4>Dettagli della fonte</h4>
       <p>La pagina della singola fonte raccoglie informazioni sul suo contributo:</p>
@@ -427,7 +451,16 @@ export default {
         <li><strong>Esportare le corrispondenze:</strong> Cliccando sul pulsante <strong>CSV</strong> accanto al titolo di ciascuna sezione si esportano i record corrispondenti visualizzati. L'esportazione può essere usata per completare il proprio albero, ad esempio con uno strumento come <a href="https://gedmerge.com" target="_blank" rel="noopener">GED Merge</a>.</li>
         <li><strong>Confronto degli alberi:</strong> per una persona corrispondente, il pulsante <strong>🌳 Confronta</strong> apre una vista affiancata degli alberi genealogici di entrambe le fonti. Ogni persona è contrassegnata da un colore — <em>corrispondenza</em>, <em>differenza minore</em>, <em>differenza chiave</em> (differiscono nome, cognome o data di nascita) o presente in <em>uno solo</em> degli alberi —, e cliccando su una persona si apre un confronto campo per campo, compresi i collegamenti alle fonti. Il confronto offre gli stessi disegni, le stesse direzioni e lo stesso limite di generazioni della pagina dell'albero; dalla legenda colorata si salta a qualsiasi persona e il risultato si scarica come tabella <strong>CSV</strong>, immagine <strong>SVG</strong> o file <strong>GEDCOM</strong> per uno dei due genealogisti.</li>
       </ul>
-      <h3 id="ai-assistant">5. Usare l'indice con un assistente IA</h3>
+      <h3 id="statistics">5. Statistiche</h3>
+      <p>La scheda <strong>Statistiche</strong> mostra le dimensioni dell'indice e come cresce.</p>
+      <ul>
+        <li><strong>Totali e grafici:</strong> In alto si trovano il numero totale di fonti, persone, famiglie e collegamenti, un grafico dei contributi per fonte e la cronologia dei record.</li>
+        <li><strong>Cognomi più frequenti:</strong> Una nuvola di parole mostra i cognomi più frequenti. Cliccando sul pulsante <strong>CSV</strong> o <strong>SVG</strong>, è possibile scaricare questi dati sul proprio computer.</li>
+        <li><strong>Crescita dell'indice:</strong> Quanto è cresciuto l'indice da quando ne registra la storia e i totali degli ultimi 12 mesi: persone, famiglie e collegamenti aggiunti, nuove fonti, il numero di aggiornamenti dei dati e quante fonti sono state aggiornate. Un grafico mostra la crescita mese per mese; puntate un mese per vederne i dettagli.</li>
+        <li><strong>Alberi e fonti:</strong> Gli alberi cresciuti di più, quelli in crescita più rapida (rispetto alle loro dimensioni, tra gli alberi con almeno 1000 persone), quelli aggiornati più spesso, gli alberi nuovi nell'indice e una panoramica per tipo di fonte con la quota di persone presenti anche in un'altra fonte.</li>
+        <li><strong>L'anno in rassegna:</strong> Al termine di un anno, un collegamento in cima alla pagina apre la rassegna dell'intero anno: come è cresciuto l'indice, quali alberi si sono distinti, cosa c'era di nuovo e, se ve ne sono, i genealogisti che ci hanno lasciato quell'anno.</li>
+      </ul>
+      <h3 id="ai-assistant">6. Usare l'indice con un assistente IA</h3>
       <p>L'indice può essere collegato a un assistente IA come <strong>Claude</strong>, <strong>Gemini</strong> o <strong>ChatGPT</strong>. Potete poi fare domande con parole vostre: l'assistente cerca da solo nell'indice, combina i risultati e riassume ciò che ha trovato. Il collegamento usa lo standard aperto <em>MCP</em> (Model Context Protocol).</p>
       <p>In cosa aiuta:</p>
       <ul>

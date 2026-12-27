@@ -8,6 +8,14 @@ export default [
     date: '2026-12-27',
     items: [
       {
+        title: "Új Statisztika oldal",
+        text: "A <strong>Statisztika</strong> lap összegyűjti az index összesített adatait, és megmutatja, hogyan növekszik: hónapról hónapra, az elmúlt 12 hónapban, mely családfák nőttek a legtöbbet és a leggyorsabban, melyeket frissítették a leggyakrabban, és mely források újak. Ide kerültek át a Források oldalról az összesítések, a diagramok és a leggyakoribb vezetéknevek szófelhője is.",
+      },
+      {
+        title: "Keresési típus a kereső tetején",
+        text: "A navigációs sávban most egyetlen <strong>Keresés</strong> menüpont van; az <strong>Általános</strong>, <strong>Személy</strong> és <strong>Család</strong> keresés között a kereső tetején választhat.",
+      },
+      {
         title: "Egy forrás növekedése",
         text: "Minden genealógus oldala mostantól megmutatja, milyen gyakran frissültek az adatai, és egy grafikont arról, hogyan nőtt a személyek, családok és linkek száma az idő során, külön a családfára és minden általa beküldött indexre.",
       },

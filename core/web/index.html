@@ -56,10 +56,9 @@
           <span class="srd-nav-sep" aria-hidden="true"></span>
 
           <div class="header-nav srd-nav-tabs">
-            <a class="tab-btn active" data-target="tab-general" href="?t=general" data-i18n="tab_search">Search</a>
-            <a class="tab-btn" data-target="tab-person" href="?t=person" data-i18n="tab_person">Person</a>
-            <a class="tab-btn" data-target="tab-family" href="?t=family" data-i18n="tab_family">Family</a>
+            <a class="tab-btn active" data-target="tab-search" href="?t=general" data-i18n="tab_search">Search</a>
             <a class="tab-btn" data-target="tab-contributors" href="?t=contributors" data-i18n="tab_contributors">Genealogists</a>
+            <a class="tab-btn" data-target="tab-stats" href="?t=stats" data-i18n="section_statistics">Statistics</a>
           </div>
 
           <div class="srd-nav-right">
@@ -167,8 +166,8 @@
             <div id="geneanet-stats" class="results-container"></div>
           </section>
 
-          <section id="tab-contributors" class="tab-content">
-            <h2 id="contributors-stats-heading" data-i18n="section_statistics" style="display:none;">Statistics</h2>
+          <section id="tab-stats" class="tab-content">
+            <h2 id="stats-heading" class="section-heading" data-i18n="section_statistics">Statistics</h2>
             <div id="totals-bar" class="totals-bar" style="display:none;">
               <span data-i18n-title="tip_total_contributors"><span data-i18n="tab_contributors">Genealogists</span>: <strong id="total-contributors">…</strong></span>
               <span data-i18n-title="tip_total_persons"><span data-i18n="col_total_persons">Persons</span>: <strong id="total-persons">…</strong></span>
@@ -185,10 +184,14 @@
                 <canvas id="timelineChart"></canvas>
               </div>
             </div>
-            <p id="matricula-stats-link" class="matricula-stats-link" style="display:none;"></p>
             <div class="surname-cloud-section" id="surname-cloud-section">
               <div class="surname-cloud" id="surname-cloud" data-i18n-title="chart_surnames_title"></div>
             </div>
+            <div id="stats-content"></div>
+          </section>
+
+          <section id="tab-contributors" class="tab-content">
+            <p id="matricula-stats-link" class="matricula-stats-link" style="display:none;"></p>
             <div class="table-responsive" id="table-contributors"></div>
           </section>
         </main>
@@ -200,12 +203,20 @@
                in main.js, so there's a single source of truth for each. -->
           <div class="sidebar-header-row">
             <div class="mobile-nav-section">
-              <a class="tab-btn active" data-target="tab-general" href="?t=general" data-i18n="tab_search">Search</a>
-              <a class="tab-btn" data-target="tab-person" href="?t=person" data-i18n="tab_person">Person</a>
-              <a class="tab-btn" data-target="tab-family" href="?t=family" data-i18n="tab_family">Family</a>
+              <a class="tab-btn active" data-target="tab-search" href="?t=general" data-i18n="tab_search">Search</a>
               <a class="tab-btn" data-target="tab-contributors" href="?t=contributors" data-i18n="tab_contributors">Genealogists</a>
+              <a class="tab-btn" data-target="tab-stats" href="?t=stats" data-i18n="section_statistics">Statistics</a>
             </div>
             <div class="mobile-utils-section"></div>
+          </div>
+
+          <!-- Search type switcher: General / Person / Family. The navbar has a
+               single "Search" entry; which search runs is chosen here. Shown
+               only while one of the search sections is active (style.css). -->
+          <div class="search-type-tabs" role="tablist">
+            <a class="tab-btn active" data-target="tab-general" href="?t=general" role="tab" data-i18n="general_search_label">General</a>
+            <a class="tab-btn" data-target="tab-person" href="?t=person" role="tab" data-i18n="tab_person">Person</a>
+            <a class="tab-btn" data-target="tab-family" href="?t=family" role="tab" data-i18n="tab_family">Family</a>
           </div>
 
           <div id="general-search-sidebar" class="sidebar-section active">
