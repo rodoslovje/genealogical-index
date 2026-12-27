@@ -53,7 +53,7 @@ export async function mountHistory(panelEl, rawName, historyPromise) {
   }
 
   const canvasId = `history-chart-${rawName.replace(/[^\w-]/g, '_')}`;
-  const showChart = series.length > 1;
+  const showChart = series.length > 1 || (!!history.since && first.date > history.since);
   // Snapshots are only taken when something changes: hold the last values
   // up to today so the chart doesn't end at the last change.
   const today = todayIso();
@@ -73,7 +73,11 @@ export async function mountHistory(panelEl, rawName, historyPromise) {
     content.style.display = collapsed ? 'none' : '';
   });
 
-  if (showChart) await drawChart(el.querySelector('canvas'), points);
+  // A source that arrived after the history began grew from nothing: its
+  // first import is growth too. One there from the start has its first
+  // snapshot as the baseline (what it already had is not this history's).
+  const arrived = !!history.since && first.date > history.since;
+  if (showChart) await drawChart(el.querySelector('canvas'), points, arrived);
 }
 
 /** The month (YYYY-MM) a snapshot date falls in. */
@@ -82,9 +86,10 @@ const monthOf = (iso) => iso.slice(0, 7);
 /** Per calendar month from the history's first month to the last point's:
  *  how much each count grew in that month (its value at the month's end
  *  minus its value at the previous month's end, or at the history's start
- *  for the first month), its value before the month, and how many updates
- *  arrived. `series` is in date order. */
-function monthlyGrowth(series, fields) {
+ *  for the first month, or 0 when the source `arrived` during it), its
+ *  value before the month, and how many updates arrived. `series` is in
+ *  date order. */
+function monthlyGrowth(series, fields, arrived) {
   const months = [];
   let [y, m] = monthOf(series[0].date).split('-').map(Number);
   const lastMonth = monthOf(series[series.length - 1].date);
@@ -95,13 +100,13 @@ function monthlyGrowth(series, fields) {
     m += 1;
     if (m > 12) { m = 1; y += 1; }
   }
-  let prev = series[0];
+  let prev = arrived ? Object.fromEntries(fields.map(f => [f, 0])) : series[0];
   let i = 0;
   return months.map(key => {
     const before = prev;
     let updates = 0;
     while (i < series.length && monthOf(series[i].date) <= key) {
-      if (series[i].updated) updates += 1;
+      if (series[i].updated || (arrived && i === 0)) updates += 1;
       prev = series[i];
       i += 1;
     }
@@ -115,7 +120,7 @@ function monthlyGrowth(series, fields) {
   });
 }
 
-async function drawChart(canvas, series) {
+async function drawChart(canvas, series, arrived) {
   try { await ensureChartJs(); } catch { return; }
   if (!window.Chart || !canvas) return;
 
@@ -126,7 +131,7 @@ async function drawChart(canvas, series) {
   // growth relative to the month's start and the number of updates. A month
   // without a bar is a month without changes.
   const fields = ['persons', 'families', 'links'];
-  const months = monthlyGrowth(series, fields);
+  const months = monthlyGrowth(series, fields, arrived);
   const lang = getCurrentLang();
   const labels = months.map(mo =>
     new Date(`${mo.month}-01T00:00:00`).toLocaleDateString(lang, { month: 'short', year: 'numeric' }));
