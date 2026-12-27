@@ -245,6 +245,7 @@ export default {
     stats_review_partial: 'Povijest statistike počinje {0}, pa se godina računa od tog dana.',
     stats_no_review: 'Za ovu godinu nema pregleda.',
     stats_show_all: 'Prikaži {0|# stablo|sva # stabla|svih # stabala}',
+    stats_show_less: 'Prikaži manje',
     stats_new_indexes: 'Novi indeksi:',
     section_geneanet_cemeteries: 'Fotografirana i indeksirana groblja',
     geneanet_cemeteries_summary: 'Izvor {0} ima u <a href="{3}" data-spa-nav>Grobljima (Geneanet)</a> {1|# groblje|# groblja|# groblja} s ukupno {2|# osobom|# osobe|# osoba}.',

@@ -245,6 +245,7 @@ export default {
     stats_review_partial: 'The statistics history begins on {0}, so the year is counted from that day.',
     stats_no_review: 'There is no review for this year.',
     stats_show_all: 'Show all {0|# tree|# trees}',
+    stats_show_less: 'Show fewer',
     stats_new_indexes: 'New indexes:',
     section_geneanet_cemeteries: 'Photographed and Indexed Cemeteries',
     geneanet_cemeteries_summary: 'Source {0} has {1|# cemetery|# cemeteries} with a total of {2|# person|# persons} in <a href="{3}" data-spa-nav>Cemeteries (Geneanet)</a>.',

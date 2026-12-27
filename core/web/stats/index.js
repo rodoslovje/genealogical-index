@@ -7,6 +7,7 @@
 // the daily stats snapshots (crud.get_stats_overview / get_stats_year).
 
 import { t, tf, getCurrentLang } from '../i18n.js';
+import siteConfig from '@site-config';
 import { API_BASE_URL } from '../config.js';
 import { toUnicodeHref, currentParams } from '../lib/url.js';
 import {
@@ -96,20 +97,24 @@ function tilesHtml(review) {
   </div>`;
 }
 
-function tableHtml(headers, rows) {
+/** `shown`: rows past it stay hidden (`.stats-extra-row`) until the
+ *  "show all" button under the table is pressed (see mountReview). */
+function tableHtml(headers, rows, shown = Infinity) {
   if (!rows.length) return `<p class="stats-empty">${t('stats_nothing')}</p>`;
   const th = headers.map(([label, cls]) => `<th class="${cls || ''}">${label}</th>`).join('');
-  const body = rows.map(cells =>
-    `<tr>${cells.map(([html, cls]) => `<td class="${cls || ''}">${html}</td>`).join('')}</tr>`).join('');
+  const body = rows.map((cells, i) =>
+    `<tr${i >= shown ? ' class="stats-extra-row"' : ''}>${cells.map(([html, cls]) => `<td class="${cls || ''}">${html}</td>`).join('')}</tr>`).join('');
   return `<div class="table-responsive stats-table"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
-function growthCell(c) {
+/** Growth in persons as two cells: the number and the percentage of the
+ *  size at the start (– for a source that was not there yet). */
+function growthCells(c) {
   const g = growthOf(c, 'persons');
   const base = c.start?.persons;
-  const rel = base ? ` <span class="stats-muted">(${fmtPct(g / base)})</span>` : '';
-  return `${signed(g)}${rel}`;
+  return [[signed(g), 'col-right'], [base ? fmtPct(g / base) : '–', 'col-right stats-muted']];
 }
+const GROWTH_HEADERS = () => [[t('stats_col_growth'), 'col-right'], ['%', 'col-right']];
 
 /** Trees that grew most in persons; `relative` ranks by growth against their
  *  size at the start instead, among trees that were big enough then. */
@@ -124,12 +129,12 @@ function topGrowthHtml(review, relative) {
     trees.sort((a, b) => growthOf(b, 'persons') - growthOf(a, 'persons'));
   }
   return tableHtml(
-    [['#', 'col-right'], [t('col_contributor')], [t('col_total_persons'), 'col-right'], [t('stats_col_growth'), 'col-right']],
+    [['#', 'col-right'], [t('col_contributor')], [t('col_total_persons'), 'col-right'], ...GROWTH_HEADERS()],
     trees.slice(0, TOP_N).map((c, i) => [
       [i + 1, 'col-right'],
       [sourceNameHtml(c.contributor, c.base)],
       [fmtNum(c.end.persons), 'col-right'],
-      [growthCell(c), 'col-right'],
+      ...growthCells(c),
     ]),
   );
 }
@@ -138,12 +143,12 @@ function topUpdatesHtml(review) {
   const list = review.contributors.filter(c => c.kind === 'tree' && c.end && c.updates > 0)
     .sort((a, b) => b.updates - a.updates || growthOf(b, 'persons') - growthOf(a, 'persons'));
   return tableHtml(
-    [['#', 'col-right'], [t('col_contributor')], [t('stats_col_updates'), 'col-right'], [t('stats_col_growth'), 'col-right']],
+    [['#', 'col-right'], [t('col_contributor')], [t('stats_col_updates'), 'col-right'], ...GROWTH_HEADERS()],
     list.slice(0, TOP_N).map((c, i) => [
       [i + 1, 'col-right'],
       [sourceNameHtml(c.contributor, c.base)],
       [fmtNum(c.updates), 'col-right'],
-      [growthCell(c), 'col-right'],
+      ...growthCells(c),
     ]),
   );
 }
@@ -163,11 +168,10 @@ function newSourcesHtml(review) {
     [fmtNum(c.end.persons), 'col-right'],
     [fmtNum(c.end.families), 'col-right'],
   ];
-  const SHOWN = TOP_N;
-  let html = tableHtml(headers, trees.slice(0, SHOWN).map(row));
-  if (trees.length > SHOWN) {
-    html += `<details class="stats-more"><summary>${tf('stats_show_all', trees.length)}</summary>`
-      + tableHtml(headers, trees.slice(SHOWN).map(row)) + '</details>';
+  let html = tableHtml(headers, trees.map(row), TOP_N);
+  if (trees.length > TOP_N) {
+    html += `<button type="button" class="stats-more" data-more="${escapeHtml(tf('stats_show_all', trees.length))}"`
+      + ` data-less="${escapeHtml(t('stats_show_less'))}">${tf('stats_show_all', trees.length)}</button>`;
   }
   const indexes = KIND_ORDER.filter(k => k !== 'tree')
     .map(k => [k, added.filter(c => c.kind === k).length])
@@ -179,13 +183,13 @@ function newSourcesHtml(review) {
 
 /** The index by type of source at the review's end, with each type's growth
  *  in persons and the share of its persons also found in another source. */
-function byKindHtml(review) {
+function byKindHtml(review, growthLabel = t('stats_col_growth')) {
   const { start, end } = review.totals;
   const kinds = KIND_ORDER.filter(k => end[k]);
   return tableHtml(
     [[''], [t('stats_col_sources'), 'col-right'], [t('col_total_persons'), 'col-right'],
      [t('col_total_families'), 'col-right'], [t('col_total_links'), 'col-right'],
-     [t('stats_col_growth'), 'col-right'], [t('stats_col_matched'), 'col-right']],
+     [growthLabel, 'col-right'], [t('stats_col_matched'), 'col-right']],
     kinds.map(k => {
       const e = end[k];
       const g = e.persons - (start[k]?.persons ?? 0);
@@ -206,7 +210,7 @@ const section = (titleHtml, bodyHtml) =>
   `<section class="stats-section"><h3>${titleHtml}</h3>${bodyHtml}</section>`;
 
 /** Everything a review shows below its heading. */
-function reviewHtml(review, { showByKind = true } = {}) {
+function reviewHtml(review) {
   return [
     tilesHtml(review),
     `<div class="stats-growth-chart"><canvas></canvas></div>`,
@@ -216,14 +220,38 @@ function reviewHtml(review, { showByKind = true } = {}) {
       ${section(t('stats_top_updates'), topUpdatesHtml(review))}
       ${section(t('stats_new_in_index'), newSourcesHtml(review))}
     </div>`,
-    showByKind ? section(t('stats_by_kind'), byKindHtml(review)) : '',
   ].join('');
 }
 
-function mountReviewChart(root, review) {
+function mountReview(root, review) {
+  root.querySelectorAll('.stats-more').forEach(btn => btn.addEventListener('click', () => {
+    const table = btn.previousElementSibling;
+    const open = table.classList.toggle('stats-show-extra');
+    btn.textContent = open ? btn.dataset.less : btn.dataset.more;
+  }));
   const canvas = root.querySelector('.stats-growth-chart canvas');
   if (canvas && review.daily.length > 1) drawChart(canvas, review.daily, false);
   else root.querySelector('.stats-growth-chart')?.remove();
+}
+
+/** "Detailed statistics for the Matricula index and the cemeteries are also
+ *  available": links to the two index pages, under "By type of source". */
+function renderIndexLinks() {
+  const el = document.getElementById('matricula-stats-link');
+  if (!el) return;
+  // Both special sources gated (e.g. the Croatian site): the sentence names
+  // both, so hide the whole line rather than break its grammar.
+  const gated = siteConfig.gatedFeatures?.includes('matricula')
+    && siteConfig.gatedFeatures?.includes('geneanet');
+  if (gated) {
+    el.style.display = 'none';
+    return;
+  }
+  const link = (tab, key) => `<a href="${toUnicodeHref({ t: tab })}" data-spa-nav>${t(key)}</a>`;
+  el.innerHTML = t('contributors_index_links_intro')
+    .replace('{0}', link('matricula', 'matricula_page_title'))
+    .replace('{1}', link('geneanet', 'geneanet_page_title'));
+  el.style.display = '';
 }
 
 async function renderOverview(container) {
@@ -233,6 +261,7 @@ async function renderOverview(container) {
   if (totals) totals.style.display = '';
   document.getElementById('stats-heading')?.style.removeProperty('display');
   document.getElementById('surname-cloud-section')?.style.removeProperty('display');
+  renderIndexLinks();
   renderTotalsBar();
   // The records charts come first, from the Sources page's cached data.
   Promise.all([ensureData(), ensureTimelineData(), ensureChartJs().catch(() => {})])
@@ -245,11 +274,19 @@ async function renderOverview(container) {
 
   container.innerHTML = `<p class="loading">${t('loading')}</p>`;
   const [overview] = await Promise.all([fetchOverview(), ensureData().catch(() => null)]);
+  const byKind = document.getElementById('stats-by-kind');
   if (!overview?.since) {
     container.innerHTML = '';
+    if (byKind) byKind.innerHTML = '';
     return;
   }
   const { history, recent } = overview;
+  // The index by type of source, right under the totals; its growth column
+  // counts from the start of the history.
+  if (byKind) {
+    byKind.innerHTML = section(t('stats_by_kind'), byKindHtml(history, tf('stats_period_since', fmtDate(history.start))));
+    byKind.style.removeProperty('display');
+  }
   const yearLinks = (overview.review_years || []).map(y =>
     `<a class="stats-review-link" href="${toUnicodeHref({ t: 'stats', y })}" data-spa-nav>${tf('stats_review_title', String(y))} →</a>`).join('');
   const h = summarize(history);
@@ -261,11 +298,11 @@ async function renderOverview(container) {
     <p>${tf('stats_growth_since', fmtDate(overview.since), count(h.persons), count(h.families), count(h.links))}</p>
     <h3 class="stats-period">${recentIsAll ? tf('stats_period_since', fmtDate(recent.start)) : t('stats_period_recent')}</h3>
     ${reviewHtml(recent)}`;
-  mountReviewChart(container, recent);
+  mountReview(container, recent);
 }
 
 async function renderYear(container, year) {
-  for (const id of ['charts-container', 'totals-bar', 'stats-heading', 'surname-cloud-section']) {
+  for (const id of ['charts-container', 'totals-bar', 'stats-heading', 'surname-cloud-section', 'matricula-stats-link', 'stats-by-kind']) {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   }
@@ -290,9 +327,10 @@ async function renderYear(container, year) {
     <h2 class="section-heading">${tf('stats_review_title', String(year))}</h2>
     <p class="stats-lead">${tf('stats_year_end', String(year), count(all.persons), count(all.families), count(all.sources))}</p>
     ${review.partial ? `<p class="stats-muted">${tf('stats_review_partial', fmtDate(review.start))}</p>` : ''}
+    ${section(t('stats_by_kind'), byKindHtml(review))}
     ${reviewHtml(review)}
     ${memoriam}`;
-  mountReviewChart(container, review);
+  mountReview(container, review);
 }
 
 /** Render the statistics page for the current URL (?t=stats[&y=YEAR]). */

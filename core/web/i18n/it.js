@@ -245,6 +245,7 @@ export default {
     stats_review_partial: 'La cronologia delle statistiche inizia il {0}, quindi l’anno è contato da quel giorno.',
     stats_no_review: 'Non c’è una rassegna per quest’anno.',
     stats_show_all: 'Mostra tutti {0|# albero|# alberi}',
+    stats_show_less: 'Mostra meno',
     stats_new_indexes: 'Nuovi indici:',
     section_geneanet_cemeteries: 'Cimiteri fotografati e indicizzati',
     geneanet_cemeteries_summary: 'La fonte {0} ha {1|# cimitero|# cimiteri} con un totale di {2|# persona|# persone} nei <a href="{3}" data-spa-nav>Cimiteri (Geneanet)</a>.',

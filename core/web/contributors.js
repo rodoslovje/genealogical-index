@@ -4,7 +4,6 @@
 // the public surface that main.js and search.js depend on.
 
 import { t } from './i18n.js';
-import siteConfig from '@site-config';
 import { renderTable } from './table.js';
 import { toUnicodeHref, toUnicodeSearch, currentParams } from './lib/url.js';
 import { isPremiumLocked, requireLogin } from './auth.js';
@@ -75,18 +74,15 @@ export async function renderContributors() {
   let tableHeader = document.getElementById('table-contributors-header');
 
   // Caching is scoped to `#table-contributors`'s own children, never the
-  // element itself or its fixed-ID siblings (link/heading) —
+  // element itself or its fixed-ID sibling (the heading) —
   // the rest of this module finds those via getElementById on every render,
   // so detaching any of them (as a whole-panel cache would) leaves later
   // lookups returning null and the page rendering blank.
   const tableContainer = document.getElementById('table-contributors');
 
-  const matriculaLink = document.getElementById('matricula-stats-link');
-
   const viewKey = window.location.pathname + window.location.search;
 
   if (contributor) {
-    if (matriculaLink) matriculaLink.style.display = 'none';
     if (tableHeader) tableHeader.style.display = 'none';
     // Detail view fills the container with multiple sections (heading, stats,
     // clouds, matches table). Drop the .table-responsive card chrome so the
@@ -121,20 +117,6 @@ export async function renderContributors() {
 
   document.title = t('site_title');
 
-  // Both special sources gated (e.g. the Croatian site): the intro sentence
-  // references both, so hide the whole line rather than break its grammar.
-  const specialSourcesGated = siteConfig.gatedFeatures?.includes('matricula')
-    && siteConfig.gatedFeatures?.includes('geneanet');
-  if (matriculaLink && specialSourcesGated) {
-    matriculaLink.style.display = 'none';
-  } else if (matriculaLink) {
-    const matriculaHtml = `<a href="${toUnicodeHref({ t: 'matricula' })}" data-spa-nav>${t('matricula_page_title')}</a>`;
-    const geneanetHtml = `<a href="${toUnicodeHref({ t: 'geneanet' })}" data-spa-nav>${t('geneanet_page_title')}</a>`;
-    matriculaLink.innerHTML = t('contributors_index_links_intro')
-      .replace('{0}', matriculaHtml)
-      .replace('{1}', geneanetHtml);
-    matriculaLink.style.display = '';
-  }
   if (tableHeader) tableHeader.style.display = '';
 
   if (!tableHeader) {
@@ -163,7 +145,7 @@ export async function renderContributors() {
   // earlier this session: restore its cached table instead of re-fetching and
   // rebuilding from scratch, so the page doesn't appear to reload and the
   // user stays at their previous scroll position. The siblings above
-  // (link/heading) were never torn down — only shown/hidden —
+  // (the heading) was never torn down — only shown/hidden —
   // so nothing needs restoring for them.
   if (tableContainer && tryRestoreView(viewKey, tableContainer)) return;
 

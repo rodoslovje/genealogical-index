@@ -245,6 +245,7 @@ export default {
     stats_review_partial: 'Die Statistik beginnt am {0}, daher wird das Jahr ab diesem Tag gezählt.',
     stats_no_review: 'Für dieses Jahr gibt es keinen Rückblick.',
     stats_show_all: 'Alle {0|# Stammbaum|# Stammbäume} anzeigen',
+    stats_show_less: 'Weniger anzeigen',
     stats_new_indexes: 'Neue Indizes:',
     section_geneanet_cemeteries: 'Fotografierte und indexierte Friedhöfe',
     geneanet_cemeteries_summary: 'Die Quelle {0} hat {1|# Friedhof|# Friedhöfe} mit insgesamt {2|# Person|# Personen} in den <a href="{3}" data-spa-nav>Friedhöfen (Geneanet)</a>.',

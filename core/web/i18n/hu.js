@@ -245,6 +245,7 @@ export default {
     stats_review_partial: 'A statisztikai előzmények kezdete: {0}, ezért az évet ettől a naptól számoljuk.',
     stats_no_review: 'Erre az évre nincs áttekintés.',
     stats_show_all: 'Mind a(z) {0} családfa megjelenítése',
+    stats_show_less: 'Kevesebb megjelenítése',
     stats_new_indexes: 'Új indexek:',
     section_geneanet_cemeteries: 'Lefényképezett és indexelt temetők',
     geneanet_cemeteries_summary: 'A(z) {0} forrásnak {1} temetője van összesen {2} személlyel a <a href="{3}" data-spa-nav>Temetőkben (Geneanet)</a>.',

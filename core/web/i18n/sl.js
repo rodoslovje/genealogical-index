@@ -244,6 +244,7 @@ export default {
     stats_review_partial: 'Zgodovina statistike se začne {0}, zato je leto šteto od tega dne.',
     stats_no_review: 'Za to leto ni pregleda.',
     stats_show_all: 'Pokaži {0|# drevo|obe drevesi|vsa # drevesa|vseh # dreves}',
+    stats_show_less: 'Pokaži manj',
     stats_new_indexes: 'Novi indeksi:',
     section_geneanet_cemeteries: 'Fotografirana in indeksirana pokopališča',
     geneanet_cemeteries_summary: 'Vir {0} ima v <a href="{3}" data-spa-nav>Pokopališčih (Geneanet)</a> {1|# pokopališče|# pokopališči|# pokopališča|# pokopališč} s skupno {2|# osebo|# osebama|# osebami|# osebami}.',
