@@ -245,6 +245,15 @@ export default {
     stats_year_end: '{0} végén az index {1} személyt és {2} családot tartalmazott {3} forrásból.',
     stats_review_partial: 'A statisztikai előzmények kezdete: {0}, ezért az évet ettől a naptól számoljuk.',
     stats_no_review: 'Erre az évre nincs áttekintés.',
+    stats_links_title: 'Hivatkozások a forrásokra',
+    stats_links_intro: 'A hivatkozás a rekordtól az eredeti forráshoz vezet (Matricula, FamilySearch …), így bárki ellenőrizheti. Ők azok a genealógusok, akiknek a családfáiban a legtöbb hivatkozás van.',
+    stats_top_links: 'A legtöbb hivatkozás',
+    stats_top_links_added: 'A legtöbb hozzáadott hivatkozás',
+    stats_col_links_per_person: 'Személyenként',
+    stats_col_links_per_person_tip: 'Forrásokra mutató hivatkozások száma személyenként a családfában.',
+    stats_new_label: 'új',
+    stats_first_links: 'első hivatkozások',
+    stats_trees_title: 'Családfák',
     stats_show_all: 'Mind a(z) {0} családfa megjelenítése',
     stats_show_less: 'Kevesebb megjelenítése',
     stats_new_indexes: 'Új indexek:',
@@ -459,6 +468,7 @@ export default {
         <li><strong>Összesítések és diagramok:</strong> Felül a források, személyek, családok és hivatkozások teljes száma, a forrásonkénti hozzájárulások diagramja és a rekordok időrendje látható.</li>
         <li><strong>Leggyakoribb vezetéknevek:</strong> Egy szófelhő mutatja a leggyakoribb vezetékneveket. A <strong>CSV</strong> vagy <strong>SVG</strong> gombra kattintva letöltheti ezeket az adatokat a számítógépére.</li>
         <li><strong>Az index növekedése:</strong> Mennyit nőtt az index, amióta az előzményeit rögzíti, és a folyó év összesítései: hozzáadott személyek, családok és hivatkozások, új források, az adatfrissítések száma és hány forrást frissítettek. Egy diagram hónapról hónapra mutatja a növekedést; egy hónap fölé mutatva láthatja a részleteket.</li>
+        <li><strong>Hivatkozások a forrásokra:</strong> A legtöbb eredeti forrásra (Matricula, FamilySearch …) mutató hivatkozással rendelkező családfák a személyenkénti hivatkozások számával, valamint azok a családfák, amelyek az időszakban a legtöbb hivatkozást adták hozzá; egy új családfa minden hivatkozása beleszámít. Az indexek nem szerepelnek, mivel minden rekordjuknál van hivatkozás.</li>
         <li><strong>Családfák és források:</strong> A legtöbbet nőtt családfák, a leggyorsabban növők (méretükhöz képest, a legalább 1000 személyt tartalmazó családfák közül), a leggyakrabban frissítettek, az indexben új családfák, valamint egy forrástípus szerinti áttekintés azon személyek arányával, akik más forrásban is szerepelnek.</li>
         <li><strong>Az év áttekintése:</strong> Egy év lezárulta után az oldal tetején egy hivatkozás megnyitja az egész év áttekintését: hogyan nőtt az index, mely családfák emelkedtek ki, mi volt új, és ha voltak, azokat a genealógusokat, akik abban az évben elhunytak.</li>
       </ul>

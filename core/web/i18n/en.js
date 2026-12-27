@@ -245,6 +245,15 @@ export default {
     stats_year_end: 'At the end of {0} the index held {1|# person|# persons} and {2|# family|# families} from {3|# source|# sources}.',
     stats_review_partial: 'The statistics history begins on {0}, so the year is counted from that day.',
     stats_no_review: 'There is no review for this year.',
+    stats_links_title: 'Links to sources',
+    stats_links_intro: 'A link leads from a record to the original source (Matricula, FamilySearch, …), so anyone can check it. These are the genealogists whose trees link the most.',
+    stats_top_links: 'The most links',
+    stats_top_links_added: 'The most links added',
+    stats_col_links_per_person: 'Per person',
+    stats_col_links_per_person_tip: 'Links to sources per person in the tree.',
+    stats_new_label: 'new',
+    stats_first_links: 'first links',
+    stats_trees_title: 'Trees',
     stats_show_all: 'Show all {0|# tree|# trees}',
     stats_show_less: 'Show fewer',
     stats_new_indexes: 'New indexes:',
@@ -459,6 +468,7 @@ export default {
         <li><strong>Totals and charts:</strong> At the top are the totals of sources, persons, families and links, a chart of contributions by source and the timeline of records.</li>
         <li><strong>Top surnames:</strong> A cloud displays the most frequent surnames. By clicking the <strong>CSV</strong> or <strong>SVG</strong> button, you can download this data to your computer.</li>
         <li><strong>Growth of the index:</strong> How much the index has grown since it began keeping its history, and the tallies for the current year so far: persons, families and links added, new sources, the number of data updates and how many sources were updated. A chart shows the growth month by month; point at a month to see the details.</li>
+        <li><strong>Links to sources:</strong> The trees with the most links to original sources (Matricula, FamilySearch, …), with the number of links per person, and the trees that added the most links in the period; a new tree counts all of its links. Indexes are not included, as they carry one link per record.</li>
         <li><strong>Trees and sources:</strong> The trees that grew the most, the fastest-growing trees (relative to their size, among trees with at least 1,000 persons), the most frequently updated trees, the trees new to the index, and an overview by type of source with the share of persons also found in another source.</li>
         <li><strong>Year in review:</strong> Once a year is over, a link at the top of the page opens a review of the whole year: how the index grew, which trees stood out, what was new and, if any, the genealogists who passed away that year.</li>
       </ul>

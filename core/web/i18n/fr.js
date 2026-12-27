@@ -245,6 +245,15 @@ export default {
     stats_year_end: 'Fin {0}, l’index comptait {1|# personne|# personnes} et {2|# famille|# familles} provenant de {3|# source|# sources}.',
     stats_review_partial: 'L’historique des statistiques commence le {0} ; l’année est donc comptée à partir de ce jour.',
     stats_no_review: 'Il n’y a pas de bilan pour cette année.',
+    stats_links_title: 'Liens vers les sources',
+    stats_links_intro: 'Un lien mène d\'un enregistrement à la source originale (Matricula, FamilySearch …), afin que chacun puisse le vérifier. Voici les généalogistes dont les arbres comptent le plus de liens.',
+    stats_top_links: 'Le plus de liens',
+    stats_top_links_added: 'Le plus de liens ajoutés',
+    stats_col_links_per_person: 'Par personne',
+    stats_col_links_per_person_tip: 'Liens vers les sources par personne dans l\'arbre.',
+    stats_new_label: 'nouveau',
+    stats_first_links: 'premiers liens',
+    stats_trees_title: 'Arbres',
     stats_show_all: 'Afficher {0|l’arbre|les # arbres}',
     stats_show_less: 'Afficher moins',
     stats_new_indexes: 'Nouveaux index :',
@@ -459,6 +468,7 @@ export default {
         <li><strong>Totaux et graphiques :</strong> En haut figurent le nombre total de sources, de personnes, de familles et de liens, un graphique des contributions par source et la chronologie des enregistrements.</li>
         <li><strong>Noms les plus fréquents :</strong> Un nuage affiche les noms les plus fréquents. En cliquant sur le bouton <strong>CSV</strong> ou <strong>SVG</strong>, vous pouvez télécharger ces données sur votre ordinateur.</li>
         <li><strong>Croissance de l'index :</strong> De combien l'index a grandi depuis qu'il garde son historique, et les totaux de l'année en cours : personnes, familles et liens ajoutés, nouvelles sources, nombre de mises à jour des données et nombre de sources mises à jour. Un graphique montre la croissance mois par mois ; survolez un mois pour en voir le détail.</li>
+        <li><strong>Liens vers les sources :</strong> Les arbres comptant le plus de liens vers les sources originales (Matricula, FamilySearch …), avec le nombre de liens par personne, et les arbres qui ont ajouté le plus de liens sur la période ; un nouvel arbre compte tous ses liens. Les index ne sont pas inclus, car ils ont un lien par enregistrement.</li>
         <li><strong>Arbres et sources :</strong> Les arbres ayant le plus grandi, ceux à la croissance la plus rapide (par rapport à leur taille, parmi les arbres d'au moins 1000 personnes), les plus souvent mis à jour, les arbres nouveaux dans l'index et un aperçu par type de source avec la part des personnes présentes aussi dans une autre source.</li>
         <li><strong>L'année en revue :</strong> Une fois l'année terminée, un lien en haut de la page ouvre le bilan de toute l'année : comment l'index a grandi, quels arbres se sont distingués, ce qui était nouveau et, le cas échéant, les généalogistes qui nous ont quittés cette année-là.</li>
       </ul>

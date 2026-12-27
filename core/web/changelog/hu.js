@@ -9,7 +9,7 @@ export default [
     items: [
       {
         title: "Új Statisztika oldal",
-        text: "A <strong>Statisztika</strong> lap összegyűjti az index összesített adatait, és megmutatja, hogyan növekszik: hónapról hónapra, a folyó évben, mely családfák nőttek a legtöbbet és a leggyorsabban, melyeket frissítették a leggyakrabban, és mely források újak. Ide kerültek át a Források oldalról az összesítések, a diagramok és a leggyakoribb vezetéknevek szófelhője is.",
+        text: "A <strong>Statisztika</strong> lap összegyűjti az index összesített adatait, és megmutatja, hogyan növekszik: hónapról hónapra, a folyó évben, mely családfák nőttek a legtöbbet és a leggyorsabban, melyeket frissítették a leggyakrabban, és mely források újak. Ide kerültek át a Források oldalról az összesítések, a diagramok és a leggyakoribb vezetéknevek szófelhője is. Külön szakasz emeli ki azokat a genealógusokat, akiknek a családfáiban a legtöbb rekord kapcsolódik az eredeti forrásokhoz.",
       },
       {
         title: "Keresési típus a kereső tetején",

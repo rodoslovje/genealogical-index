@@ -119,6 +119,42 @@ function growthCells(c) {
 }
 const GROWTH_HEADERS = () => [[t('stats_col_growth'), 'col-right'], ['%', 'col-right']];
 
+/** Links to the original records (Matricula, FamilySearch, …), the part of
+ *  a tree others can check. Trees only: an index carries one generated link
+ *  per record. `added` ranks by links added in the period, a tree that
+ *  arrived counting all of its links (marked new); otherwise by links at the
+ *  end, with links per person so that careful smaller trees show. */
+function topLinksHtml(review, added) {
+  const trees = review.contributors.filter(c => c.kind === 'tree' && c.end?.links);
+  const perPerson = (c) => (c.end.persons ? c.end.links / c.end.persons : 0);
+  const fmtRatio = (r) => r.toLocaleString(getCurrentLang(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (added) {
+    const list = trees.filter(c => growthOf(c, 'links') > 0)
+      .sort((a, b) => growthOf(b, 'links') - growthOf(a, 'links'));
+    return tableHtml(
+      [['#', 'col-right'], [t('col_contributor')], [t('col_total_links'), 'col-right'], [t('stats_col_growth'), 'col-right'], ['%', 'col-right']],
+      list.slice(0, TOP_N).map((c, i) => [
+        [i + 1, 'col-right'],
+        [sourceNameHtml(c.contributor, c.base)],
+        [fmtNum(c.end.links), 'col-right'],
+        [signed(growthOf(c, 'links')), 'col-right'],
+        [c.start?.links ? fmtPct(growthOf(c, 'links') / c.start.links) : (c.start ? t('stats_first_links') : t('stats_new_label')), 'col-right stats-muted'],
+      ]),
+    );
+  }
+  const list = [...trees].sort((a, b) => b.end.links - a.end.links);
+  return tableHtml(
+    [['#', 'col-right'], [t('col_contributor')], [t('col_total_links'), 'col-right'],
+     [t('stats_col_links_per_person'), 'col-right stats-has-tip', t('stats_col_links_per_person_tip')]],
+    list.slice(0, TOP_N).map((c, i) => [
+      [i + 1, 'col-right'],
+      [sourceNameHtml(c.contributor, c.base)],
+      [fmtNum(c.end.links), 'col-right'],
+      [fmtRatio(perPerson(c)), 'col-right'],
+    ]),
+  );
+}
+
 /** Trees that grew most in persons; `relative` ranks by growth against their
  *  size at the start instead, among trees that were big enough then. */
 function topGrowthHtml(review, relative) {
@@ -222,6 +258,13 @@ function reviewHtml(review) {
   return [
     tilesHtml(review),
     `<div class="stats-growth-chart"><canvas></canvas></div>`,
+    `<h3 class="stats-period">${t('stats_links_title')}</h3>
+    <p class="stats-muted">${t('stats_links_intro')}</p>
+    <div class="stats-grid">
+      ${section(t('stats_top_links'), topLinksHtml(review, false))}
+      ${section(t('stats_top_links_added'), topLinksHtml(review, true))}
+    </div>
+    <h3 class="stats-period">${t('stats_trees_title')}</h3>`,
     `<div class="stats-grid">
       ${section(t('stats_top_growth'), topGrowthHtml(review, false))}
       ${section(tf('stats_top_relative', fmtNum(RELATIVE_MIN_PERSONS)), topGrowthHtml(review, true))}

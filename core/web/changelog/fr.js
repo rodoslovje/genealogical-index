@@ -9,7 +9,7 @@ export default [
     items: [
       {
         title: "Une nouvelle page Statistiques",
-        text: "L'onglet <strong>Statistiques</strong> rassemble les chiffres globaux de l'index et montre sa croissance : mois par mois, dans l'année en cours, quels arbres ont le plus et le plus vite grandi, lesquels ont été mis à jour le plus souvent et quelles sources sont nouvelles. Les totaux, les graphiques et le nuage des noms les plus fréquents y ont été déplacés depuis la page Sources.",
+        text: "L'onglet <strong>Statistiques</strong> rassemble les chiffres globaux de l'index et montre sa croissance : mois par mois, dans l'année en cours, quels arbres ont le plus et le plus vite grandi, lesquels ont été mis à jour le plus souvent et quelles sources sont nouvelles. Les totaux, les graphiques et le nuage des noms les plus fréquents y ont été déplacés depuis la page Sources. Une section à part met en avant les généalogistes dont les arbres relient le plus d'enregistrements à leurs sources originales.",
       },
       {
         title: "Type de recherche en haut du panneau de recherche",

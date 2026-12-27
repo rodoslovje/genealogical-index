@@ -244,6 +244,15 @@ export default {
     stats_year_end: 'Ob koncu leta {0} je indeks obsegal {1|# osebo|# osebi|# osebe|# oseb} in {2|# družino|# družini|# družine|# družin} iz {3|# vira|# virov|# virov|# virov}.',
     stats_review_partial: 'Zgodovina statistike se začne {0}, zato je leto šteto od tega dne.',
     stats_no_review: 'Za to leto ni pregleda.',
+    stats_links_title: 'Povezave do virov',
+    stats_links_intro: 'Povezava vodi od zapisa do izvirnega vira (Matricula, FamilySearch …), da ga lahko vsakdo preveri. To so rodoslovci, katerih drevesa imajo največ povezav.',
+    stats_top_links: 'Največ povezav',
+    stats_top_links_added: 'Največ dodanih povezav',
+    stats_col_links_per_person: 'Na osebo',
+    stats_col_links_per_person_tip: 'Število povezav do virov na osebo v drevesu.',
+    stats_new_label: 'nov',
+    stats_first_links: 'prve povezave',
+    stats_trees_title: 'Drevesa',
     stats_show_all: 'Pokaži {0|# drevo|obe drevesi|vsa # drevesa|vseh # dreves}',
     stats_show_less: 'Pokaži manj',
     stats_new_indexes: 'Novi indeksi:',
@@ -458,6 +467,7 @@ export default {
         <li><strong>Seštevki in grafi:</strong> Na vrhu so skupno število virov, oseb, družin in povezav, graf prispevkov po virih in časovnica zapisov.</li>
         <li><strong>Najpogostejši priimki:</strong> Prikazan je oblak najpogostejših priimkov. S klikom na gumb <strong>CSV</strong> ali <strong>SVG</strong> lahko te podatke prenesete na svoj računalnik.</li>
         <li><strong>Rast indeksa:</strong> Koliko je indeks zrasel, odkar beleži svojo zgodovino, in seštevki za tekoče leto: dodane osebe, družine in povezave, novi viri, število posodobitev podatkov in koliko virov je bilo posodobljenih. Graf prikazuje rast po mesecih; s kazalcem nad mesecem vidite podrobnosti.</li>
+        <li><strong>Povezave do virov:</strong> Drevesa z največ povezavami do izvirnih virov (Matricula, FamilySearch …) s številom povezav na osebo ter drevesa, ki so v obdobju dodala največ povezav; novo drevo šteje vse svoje povezave. Indeksi niso vključeni, saj imajo povezavo pri vsakem zapisu.</li>
         <li><strong>Drevesa in viri:</strong> Drevesa, ki so najbolj zrasla, najhitreje rastoča drevesa (glede na svojo velikost, med drevesi z vsaj 1000 osebami), najpogosteje posodobljena drevesa, drevesa, ki so nova v indeksu, ter pregled po vrsti vira z deležem oseb, ki so tudi v drugem viru.</li>
         <li><strong>Leto v pregledu:</strong> Ko se leto izteče, povezava na vrhu strani odpre pregled celega leta: kako je indeks zrasel, katera drevesa so izstopala, kaj je bilo novega in, če so, rodoslovce, ki so nas tisto leto zapustili.</li>
       </ul>

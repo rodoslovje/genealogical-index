@@ -245,6 +245,15 @@ export default {
     stats_year_end: 'Na kraju {0}. indeks je sadržavao {1|# osobu|# osobe|# osoba} i {2|# obitelj|# obitelji|# obitelji} iz {3|# izvora|# izvora|# izvora}.',
     stats_review_partial: 'Povijest statistike počinje {0}, pa se godina računa od tog dana.',
     stats_no_review: 'Za ovu godinu nema pregleda.',
+    stats_links_title: 'Poveznice na izvore',
+    stats_links_intro: 'Poveznica vodi od zapisa do izvornog izvora (Matricula, FamilySearch …) kako bi ga svatko mogao provjeriti. Ovo su rodoslovci čija stabla imaju najviše poveznica.',
+    stats_top_links: 'Najviše poveznica',
+    stats_top_links_added: 'Najviše dodanih poveznica',
+    stats_col_links_per_person: 'Po osobi',
+    stats_col_links_per_person_tip: 'Broj poveznica na izvore po osobi u stablu.',
+    stats_new_label: 'novo',
+    stats_first_links: 'prve poveznice',
+    stats_trees_title: 'Stabla',
     stats_show_all: 'Prikaži {0|# stablo|sva # stabla|svih # stabala}',
     stats_show_less: 'Prikaži manje',
     stats_new_indexes: 'Novi indeksi:',
@@ -459,6 +468,7 @@ export default {
         <li><strong>Zbrojevi i grafikoni:</strong> Na vrhu su ukupan broj izvora, osoba, obitelji i poveznica, grafikon doprinosa po izvorima i vremenski pregled zapisa.</li>
         <li><strong>Najčešća prezimena:</strong> Prikazan je oblak najčešćih prezimena. Klikom na gumb <strong>CSV</strong> ili <strong>SVG</strong> te podatke možete preuzeti na svoje računalo.</li>
         <li><strong>Rast indeksa:</strong> Koliko je indeks narastao otkako bilježi svoju povijest te zbrojevi za tekuću godinu: dodane osobe, obitelji i poveznice, novi izvori, broj ažuriranja podataka i koliko je izvora ažurirano. Grafikon prikazuje rast po mjesecima; pokazivačem iznad mjeseca vidite pojedinosti.</li>
+        <li><strong>Poveznice na izvore:</strong> Stabla s najviše poveznica na izvorne izvore (Matricula, FamilySearch …) s brojem poveznica po osobi te stabla koja su u razdoblju dodala najviše poveznica; novo stablo broji sve svoje poveznice. Indeksi nisu uključeni jer imaju poveznicu uz svaki zapis.</li>
         <li><strong>Stabla i izvori:</strong> Stabla koja su najviše narasla, najbrže rastuća stabla (u odnosu na svoju veličinu, među stablima s najmanje 1000 osoba), najčešće ažurirana stabla, stabla koja su nova u indeksu te pregled po vrsti izvora s udjelom osoba koje su i u drugom izvoru.</li>
         <li><strong>Godina u pregledu:</strong> Kada godina završi, poveznica na vrhu stranice otvara pregled cijele godine: kako je indeks narastao, koja su se stabla istaknula, što je bilo novo i, ako ih ima, rodoslovce koji su nas te godine napustili.</li>
       </ul>

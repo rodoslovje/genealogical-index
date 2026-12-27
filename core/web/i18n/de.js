@@ -245,6 +245,15 @@ export default {
     stats_year_end: 'Ende {0} umfasste der Index {1|# Person|# Personen} und {2|# Familie|# Familien} aus {3|# Quelle|# Quellen}.',
     stats_review_partial: 'Die Statistik beginnt am {0}, daher wird das Jahr ab diesem Tag gezählt.',
     stats_no_review: 'Für dieses Jahr gibt es keinen Rückblick.',
+    stats_links_title: 'Links zu Quellen',
+    stats_links_intro: 'Ein Link führt von einem Eintrag zur Originalquelle (Matricula, FamilySearch …), sodass jeder ihn überprüfen kann. Das sind die Genealogen, deren Stammbäume die meisten Links enthalten.',
+    stats_top_links: 'Die meisten Links',
+    stats_top_links_added: 'Die meisten hinzugefügten Links',
+    stats_col_links_per_person: 'Pro Person',
+    stats_col_links_per_person_tip: 'Links zu Quellen pro Person im Stammbaum.',
+    stats_new_label: 'neu',
+    stats_first_links: 'erste Links',
+    stats_trees_title: 'Stammbäume',
     stats_show_all: 'Alle {0|# Stammbaum|# Stammbäume} anzeigen',
     stats_show_less: 'Weniger anzeigen',
     stats_new_indexes: 'Neue Indizes:',
@@ -459,6 +468,7 @@ export default {
         <li><strong>Gesamtzahlen und Diagramme:</strong> Oben stehen die Gesamtzahl der Quellen, Personen, Familien und Links, ein Diagramm der Beiträge pro Quelle und der zeitliche Verlauf der Einträge.</li>
         <li><strong>Häufigste Nachnamen:</strong> Eine Wortwolke zeigt die häufigsten Nachnamen an. Durch Klicken auf die Schaltfläche <strong>CSV</strong> oder <strong>SVG</strong> können Sie diese Daten auf Ihren Computer herunterladen.</li>
         <li><strong>Wachstum des Index:</strong> Wie stark der Index gewachsen ist, seit er seine Geschichte aufzeichnet, und die Zahlen des laufenden Jahres: hinzugefügte Personen, Familien und Links, neue Quellen, die Zahl der Datenaktualisierungen und wie viele Quellen aktualisiert wurden. Ein Diagramm zeigt das Wachstum Monat für Monat; zeigen Sie auf einen Monat, um die Details zu sehen.</li>
+        <li><strong>Links zu Quellen:</strong> Die Stammbäume mit den meisten Links zu Originalquellen (Matricula, FamilySearch …) mit der Zahl der Links pro Person sowie die Stammbäume, die im Zeitraum die meisten Links hinzugefügt haben; ein neuer Stammbaum zählt alle seine Links. Indizes sind nicht enthalten, da sie bei jedem Eintrag einen Link haben.</li>
         <li><strong>Stammbäume und Quellen:</strong> Die am stärksten gewachsenen Stammbäume, die am schnellsten wachsenden (im Verhältnis zu ihrer Größe, unter Stammbäumen mit mindestens 1000 Personen), die am häufigsten aktualisierten, die neu in den Index aufgenommenen sowie eine Übersicht nach Art der Quelle mit dem Anteil der Personen, die auch in einer anderen Quelle vorkommen.</li>
         <li><strong>Jahresrückblick:</strong> Nach Ablauf eines Jahres öffnet ein Link oben auf der Seite den Rückblick auf das ganze Jahr: wie der Index gewachsen ist, welche Stammbäume herausragten, was neu war und gegebenenfalls die Genealogen, die uns in diesem Jahr verlassen haben.</li>
       </ul>
