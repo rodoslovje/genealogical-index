@@ -768,20 +768,25 @@ def _review(snap, start_day, end_day):
 
 
 def get_stats_overview(db: Session):
-    """The index's growth over its whole recorded history, and the last 12
-    months. Empty when no snapshot exists yet."""
+    """The index's growth over its whole recorded history, and in the
+    current year so far (`current`: from the last snapshot of the previous
+    year, or from the first one when the history began this year, which is
+    then `partial`). On 1 January the finished year moves into its review
+    and `current` starts again from nothing. Empty when no snapshot exists
+    yet."""
     snap = _snapshots_cache.get(db)
     days = snap["days"]
     if not days:
         return {"since": None}
     first, last = days[0], days[-1]
-    window = last - datetime.timedelta(days=365)
-    window_start = max([d for d in days if d <= window], default=first)
+    this_year = datetime.date.today().year
+    year_start = datetime.date(this_year, 1, 1)
+    start = max([d for d in days if d < year_start], default=first)
     return {
         "since": first.isoformat(),
         "review_years": _review_years(days),
         "history": _review(snap, first, last),
-        "recent": _review(snap, window_start, last),
+        "current": {"year": this_year, "partial": start >= year_start, **_review(snap, start, last)},
     }
 
 

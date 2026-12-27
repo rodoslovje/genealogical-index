@@ -221,7 +221,7 @@ export default {
     history_month_updates: '{0|# Aktualisierung|# Aktualisierungen}',
     stats_growth_title: 'Wachstum des Index',
     stats_growth_since: 'Seit {0} ist der Index um {1|# Person|# Personen}, {2|# Familie|# Familien} und {3|# Link|# Links} gewachsen.',
-    stats_period_recent: 'Die letzten 12 Monate',
+    stats_period_year: 'Das Jahr {0} bisher',
     stats_period_since: 'Seit {0}',
     stats_added_persons: 'Personen hinzugefügt',
     stats_added_families: 'Familien hinzugefügt',
@@ -458,7 +458,7 @@ export default {
       <ul>
         <li><strong>Gesamtzahlen und Diagramme:</strong> Oben stehen die Gesamtzahl der Quellen, Personen, Familien und Links, ein Diagramm der Beiträge pro Quelle und der zeitliche Verlauf der Einträge.</li>
         <li><strong>Häufigste Nachnamen:</strong> Eine Wortwolke zeigt die häufigsten Nachnamen an. Durch Klicken auf die Schaltfläche <strong>CSV</strong> oder <strong>SVG</strong> können Sie diese Daten auf Ihren Computer herunterladen.</li>
-        <li><strong>Wachstum des Index:</strong> Wie stark der Index gewachsen ist, seit er seine Geschichte aufzeichnet, und die Zahlen der letzten 12 Monate: hinzugefügte Personen, Familien und Links, neue Quellen, die Zahl der Datenaktualisierungen und wie viele Quellen aktualisiert wurden. Ein Diagramm zeigt das Wachstum Monat für Monat; zeigen Sie auf einen Monat, um die Details zu sehen.</li>
+        <li><strong>Wachstum des Index:</strong> Wie stark der Index gewachsen ist, seit er seine Geschichte aufzeichnet, und die Zahlen des laufenden Jahres: hinzugefügte Personen, Familien und Links, neue Quellen, die Zahl der Datenaktualisierungen und wie viele Quellen aktualisiert wurden. Ein Diagramm zeigt das Wachstum Monat für Monat; zeigen Sie auf einen Monat, um die Details zu sehen.</li>
         <li><strong>Stammbäume und Quellen:</strong> Die am stärksten gewachsenen Stammbäume, die am schnellsten wachsenden (im Verhältnis zu ihrer Größe, unter Stammbäumen mit mindestens 1000 Personen), die am häufigsten aktualisierten, die neu in den Index aufgenommenen sowie eine Übersicht nach Art der Quelle mit dem Anteil der Personen, die auch in einer anderen Quelle vorkommen.</li>
         <li><strong>Jahresrückblick:</strong> Nach Ablauf eines Jahres öffnet ein Link oben auf der Seite den Rückblick auf das ganze Jahr: wie der Index gewachsen ist, welche Stammbäume herausragten, was neu war und gegebenenfalls die Genealogen, die uns in diesem Jahr verlassen haben.</li>
       </ul>

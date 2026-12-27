@@ -20,7 +20,8 @@ rebuild, web) — both sites now run the same code.
       `stats_snapshot.py` (baseline), build + deploy web
 - [ ] Statistics page (`?t=stats`) + year in review + search-type switcher
       deployed to slo 27. 12. (cro: with the statistics-history deploy).
-      Review 2026 goes public by itself on 1. 1. 2027 (API `review_years`);
+      Overview counts the current year; on 1. 1. 2027 it restarts as 2027
+      and review 2026 goes public by itself (API `review_years`);
       preview via `?t=stats&y=2026&preview=1`. Check its numbers once more
       on 1. 1. ("Tudi v drugem viru" fills from the first match run)
 - [ ] SIstory WW1 + WW2 victims (`SIstory-WW1-military` 33 501 persons,

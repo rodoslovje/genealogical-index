@@ -9,7 +9,7 @@ export default [
     items: [
       {
         title: "Una nuova pagina Statistiche",
-        text: "La scheda <strong>Statistiche</strong> raccoglie i dati complessivi dell'indice e mostra come cresce: mese per mese, negli ultimi 12 mesi, quali alberi sono cresciuti di più e più rapidamente, quali sono stati aggiornati più spesso e quali fonti sono nuove. Vi sono stati spostati dalla pagina Fonti anche i totali, i grafici e la nuvola dei cognomi più frequenti.",
+        text: "La scheda <strong>Statistiche</strong> raccoglie i dati complessivi dell'indice e mostra come cresce: mese per mese, nell'anno in corso, quali alberi sono cresciuti di più e più rapidamente, quali sono stati aggiornati più spesso e quali fonti sono nuove. Vi sono stati spostati dalla pagina Fonti anche i totali, i grafici e la nuvola dei cognomi più frequenti.",
       },
       {
         title: "Tipo di ricerca in cima al pannello di ricerca",

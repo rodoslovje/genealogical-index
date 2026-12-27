@@ -22,7 +22,7 @@ export default [
     items: [
       {
         title: "A new Statistics page",
-        text: "The <strong>Statistics</strong> tab gathers the overall figures of the index and shows how it grows: month by month, over the last 12 months, which trees grew the most and the fastest, which were updated most often and which sources are new. The totals, charts and the cloud of the most common surnames have moved there from the Sources page.",
+        text: "The <strong>Statistics</strong> tab gathers the overall figures of the index and shows how it grows: month by month, in the current year, which trees grew the most and the fastest, which were updated most often and which sources are new. The totals, charts and the cloud of the most common surnames have moved there from the Sources page.",
       },
       {
         title: "Search types at the top of the search panel",

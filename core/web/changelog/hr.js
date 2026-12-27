@@ -9,7 +9,7 @@ export default [
     items: [
       {
         title: "Nova stranica Statistika",
-        text: "Kartica <strong>Statistika</strong> okuplja ukupne brojke indeksa i pokazuje kako raste: po mjesecima, u posljednjih 12 mjeseci, koja su stabla najviše i najbrže narasla, koja su najčešće ažurirana i koji su izvori novi. Onamo su sa stranice Izvori preseljeni i ukupni zbrojevi, grafikoni i oblak najčešćih prezimena.",
+        text: "Kartica <strong>Statistika</strong> okuplja ukupne brojke indeksa i pokazuje kako raste: po mjesecima, u tekućoj godini, koja su stabla najviše i najbrže narasla, koja su najčešće ažurirana i koji su izvori novi. Onamo su sa stranice Izvori preseljeni i ukupni zbrojevi, grafikoni i oblak najčešćih prezimena.",
       },
       {
         title: "Vrsta pretraživanja na vrhu tražilice",

@@ -220,7 +220,7 @@ export default {
     history_month_updates: '{0|# posodobitev|# posodobitvi|# posodobitve|# posodobitev}',
     stats_growth_title: 'Rast indeksa',
     stats_growth_since: 'Od {0} se je indeks povečal za {1|# osebo|# osebi|# osebe|# oseb}, {2|# družino|# družini|# družine|# družin} in {3|# povezavo|# povezavi|# povezave|# povezav}.',
-    stats_period_recent: 'Zadnjih 12 mesecev',
+    stats_period_year: 'Leto {0} doslej',
     stats_period_since: 'Od {0}',
     stats_added_persons: 'dodanih oseb',
     stats_added_families: 'dodanih družin',
@@ -457,7 +457,7 @@ export default {
       <ul>
         <li><strong>Seštevki in grafi:</strong> Na vrhu so skupno število virov, oseb, družin in povezav, graf prispevkov po virih in časovnica zapisov.</li>
         <li><strong>Najpogostejši priimki:</strong> Prikazan je oblak najpogostejših priimkov. S klikom na gumb <strong>CSV</strong> ali <strong>SVG</strong> lahko te podatke prenesete na svoj računalnik.</li>
-        <li><strong>Rast indeksa:</strong> Koliko je indeks zrasel, odkar beleži svojo zgodovino, in seštevki za zadnjih 12 mesecev: dodane osebe, družine in povezave, novi viri, število posodobitev podatkov in koliko virov je bilo posodobljenih. Graf prikazuje rast po mesecih; s kazalcem nad mesecem vidite podrobnosti.</li>
+        <li><strong>Rast indeksa:</strong> Koliko je indeks zrasel, odkar beleži svojo zgodovino, in seštevki za tekoče leto: dodane osebe, družine in povezave, novi viri, število posodobitev podatkov in koliko virov je bilo posodobljenih. Graf prikazuje rast po mesecih; s kazalcem nad mesecem vidite podrobnosti.</li>
         <li><strong>Drevesa in viri:</strong> Drevesa, ki so najbolj zrasla, najhitreje rastoča drevesa (glede na svojo velikost, med drevesi z vsaj 1000 osebami), najpogosteje posodobljena drevesa, drevesa, ki so nova v indeksu, ter pregled po vrsti vira z deležem oseb, ki so tudi v drugem viru.</li>
         <li><strong>Leto v pregledu:</strong> Ko se leto izteče, povezava na vrhu strani odpre pregled celega leta: kako je indeks zrasel, katera drevesa so izstopala, kaj je bilo novega in, če so, rodoslovce, ki so nas tisto leto zapustili.</li>
       </ul>

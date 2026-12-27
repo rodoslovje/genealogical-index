@@ -221,7 +221,7 @@ export default {
     history_month_updates: '{0|# update|# updates}',
     stats_growth_title: 'Growth of the index',
     stats_growth_since: 'Since {0} the index has grown by {1|# person|# persons}, {2|# family|# families} and {3|# link|# links}.',
-    stats_period_recent: 'The last 12 months',
+    stats_period_year: 'The year {0} so far',
     stats_period_since: 'Since {0}',
     stats_added_persons: 'persons added',
     stats_added_families: 'families added',
@@ -458,7 +458,7 @@ export default {
       <ul>
         <li><strong>Totals and charts:</strong> At the top are the totals of sources, persons, families and links, a chart of contributions by source and the timeline of records.</li>
         <li><strong>Top surnames:</strong> A cloud displays the most frequent surnames. By clicking the <strong>CSV</strong> or <strong>SVG</strong> button, you can download this data to your computer.</li>
-        <li><strong>Growth of the index:</strong> How much the index has grown since it began keeping its history, and the tallies for the last 12 months: persons, families and links added, new sources, the number of data updates and how many sources were updated. A chart shows the growth month by month; point at a month to see the details.</li>
+        <li><strong>Growth of the index:</strong> How much the index has grown since it began keeping its history, and the tallies for the current year so far: persons, families and links added, new sources, the number of data updates and how many sources were updated. A chart shows the growth month by month; point at a month to see the details.</li>
         <li><strong>Trees and sources:</strong> The trees that grew the most, the fastest-growing trees (relative to their size, among trees with at least 1,000 persons), the most frequently updated trees, the trees new to the index, and an overview by type of source with the share of persons also found in another source.</li>
         <li><strong>Year in review:</strong> Once a year is over, a link at the top of the page opens a review of the whole year: how the index grew, which trees stood out, what was new and, if any, the genealogists who passed away that year.</li>
       </ul>

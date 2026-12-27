@@ -9,7 +9,7 @@ export default [
     items: [
       {
         title: "Nova stran Statistika",
-        text: "Zavihek <strong>Statistika</strong> zbira skupne številke indeksa in kaže, kako raste: po mesecih, v zadnjih 12 mesecih, katera drevesa so najbolj in najhitreje zrasla, katera so bila najpogosteje posodobljena in kateri viri so novi. Tja so se s strani Viri preselili tudi skupni seštevki, grafi in oblak najpogostejših priimkov.",
+        text: "Zavihek <strong>Statistika</strong> zbira skupne številke indeksa in kaže, kako raste: po mesecih, v tekočem letu, katera drevesa so najbolj in najhitreje zrasla, katera so bila najpogosteje posodobljena in kateri viri so novi. Tja so se s strani Viri preselili tudi skupni seštevki, grafi in oblak najpogostejših priimkov.",
       },
       {
         title: "Vrsta iskanja na vrhu iskalnika",

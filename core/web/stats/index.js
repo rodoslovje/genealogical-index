@@ -288,7 +288,7 @@ async function renderOverview(container) {
     if (byKind) byKind.innerHTML = '';
     return;
   }
-  const { history, recent } = overview;
+  const { history, current } = overview;
   // The index by type of source, right under the totals; its growth column
   // counts from the start of the history.
   if (byKind) {
@@ -298,16 +298,15 @@ async function renderOverview(container) {
   const yearLinks = (overview.review_years || []).map(y =>
     `<a class="stats-review-link" href="${toUnicodeHref({ t: 'stats', y })}" data-spa-nav>${tf('stats_review_title', String(y))} →</a>`).join('');
   const h = summarize(history);
-  // Less than a year of history: the "last 12 months" are the whole history.
-  const recentIsAll = recent.start === history.start;
   container.innerHTML = `
     ${yearLinks ? `<div class="stats-review-links">${yearLinks}</div>` : ''}
     <h2 class="section-heading">${t('stats_growth_title')}</h2>
     <p>${tf('stats_growth_since', fmtDate(overview.since), count(h.persons), count(h.families), count(h.links))}</p>
     ${newIndexesHtml(history)}
-    <h3 class="stats-period">${recentIsAll ? tf('stats_period_since', fmtDate(recent.start)) : t('stats_period_recent')}</h3>
-    ${reviewHtml(recent)}`;
-  mountReview(container, recent);
+    <h3 class="stats-period">${tf('stats_period_year', String(current.year))}</h3>
+    ${current.partial ? `<p class="stats-muted">${tf('stats_review_partial', fmtDate(current.start))}</p>` : ''}
+    ${reviewHtml(current)}`;
+  mountReview(container, current);
 }
 
 async function renderYear(container, year) {

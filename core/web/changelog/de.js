@@ -9,7 +9,7 @@ export default [
     items: [
       {
         title: "Eine neue Statistikseite",
-        text: "Der Reiter <strong>Statistik</strong> bündelt die Gesamtzahlen des Index und zeigt sein Wachstum: Monat für Monat, in den letzten 12 Monaten, welche Stammbäume am stärksten und am schnellsten gewachsen sind, welche am häufigsten aktualisiert wurden und welche Quellen neu sind. Dorthin sind auch die Gesamtzahlen, die Diagramme und die Wolke der häufigsten Nachnamen von der Seite Quellen umgezogen.",
+        text: "Der Reiter <strong>Statistik</strong> bündelt die Gesamtzahlen des Index und zeigt sein Wachstum: Monat für Monat, im laufenden Jahr, welche Stammbäume am stärksten und am schnellsten gewachsen sind, welche am häufigsten aktualisiert wurden und welche Quellen neu sind. Dorthin sind auch die Gesamtzahlen, die Diagramme und die Wolke der häufigsten Nachnamen von der Seite Quellen umgezogen.",
       },
       {
         title: "Suchart oben in der Suchleiste",

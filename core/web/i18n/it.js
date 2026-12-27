@@ -221,7 +221,7 @@ export default {
     history_month_updates: '{0|# aggiornamento|# aggiornamenti}',
     stats_growth_title: 'Crescita dell’indice',
     stats_growth_since: 'Dal {0} l’indice è cresciuto di {1|# persona|# persone}, {2|# famiglia|# famiglie} e {3|# collegamento|# collegamenti}.',
-    stats_period_recent: 'Ultimi 12 mesi',
+    stats_period_year: 'L’anno {0} finora',
     stats_period_since: 'Dal {0}',
     stats_added_persons: 'persone aggiunte',
     stats_added_families: 'famiglie aggiunte',
@@ -458,7 +458,7 @@ export default {
       <ul>
         <li><strong>Totali e grafici:</strong> In alto si trovano il numero totale di fonti, persone, famiglie e collegamenti, un grafico dei contributi per fonte e la cronologia dei record.</li>
         <li><strong>Cognomi più frequenti:</strong> Una nuvola di parole mostra i cognomi più frequenti. Cliccando sul pulsante <strong>CSV</strong> o <strong>SVG</strong>, è possibile scaricare questi dati sul proprio computer.</li>
-        <li><strong>Crescita dell'indice:</strong> Quanto è cresciuto l'indice da quando ne registra la storia e i totali degli ultimi 12 mesi: persone, famiglie e collegamenti aggiunti, nuove fonti, il numero di aggiornamenti dei dati e quante fonti sono state aggiornate. Un grafico mostra la crescita mese per mese; puntate un mese per vederne i dettagli.</li>
+        <li><strong>Crescita dell'indice:</strong> Quanto è cresciuto l'indice da quando ne registra la storia e i totali dell'anno in corso: persone, famiglie e collegamenti aggiunti, nuove fonti, il numero di aggiornamenti dei dati e quante fonti sono state aggiornate. Un grafico mostra la crescita mese per mese; puntate un mese per vederne i dettagli.</li>
         <li><strong>Alberi e fonti:</strong> Gli alberi cresciuti di più, quelli in crescita più rapida (rispetto alle loro dimensioni, tra gli alberi con almeno 1000 persone), quelli aggiornati più spesso, gli alberi nuovi nell'indice e una panoramica per tipo di fonte con la quota di persone presenti anche in un'altra fonte.</li>
         <li><strong>L'anno in rassegna:</strong> Al termine di un anno, un collegamento in cima alla pagina apre la rassegna dell'intero anno: come è cresciuto l'indice, quali alberi si sono distinti, cosa c'era di nuovo e, se ve ne sono, i genealogisti che ci hanno lasciato quell'anno.</li>
       </ul>

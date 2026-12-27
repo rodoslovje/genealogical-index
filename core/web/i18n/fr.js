@@ -221,7 +221,7 @@ export default {
     history_month_updates: '{0|# mise à jour|# mises à jour}',
     stats_growth_title: 'Croissance de l’index',
     stats_growth_since: 'Depuis le {0}, l’index s’est enrichi de {1|# personne|# personnes}, {2|# famille|# familles} et {3|# lien|# liens}.',
-    stats_period_recent: 'Les 12 derniers mois',
+    stats_period_year: 'L’année {0} jusqu’à présent',
     stats_period_since: 'Depuis le {0}',
     stats_added_persons: 'personnes ajoutées',
     stats_added_families: 'familles ajoutées',
@@ -458,7 +458,7 @@ export default {
       <ul>
         <li><strong>Totaux et graphiques :</strong> En haut figurent le nombre total de sources, de personnes, de familles et de liens, un graphique des contributions par source et la chronologie des enregistrements.</li>
         <li><strong>Noms les plus fréquents :</strong> Un nuage affiche les noms les plus fréquents. En cliquant sur le bouton <strong>CSV</strong> ou <strong>SVG</strong>, vous pouvez télécharger ces données sur votre ordinateur.</li>
-        <li><strong>Croissance de l'index :</strong> De combien l'index a grandi depuis qu'il garde son historique, et les totaux des 12 derniers mois : personnes, familles et liens ajoutés, nouvelles sources, nombre de mises à jour des données et nombre de sources mises à jour. Un graphique montre la croissance mois par mois ; survolez un mois pour en voir le détail.</li>
+        <li><strong>Croissance de l'index :</strong> De combien l'index a grandi depuis qu'il garde son historique, et les totaux de l'année en cours : personnes, familles et liens ajoutés, nouvelles sources, nombre de mises à jour des données et nombre de sources mises à jour. Un graphique montre la croissance mois par mois ; survolez un mois pour en voir le détail.</li>
         <li><strong>Arbres et sources :</strong> Les arbres ayant le plus grandi, ceux à la croissance la plus rapide (par rapport à leur taille, parmi les arbres d'au moins 1000 personnes), les plus souvent mis à jour, les arbres nouveaux dans l'index et un aperçu par type de source avec la part des personnes présentes aussi dans une autre source.</li>
         <li><strong>L'année en revue :</strong> Une fois l'année terminée, un lien en haut de la page ouvre le bilan de toute l'année : comment l'index a grandi, quels arbres se sont distingués, ce qui était nouveau et, le cas échéant, les généalogistes qui nous ont quittés cette année-là.</li>
       </ul>

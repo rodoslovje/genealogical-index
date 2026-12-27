@@ -221,7 +221,7 @@ export default {
     history_month_updates: '{0|# ažuriranje|# ažuriranja|# ažuriranja}',
     stats_growth_title: 'Rast indeksa',
     stats_growth_since: 'Od {0} indeks je narastao za {1|# osobu|# osobe|# osoba}, {2|# obitelj|# obitelji|# obitelji} i {3|# poveznicu|# poveznice|# poveznica}.',
-    stats_period_recent: 'Posljednjih 12 mjeseci',
+    stats_period_year: 'Godina {0} dosad',
     stats_period_since: 'Od {0}',
     stats_added_persons: 'dodanih osoba',
     stats_added_families: 'dodanih obitelji',
@@ -458,7 +458,7 @@ export default {
       <ul>
         <li><strong>Zbrojevi i grafikoni:</strong> Na vrhu su ukupan broj izvora, osoba, obitelji i poveznica, grafikon doprinosa po izvorima i vremenski pregled zapisa.</li>
         <li><strong>Najčešća prezimena:</strong> Prikazan je oblak najčešćih prezimena. Klikom na gumb <strong>CSV</strong> ili <strong>SVG</strong> te podatke možete preuzeti na svoje računalo.</li>
-        <li><strong>Rast indeksa:</strong> Koliko je indeks narastao otkako bilježi svoju povijest te zbrojevi za posljednjih 12 mjeseci: dodane osobe, obitelji i poveznice, novi izvori, broj ažuriranja podataka i koliko je izvora ažurirano. Grafikon prikazuje rast po mjesecima; pokazivačem iznad mjeseca vidite pojedinosti.</li>
+        <li><strong>Rast indeksa:</strong> Koliko je indeks narastao otkako bilježi svoju povijest te zbrojevi za tekuću godinu: dodane osobe, obitelji i poveznice, novi izvori, broj ažuriranja podataka i koliko je izvora ažurirano. Grafikon prikazuje rast po mjesecima; pokazivačem iznad mjeseca vidite pojedinosti.</li>
         <li><strong>Stabla i izvori:</strong> Stabla koja su najviše narasla, najbrže rastuća stabla (u odnosu na svoju veličinu, među stablima s najmanje 1000 osoba), najčešće ažurirana stabla, stabla koja su nova u indeksu te pregled po vrsti izvora s udjelom osoba koje su i u drugom izvoru.</li>
         <li><strong>Godina u pregledu:</strong> Kada godina završi, poveznica na vrhu stranice otvara pregled cijele godine: kako je indeks narastao, koja su se stabla istaknula, što je bilo novo i, ako ih ima, rodoslovce koji su nas te godine napustili.</li>
       </ul>

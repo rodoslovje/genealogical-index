@@ -221,7 +221,7 @@ export default {
     history_month_updates: '{0} frissítés',
     stats_growth_title: 'Az index növekedése',
     stats_growth_since: '{0} óta az index {1} személlyel, {2} családdal és {3} hivatkozással bővült.',
-    stats_period_recent: 'Az elmúlt 12 hónap',
+    stats_period_year: 'A {0}. év eddig',
     stats_period_since: '{0} óta',
     stats_added_persons: 'hozzáadott személy',
     stats_added_families: 'hozzáadott család',
@@ -458,7 +458,7 @@ export default {
       <ul>
         <li><strong>Összesítések és diagramok:</strong> Felül a források, személyek, családok és hivatkozások teljes száma, a forrásonkénti hozzájárulások diagramja és a rekordok időrendje látható.</li>
         <li><strong>Leggyakoribb vezetéknevek:</strong> Egy szófelhő mutatja a leggyakoribb vezetékneveket. A <strong>CSV</strong> vagy <strong>SVG</strong> gombra kattintva letöltheti ezeket az adatokat a számítógépére.</li>
-        <li><strong>Az index növekedése:</strong> Mennyit nőtt az index, amióta az előzményeit rögzíti, és az elmúlt 12 hónap összesítései: hozzáadott személyek, családok és hivatkozások, új források, az adatfrissítések száma és hány forrást frissítettek. Egy diagram hónapról hónapra mutatja a növekedést; egy hónap fölé mutatva láthatja a részleteket.</li>
+        <li><strong>Az index növekedése:</strong> Mennyit nőtt az index, amióta az előzményeit rögzíti, és a folyó év összesítései: hozzáadott személyek, családok és hivatkozások, új források, az adatfrissítések száma és hány forrást frissítettek. Egy diagram hónapról hónapra mutatja a növekedést; egy hónap fölé mutatva láthatja a részleteket.</li>
         <li><strong>Családfák és források:</strong> A legtöbbet nőtt családfák, a leggyorsabban növők (méretükhöz képest, a legalább 1000 személyt tartalmazó családfák közül), a leggyakrabban frissítettek, az indexben új családfák, valamint egy forrástípus szerinti áttekintés azon személyek arányával, akik más forrásban is szerepelnek.</li>
         <li><strong>Az év áttekintése:</strong> Egy év lezárulta után az oldal tetején egy hivatkozás megnyitja az egész év áttekintését: hogyan nőtt az index, mely családfák emelkedtek ki, mi volt új, és ha voltak, azokat a genealógusokat, akik abban az évben elhunytak.</li>
       </ul>

@@ -450,7 +450,7 @@ docker compose exec api python tools/stats_snapshot.py --load data/stats-history
 **Where it is shown.** The history feeds three API endpoints, all public:
 
 - `GET /api/contributors/{name}/history` gives a contributor's own growth, shown on its page.
-- `GET /api/stats/overview` covers the whole index since the history began and over the last 12 months. It feeds the Statistics page (`?t=stats`) and lists in `review_years` the years that have a review.
+- `GET /api/stats/overview` covers the whole index since the history began and the current year so far (`current`, from the last snapshot of the previous year; on 1 January it starts again and the finished year moves into its review). It feeds the Statistics page (`?t=stats`) and lists in `review_years` the years that have a review.
 - `GET /api/stats/year/{year}` is the year in review (`?t=stats&y=2026`): what changed between the last snapshot of the previous year and the last one of `year`. It is counted from the first snapshot when the history starts during the year (`partial`).
 
   A year gets a review only once it is over: until 1 January the endpoint answers 404 and nothing links to it. Adding `?preview=1` (`?t=stats&y=2026&preview=1` in the app) shows a running year up to its latest snapshot, for checking before it goes public.
