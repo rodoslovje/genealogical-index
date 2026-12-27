@@ -235,6 +235,7 @@ export default {
     stats_col_arrived: 'Hozzáadva',
     stats_col_sources: 'Források',
     stats_col_matched: 'Más forrásban is',
+    stats_col_matched_tip: 'Azon személyek aránya, akiknek legalább egy másik forrásban van egyezésük (legalább 80 %-os megbízhatósággal): egy másik genealógus családfájában vagy egy indexben. A legutóbbi egyezésszámítás szerint.',
     stats_top_growth: 'A legtöbbet nőtt családfák',
     stats_top_relative: 'A leggyorsabban növő családfák ({0} személytől)',
     stats_top_updates: 'Leggyakrabban frissítve',

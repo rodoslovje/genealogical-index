@@ -234,6 +234,7 @@ export default {
     stats_col_arrived: 'Dodan',
     stats_col_sources: 'Viri',
     stats_col_matched: 'Tudi v drugem viru',
+    stats_col_matched_tip: 'Delež oseb, ki imajo ujemanje (z vsaj 80 % zanesljivostjo) v vsaj enem drugem viru: v drevesu drugega rodoslovca ali v indeksu. Po zadnjem izračunu ujemanj.',
     stats_top_growth: 'Drevesa, ki so najbolj zrasla',
     stats_top_relative: 'Najhitreje rastoča drevesa (od {0} oseb)',
     stats_top_updates: 'Najpogosteje posodobljeni',

@@ -235,6 +235,7 @@ export default {
     stats_col_arrived: 'Dodano',
     stats_col_sources: 'Izvori',
     stats_col_matched: 'I u drugom izvoru',
+    stats_col_matched_tip: 'Udio osoba koje imaju podudaranje (s najmanje 80 % pouzdanosti) u barem jednom drugom izvoru: u stablu drugog rodoslovca ili u indeksu. Prema posljednjem izračunu podudaranja.',
     stats_top_growth: 'Stabla koja su najviše narasla',
     stats_top_relative: 'Najbrže rastuća stabla (od {0} osoba)',
     stats_top_updates: 'Najčešće ažurirani',

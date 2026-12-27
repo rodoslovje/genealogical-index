@@ -235,6 +235,7 @@ export default {
     stats_col_arrived: 'Ajoutée',
     stats_col_sources: 'Sources',
     stats_col_matched: 'Aussi dans une autre source',
+    stats_col_matched_tip: 'Part des personnes ayant une correspondance (fiabilité d’au moins 80 %) dans au moins une autre source : l’arbre d’un autre généalogiste ou un index. D’après le dernier calcul des correspondances.',
     stats_top_growth: 'Arbres ayant le plus grandi',
     stats_top_relative: 'Arbres à la croissance la plus rapide (dès {0} personnes)',
     stats_top_updates: 'Les plus souvent mis à jour',

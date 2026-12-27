@@ -235,6 +235,7 @@ export default {
     stats_col_arrived: 'Hinzugefügt',
     stats_col_sources: 'Quellen',
     stats_col_matched: 'Auch in anderer Quelle',
+    stats_col_matched_tip: 'Anteil der Personen mit einer Übereinstimmung (mindestens 80 % Konfidenz) in mindestens einer anderen Quelle: im Stammbaum eines anderen Genealogen oder in einem Index. Nach der letzten Berechnung der Übereinstimmungen.',
     stats_top_growth: 'Am stärksten gewachsene Stammbäume',
     stats_top_relative: 'Am schnellsten wachsende Stammbäume (ab {0} Personen)',
     stats_top_updates: 'Am häufigsten aktualisiert',

@@ -101,17 +101,20 @@ function tilesHtml(review) {
  *  "show all" button under the table is pressed (see mountReview). */
 function tableHtml(headers, rows, shown = Infinity) {
   if (!rows.length) return `<p class="stats-empty">${t('stats_nothing')}</p>`;
-  const th = headers.map(([label, cls]) => `<th class="${cls || ''}">${label}</th>`).join('');
+  const th = headers.map(([label, cls, tip]) =>
+    `<th class="${cls || ''}"${tip ? ` title="${escapeHtml(tip)}"` : ''}>${label}</th>`).join('');
   const body = rows.map((cells, i) =>
     `<tr${i >= shown ? ' class="stats-extra-row"' : ''}>${cells.map(([html, cls]) => `<td class="${cls || ''}">${html}</td>`).join('')}</tr>`).join('');
   return `<div class="table-responsive stats-table"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 /** Growth in persons as two cells: the number and the percentage of the
- *  size at the start (– for a source that was not there yet). */
+ *  size at the start. A source that arrived during the period counts from
+ *  its first version, so its updates show and not its whole size. */
+const ownGrowth = (c) => (c.end?.persons ?? 0) - ((c.start ?? c.first)?.persons ?? 0);
 function growthCells(c) {
-  const g = growthOf(c, 'persons');
-  const base = c.start?.persons;
+  const base = (c.start ?? c.first)?.persons;
+  const g = ownGrowth(c);
   return [[signed(g), 'col-right'], [base ? fmtPct(g / base) : '–', 'col-right stats-muted']];
 }
 const GROWTH_HEADERS = () => [[t('stats_col_growth'), 'col-right'], ['%', 'col-right']];
@@ -141,7 +144,7 @@ function topGrowthHtml(review, relative) {
 
 function topUpdatesHtml(review) {
   const list = review.contributors.filter(c => c.kind === 'tree' && c.end && c.updates > 0)
-    .sort((a, b) => b.updates - a.updates || growthOf(b, 'persons') - growthOf(a, 'persons'));
+    .sort((a, b) => b.updates - a.updates || ownGrowth(b) - ownGrowth(a));
   return tableHtml(
     [['#', 'col-right'], [t('col_contributor')], [t('stats_col_updates'), 'col-right'], ...GROWTH_HEADERS()],
     list.slice(0, TOP_N).map((c, i) => [
@@ -189,7 +192,7 @@ function byKindHtml(review, growthLabel = t('stats_col_growth')) {
   return tableHtml(
     [[''], [t('stats_col_sources'), 'col-right'], [t('col_total_persons'), 'col-right'],
      [t('col_total_families'), 'col-right'], [t('col_total_links'), 'col-right'],
-     [growthLabel, 'col-right'], [t('stats_col_matched'), 'col-right']],
+     [growthLabel, 'col-right'], [t('stats_col_matched'), 'col-right stats-has-tip', t('stats_col_matched_tip')]],
     kinds.map(k => {
       const e = end[k];
       const g = e.persons - (start[k]?.persons ?? 0);

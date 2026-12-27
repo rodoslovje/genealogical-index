@@ -2030,6 +2030,7 @@ a.deceased-indicator:hover {
 .stats-section h3 { margin: 1rem 0 0.5rem; font-size: 1.05rem; }
 .stats-table td, .stats-table th { font-variant-numeric: tabular-nums; }
 .stats-empty { color: var(--srd-ink-subtle); }
+.stats-table th.stats-has-tip { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
 .stats-review-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0.5rem 0 1rem; }
 .stats-review-link {
   display: inline-block;

@@ -235,6 +235,7 @@ export default {
     stats_col_arrived: 'Aggiunta',
     stats_col_sources: 'Fonti',
     stats_col_matched: 'Anche in un’altra fonte',
+    stats_col_matched_tip: 'Quota delle persone che hanno una corrispondenza (con almeno l’80 % di affidabilità) in almeno un’altra fonte: nell’albero di un altro genealogista o in un indice. Secondo l’ultimo calcolo delle corrispondenze.',
     stats_top_growth: 'Alberi cresciuti di più',
     stats_top_relative: 'Alberi in crescita più rapida (da {0} persone)',
     stats_top_updates: 'Aggiornati più spesso',

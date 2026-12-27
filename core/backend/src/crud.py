@@ -714,13 +714,14 @@ def _review(snap, start_day, end_day):
     a contributor already there counts from its state that day, one that
     arrived later from nothing. Per contributor: its state at both ends, how
     many new versions of its data arrived (`updates`, a change of
-    last_modified; the arrival itself is not one) and when it arrived.
+    last_modified; the arrival itself is not one), and when it arrived
+    with what (`arrived`, `first`).
     `daily` is the whole index per snapshot day, for the monthly chart."""
     days = [d for d in snap["days"] if start_day <= d <= end_day]
     by_day = snap["by_day"]
     start, end = by_day[start_day], by_day[end_day]
 
-    updates, arrived, last_lm = {}, {}, {n: r[3] for n, r in start.items()}
+    updates, arrived, first, last_lm = {}, {}, {}, {n: r[3] for n, r in start.items()}
     daily = []
     for d in days:
         state = by_day[d]
@@ -729,6 +730,7 @@ def _review(snap, start_day, end_day):
             for name, row in state.items():
                 if name not in last_lm:
                     arrived.setdefault(name, d)
+                    first.setdefault(name, row)
                 elif row[3] != last_lm[name]:
                     updates[name] = updates.get(name, 0) + 1
                     day_updates += 1
@@ -753,6 +755,7 @@ def _review(snap, start_day, end_day):
             "end": _counts(end.get(name)),
             "updates": updates.get(name, 0),
             "arrived": arrived[name].isoformat() if name in arrived else None,
+            "first": _counts(first.get(name)),
             "matched_persons": end[name][4] if name in end else None,
         })
     return {

@@ -235,6 +235,7 @@ export default {
     stats_col_arrived: 'Added',
     stats_col_sources: 'Sources',
     stats_col_matched: 'Also in another source',
+    stats_col_matched_tip: 'Share of the persons that have a match (at least 80 % confidence) in at least one other source: another genealogist’s tree or an index. From the latest match computation.',
     stats_top_growth: 'Trees that grew the most',
     stats_top_relative: 'Fastest-growing trees (from {0} persons)',
     stats_top_updates: 'Most frequently updated',
