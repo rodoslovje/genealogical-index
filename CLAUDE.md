@@ -53,6 +53,10 @@ docker compose exec api python tools/trigger_matches.py --stop   # Stop running 
 # Audit stored matches (read-only): per-rule removal counts + labelling sample
 docker compose exec api python tools/audit_matches.py
 docker compose exec api python tools/audit_matches.py --score data/output/match_audit_sample.csv
+
+# Statistics history (stats_snapshots): taken automatically by import + match runs
+docker compose exec api python tools/stats_snapshot.py --list
+docker compose exec api python tools/stats_snapshot.py --load data/stats-history.csv  # backfill (README §2.6)
 ```
 
 ## Architecture
@@ -107,6 +111,8 @@ Each site's `vite.config.js` calls `createSiteConfig()` from `core/vite.config.s
 - `crud.py` — All DB query logic; in-memory caches with TTL for expensive queries (contributor lists, match counts, timelines)
 - `schemas.py` — Pydantic response models
 - `mcp_server.py` — MCP endpoint at `/mcp` (Model Context Protocol, for AI assistants): read-only tools over the same `crud.py` functions, added to the FastAPI router in `api.py`. Public, with no JWT check, so it must expose only what logged-out visitors see: no tool for the `require_user` endpoints (trees, compare, match detail) until it checks the same token. Details in README §8.
+
+`stats_snapshots` is the index's size history (one row per contributor per day, written by `core/tools/stats_snapshot.py` from the import and the match run), the base for growth / year-in-review statistics. It can't be rebuilt from the data, so `--drop-tables` never drops it. A renamed contributor's history follows it to the new name (`contributor_renames.py`, detected when a snapshot is taken; `stats_snapshot.py --rename OLD NEW` by hand). slo's history from 5. 4. 2026 was backfilled from the srd-indeks git history (`backfill_stats_history.py`); cro collects from its first import after this table existed.
 
 The DB driver is psycopg 3 (`postgresql+psycopg://`) with `ClientCursor`, i.e. client-side parameter binding as psycopg2 had — server-side binding rejects the parameterised multi-statement `text()` SQL in the tools. Every engine (API and each tool) sets it.
 

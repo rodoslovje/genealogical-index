@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-27',
+    items: [
+      {
+        title: "L'évolution d'une source",
+        text: "La page de chaque généalogiste montre désormais à quelle fréquence ses données ont été mises à jour et un graphique de la croissance de ses personnes, familles et liens au fil du temps, séparément pour l'arbre généalogique et pour chaque index fourni.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

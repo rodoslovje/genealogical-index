@@ -199,6 +199,11 @@ def get_contributor_geneanet(name: str, db: Session = Depends(get_db)):
     return crud.get_geneanet_cemeteries(db, name)
 
 
+@app.get("/api/contributors/{name}/history")
+def get_contributor_history(name: str, db: Session = Depends(get_db)):
+    return crud.get_contributor_history(db, name)
+
+
 @app.get("/api/matricula/stats")
 def get_matricula_stats(db: Session = Depends(get_db)):
     return crud.get_matricula_stats(db)

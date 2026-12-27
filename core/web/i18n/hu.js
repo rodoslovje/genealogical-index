@@ -214,6 +214,11 @@ export default {
     contributor_matricula_surnames_intro: 'Az átírt anyakönyvek a következő leggyakoribb vezetékneveket tartalmazzák:',
     section_matricula_books: 'Átírt könyvek',
     matricula_books_summary: 'A(z) {0} forrásnak {1} könyve van összesen {2} bejegyzéssel a <a href="{3}" data-spa-nav>Anyakönyvi indexben (Matricula)</a>.',
+    section_history: 'Növekedés az idő során',
+    history_updates: '{0} óta az adatok {1} alkalommal frissültek, legutóbb {2}.',
+    history_no_updates: 'Az adatok {0} óta nem változtak.',
+    history_persons: 'Személyek: {0} → {1}.',
+    history_matched_persons: 'Egyezéssel rendelkező személyek',
     section_geneanet_cemeteries: 'Lefényképezett és indexelt temetők',
     geneanet_cemeteries_summary: 'A(z) {0} forrásnak {1} temetője van összesen {2} személlyel a <a href="{3}" data-spa-nav>Temetőkben (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'A lefényképezett és indexelt temetők a következő leggyakoribb vezetékneveket tartalmazzák:',
@@ -406,6 +411,7 @@ export default {
       <p>Az egyes forrás oldala összegyűjti az annak hozzájárulásával kapcsolatos információkat:</p>
       <ul>
         <li><strong>Hozzájárulási statisztika:</strong> Egy rács a személyek, családok és hivatkozások számával, valamint az utolsó frissítés dátumával.{matricula_cols}</li>
+        <li><strong>Növekedés az idő során:</strong> A forrás minden része (családfa, Matricula-index, temetők, katonai források) megmutatja, hányszor frissültek az adatai, amióta az index ezt rögzíti, valamint egy grafikont a személyek, családok és linkek számának növekedéséről, minden olyan napon egy ponttal, amikor új változat érkezett. Ahol rögzítve van, a grafikon azt is mutatja, hány személynek van egyezése. A jelmagyarázat egy elemére kattintva az adott vonal elrejthető.</li>
         <li><strong>Hivatkozás:</strong> Ha a forrás megadott személyes weboldalt, az a neve alatt jelenik meg.</li>
         <li><strong>Leggyakoribb vezetéknevek:</strong> Egy szófelhő és egy lista mutatja az adatbázisában leggyakrabban előforduló vezetékneveket.</li>
         <li><strong>Lehetséges egyezések:</strong> Azoknak a többi forrásoknak a listája, amelyek egyező történelmi személyeket vagy családokat osztanak meg ezzel a forrással. Ez a lista csak azoknál a genealógusoknál jelenik meg, akik családfát töltöttek fel, és csak ennek a családfának az egyezéseit számolja. Egy önálló katonai forrásnál, például a háborús áldozatok listájánál is megjelenik: azokat a családfákat sorolja fel, amelyekben a forrás személyei szerepelnek. Szakaszokra oszlik: más családfák, a Matricula-index <em>plébániánként</em>, a temetők <em>településenként</em> és a katonai források. Egy plébánia vagy település csak egyszer szerepel, akkor is, ha többen indexelték (őket az <em>Forrás</em> oszlop sorolja fel), így az egyezéseket plébániánként vagy településenként tekintheti át, ahol egy család bejegyzései általában együtt vannak.</li>

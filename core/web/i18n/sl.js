@@ -213,6 +213,11 @@ export default {
     contributor_matricula_surnames_intro: 'Indeksirane matične knjige vsebujejo naslednje najpogostejše priimke:',
     section_matricula_books: 'Indeksirane knjige',
     matricula_books_summary: 'Vir {0} ima v <a href="{3}" data-spa-nav>Indeksu matičnih knjig (Matricula)</a> {1|# knjigo|# knjigi|# knjige|# knjig} s skupno {2|# zapisom|# zapisoma|# zapisi|# zapisi}.',
+    section_history: 'Rast skozi čas',
+    history_updates: 'Od {0} so bili podatki posodobljeni {1|#-krat}, nazadnje {2}.',
+    history_no_updates: 'Podatki se od {0} niso spremenili.',
+    history_persons: 'Število oseb: {0} → {1}.',
+    history_matched_persons: 'Osebe z ujemanji',
     section_geneanet_cemeteries: 'Fotografirana in indeksirana pokopališča',
     geneanet_cemeteries_summary: 'Vir {0} ima v <a href="{3}" data-spa-nav>Pokopališčih (Geneanet)</a> {1|# pokopališče|# pokopališči|# pokopališča|# pokopališč} s skupno {2|# osebo|# osebama|# osebami|# osebami}.',
     contributor_geneanet_surnames_intro: 'Fotografirana in indeksirana pokopališča vsebujejo naslednje najpogostejše priimke:',
@@ -405,6 +410,7 @@ export default {
       <p>Na strani posameznega vira so zbrane informacije o njegovem prispevku:</p>
       <ul>
         <li><strong>Statistika prispevka:</strong> Mreža s številom oseb, družin in povezav ter datumom zadnje posodobitve.{matricula_cols}</li>
+        <li><strong>Rast skozi čas:</strong> Vsak del vira (rodovnik, indeks Matricula, pokopališča, vojaški viri) pokaže, kolikokrat so bili njegovi podatki posodobljeni, odkar indeks to beleži, in graf rasti števila oseb, družin in povezav, s piko na vsak dan, ko je prispela nova različica. Kjer je zabeleženo, graf pokaže tudi, koliko njegovih oseb ima ujemanja. Klik na vnos v legendi grafa skrije to črto.</li>
         <li><strong>Povezava:</strong> Če je vir podal svojo osebno spletno stran, se ta prikaže pod njegovim imenom.</li>
         <li><strong>Najpogostejši priimki:</strong> Oblak besed in seznam prikazujeta priimke, ki se v njegovi bazi največkrat pojavijo.</li>
         <li><strong>Možna ujemanja:</strong> Seznam drugih virov, s katerimi ima ta vir skupne (ujemajoče) zgodovinske osebe ali družine. Seznam imajo le rodoslovci, ki so prispevali rodovnik, in šteje samo ujemanja tega rodovnika. Ima ga tudi samostojen vojaški vir, na primer seznam žrtev vojne, kjer so navedeni rodovniki, v katerih se pojavijo njegove osebe. Razdeljen je na razdelke: drugi rodovniki, indeks Matricula po <em>župnijah</em>, pokopališča po <em>krajih</em> in vojaški viri. Župnija ali kraj se pojavi le enkrat, tudi če jo je indeksiralo več ljudi (navedeni so v stolpcu <em>Vir</em>), zato lahko ujemanja pregledujete po posamezni župniji ali kraju, kjer so zapisi ene družine običajno skupaj.</li>

@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-27',
+    items: [
+      {
+        title: "Come è cresciuta una fonte",
+        text: "La pagina di ogni genealogista mostra ora quanto spesso i suoi dati sono stati aggiornati e un grafico della crescita di persone, famiglie e link nel tempo, separatamente per l'albero genealogico e per ogni indice che ha contribuito.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

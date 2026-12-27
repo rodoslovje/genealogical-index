@@ -214,6 +214,11 @@ export default {
     contributor_matricula_surnames_intro: 'Les registres paroissiaux transcrits comportent les noms les plus fréquents suivants :',
     section_matricula_books: 'Registres transcrits',
     matricula_books_summary: 'La source {0} compte {1|# registre|# registres} totalisant {2|# enregistrement|# enregistrements} dans l\'<a href="{3}" data-spa-nav>Index des registres paroissiaux (Matricula)</a>.',
+    section_history: 'Évolution dans le temps',
+    history_updates: 'Depuis le {0}, les données ont été mises à jour {1|une fois|# fois}, la dernière fois le {2}.',
+    history_no_updates: 'Les données n\'ont pas changé depuis le {0}.',
+    history_persons: 'Personnes : {0} → {1}.',
+    history_matched_persons: 'Personnes avec correspondances',
     section_geneanet_cemeteries: 'Cimetières photographiés et indexés',
     geneanet_cemeteries_summary: 'La source {0} compte {1|# cimetière|# cimetières} totalisant {2|# personne|# personnes} dans les <a href="{3}" data-spa-nav>Cimetières (Geneanet)</a>.',
     contributor_geneanet_surnames_intro: 'Les cimetières photographiés et indexés contiennent les noms de famille les plus fréquents suivants :',
@@ -406,6 +411,7 @@ export default {
       <p>La page de chaque source rassemble les informations relatives à sa contribution :</p>
       <ul>
         <li><strong>Statistiques de contribution :</strong> Une grille indiquant le nombre de personnes, de familles, de liens et la date de la dernière mise à jour.{matricula_cols}</li>
+        <li><strong>Évolution dans le temps :</strong> Chaque partie de la source (arbre généalogique, index Matricula, cimetières, sources militaires) indique combien de fois ses données ont été mises à jour depuis que l'index conserve cet historique, avec un graphique de la croissance de ses personnes, familles et liens, et un point pour chaque jour où une nouvelle version est arrivée. Lorsque c'est enregistré, le graphique montre aussi combien de ses personnes ont des correspondances. Un clic sur une entrée de la légende masque cette ligne.</li>
         <li><strong>Lien :</strong> Si la source a fourni un site web personnel, celui-ci est affiché sous son nom.</li>
         <li><strong>Noms les plus fréquents :</strong> Un nuage de mots et une liste montrent les noms qui apparaissent le plus souvent dans sa base de données.</li>
         <li><strong>Correspondances possibles :</strong> Une liste des autres sources qui partagent avec celle-ci des personnes ou des familles historiques correspondantes. Seuls les généalogistes ayant fourni un arbre généalogique ont cette liste, et elle ne compte que les correspondances de cet arbre. Une source militaire publiée à part, comme une liste de victimes de guerre, l'a aussi : elle indique les arbres généalogiques où figurent ses personnes. Elle est divisée en sections : les autres arbres généalogiques, l'index Matricula par <em>paroisse</em>, les cimetières par <em>lieu</em> et les sources militaires. Une paroisse ou un lieu n'apparaît qu'une fois même si plusieurs personnes l'ont indexé (elles figurent dans la colonne <em>Source</em>), ce qui permet d'examiner les correspondances paroisse par paroisse ou lieu par lieu, là où les actes d'une famille se trouvent généralement ensemble.</li>

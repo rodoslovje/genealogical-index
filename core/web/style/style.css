@@ -1417,6 +1417,11 @@ body.compact-nav .mobile-nav-section { display: flex; }
 /* --- Surname Word Cloud --- */
 .surname-cloud-section { margin: 1rem 0; }
 
+/* Growth over time (contributors/history.js) on a contributor's source panels. */
+.contributor-history-section { margin: 1rem 0; }
+.contributor-history-section:empty { display: none; }
+.contributor-history-chart { position: relative; height: 240px; }
+
 /* Source tabs on the single-contributor page (Tree / Matricula / Cemeteries /
    Military). Underline style so the strip reads as a drill-down of the stats
    grid above it rather than as a second main navigation. Scrolls sideways

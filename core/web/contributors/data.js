@@ -158,3 +158,11 @@ export function fetchMatriculaBooks(contributor) {
     .then(r => (r.ok ? r.json() : []))
     .catch(() => []);
 }
+
+/** A contributor's growth history (all their sources), or an empty one on
+ *  error. See crud.get_contributor_history. */
+export function fetchContributorHistory(contributor) {
+  return fetch(`${API_BASE_URL}/api/contributors/${encodeURIComponent(contributor)}/history`)
+    .then(r => (r.ok ? r.json() : { sources: {} }))
+    .catch(() => ({ sources: {} }));
+}

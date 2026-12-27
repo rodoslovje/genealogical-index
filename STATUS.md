@@ -1,5 +1,5 @@
 # STATUS — genealogical-index
-_Updated 2026-11-23_
+_Updated 2026-12-27_
 
 Monorepo for indeks.rodoslovje.si (SRD) and indeks.rodoslovlje.hr. Rules: `CLAUDE.md`.
 Last work: matches split into sections (trees / Matricula by parish / cemeteries
@@ -15,6 +15,13 @@ cro upgraded to current main 19. 11. (migrations 002–008 + 015–017, API
 rebuild, web) — both sites now run the same code.
 
 **Next**
+- [ ] Deploy statistics history (27. 12., not deployed yet): `stats_snapshots` + growth
+      section on contributor pages. slo: pull, restart api, copy
+      `stats-history-slo-2026.csv.v3` (scratchpad) to `data/`, `stats_snapshot.py --load …`, then
+      `stats_snapshot.py` (today's point with match counts), build + rsync web.
+      cro: pull, restart api, `stats_snapshot.py` (baseline), build + deploy web
+- [ ] Next steps of the statistics plan: own Statistics page (`?t=stats`, move
+      the charts off Viri), then year in review 2026 (frozen JSON per year)
 - [ ] SIstory WW1 + WW2 victims (`SIstory-WW1-military` 33 501 persons,
       `SIstory-WW2-military` 101 611, no families) converted 22.–23. 11.: sync +
       `import_to_db --mode update` on slo, `trigger_matches`, then
@@ -30,6 +37,15 @@ rebuild, web) — both sites now run the same code.
       (first up: silent 999-row search cap, search panel closing after every search)
 
 **Decided**
+- Statistics history: one full snapshot of all contributors per changed day;
+  backfill counts each (contributor, last_modified) once, with the newest
+  commit's counts, so ged-tools filtering changes don't read as growth. slo
+  history starts 5. 4. 2026 (data repo's first commit), cro starts at deploy.
+  Only trees: an index's last_modified is not its content's date, so
+  indexes keep each commit's counts
+- Renamed contributors carry their history to the new name (auto-detected
+  when unambiguous: same last_modified / folded name / counts; else
+  `stats_snapshot.py --rename`)
 - SIstory WW1 / WW2 victims are `-military` sources for display, but gated as
   a GEDCOM (`DATED_MILITARY`): their dates are recorded, not age-derived
 - MCP is public and exposes only what logged-out visitors see; no premium data

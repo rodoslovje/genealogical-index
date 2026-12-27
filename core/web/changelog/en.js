@@ -18,6 +18,15 @@
 
 export default [
   {
+    date: '2026-12-27',
+    items: [
+      {
+        title: "See how a source has grown",
+        text: "Every genealogist's page now shows how often their data has been updated and a chart of how their persons, families and links have grown over time, separately for the family tree and for each index they contributed.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-27',
+    items: [
+      {
+        title: "Egy forrás növekedése",
+        text: "Minden genealógus oldala mostantól megmutatja, milyen gyakran frissültek az adatai, és egy grafikont arról, hogyan nőtt a személyek, családok és linkek száma az idő során, külön a családfára és minden általa beküldött indexre.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

@@ -24,11 +24,12 @@ import { DOWNLOAD_ICON } from '../lib/icons.js';
 import { updateCurrentKey } from '../lib/view-cache.js';
 import siteConfig from '@site-config';
 
-import { fetchMatriculaBooks, fetchGeneanetCemeteries } from './data.js';
+import { fetchMatriculaBooks, fetchGeneanetCemeteries, fetchContributorHistory } from './data.js';
 import { loadSurnameCloud } from './cloud.js';
 import { exportBooksToCSV, setupSortableTable, buildThead } from './matricula-stats.js';
 import { geneanetTypeLabel, exportCemeteriesToCSV } from './geneanet-stats.js';
 import { renderMatchesSummary } from './matches-summary.js';
+import { historySectionHtml, mountHistory } from './history.js';
 
 /** URL parameter naming the active source tab (`s=matricula`). Omitted for
  *  the default tab so plain contributor links stay canonical. */
@@ -205,6 +206,8 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
   // A military source standing on its own (no tree) lists the trees its
   // people appear in; see the header comment.
   const militaryMatches = !primary && !!contribData._military && !matchesGated;
+  // Not awaited here: each panel's history section waits for it on its own.
+  const historyPromise = fetchContributorHistory(displayName);
   const matriculaBooks = await fetchMatriculaBooks(displayName);
 
   const matchesHtml = '<div class="matches-summary-section"></div>';
@@ -225,8 +228,10 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
         panelEl.innerHTML =
           cloudSectionHtml('contributor-tree-surname-cloud',
             `${t('contributor_surnames_intro')} <strong>${displayName}</strong> ${t('contributor_surnames_outro')}`) +
+          historySectionHtml +
           (matchesGated ? '' : matchesHtml);
         loadSurnameCloud([part.contributor_ID], 'contributor-tree-surname-cloud');
+        mountHistory(panelEl, part.contributor_ID, historyPromise);
         await mountMatches(panelEl, part);
       },
     });
@@ -255,8 +260,10 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
           : '';
         panelEl.innerHTML =
           (part ? cloudSectionHtml('contributor-matricula-surname-cloud', t('contributor_matricula_surnames_intro')) : '') +
+          (part ? historySectionHtml : '') +
           (matriculaBooks.length ? booksTableHtml(booksCols, summaryHtml) : '');
         mountBooksTable(panelEl, matriculaBooks, booksCols, displayName);
+        if (part) mountHistory(panelEl, part.contributor_ID, historyPromise);
         if (part) loadSurnameCloud([part.contributor_ID], 'contributor-matricula-surname-cloud', { hideSectionIfEmpty: true });
       },
     });
@@ -303,7 +310,9 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
           : '';
         panelEl.innerHTML =
           cloudSectionHtml('contributor-geneanet-surname-cloud', t('contributor_geneanet_surnames_intro')) +
+          historySectionHtml +
           tableHtml;
+        mountHistory(panelEl, part.contributor_ID, historyPromise);
 
         if (cemeteries.length) {
           const collator = new Intl.Collator('sl', { sensitivity: 'base' });
@@ -350,8 +359,10 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
         panelEl.innerHTML =
           cloudSectionHtml('contributor-military-surname-cloud',
             `${t('contributor_surnames_intro')} <strong>${displayName}</strong> ${t('contributor_surnames_outro')}`) +
+          historySectionHtml +
           (militaryMatches ? matchesHtml : '');
         loadSurnameCloud([part.contributor_ID], 'contributor-military-surname-cloud', { hideSectionIfEmpty: true });
+        mountHistory(panelEl, part.contributor_ID, historyPromise);
         if (militaryMatches) await mountMatches(panelEl, part, ['tree']);
       },
     });

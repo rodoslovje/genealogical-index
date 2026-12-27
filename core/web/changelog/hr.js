@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-27',
+    items: [
+      {
+        title: "Rast izvora kroz vrijeme",
+        text: "Stranica svakog rodoslovca sada pokazuje koliko su često njegovi podaci ažurirani te grafikon rasti broja osoba, obitelji i poveznica kroz vrijeme, zasebno za obiteljsko stablo i za svaki indeks koji je pridonio.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

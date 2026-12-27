@@ -588,6 +588,79 @@ def get_matricula_books(db: Session, contributor: str):
     return rows
 
 
+def get_contributor_history(db: Session, contributor: str):
+    """A genealogist's size over time, from the daily `stats_snapshots`
+    (written by tools/stats_snapshot.py), for every source under their base
+    name: the tree and its -matricula / -geneanet / -military siblings.
+
+    Only the days on which something changed are returned, plus the latest
+    snapshot so a chart runs up to today. `updated` marks a new version of
+    the data (its last_modified changed). `since` is the site's first
+    snapshot, so the client can say from when the history runs. Match
+    columns are null where unknown (backfilled history).
+
+    {"since": "2026-04-05", "sources": {"Novak": [{"date", "persons",
+     "families", "links", "updated", "matched_persons", "partners"}, ...]}}
+    """
+    if db.execute(text("SELECT to_regclass('stats_snapshots')")).scalar() is None:
+        return {"since": None, "sources": {}}
+
+    base = _base_contributor_name(unicodedata.normalize("NFC", contributor or ""))
+    names = [base] + [base + s for s in SPECIAL_SUFFIXES]
+    since = db.execute(text("SELECT MIN(snapshot_date) FROM stats_snapshots")).scalar()
+    rows = db.execute(
+        text(
+            "SELECT contributor, snapshot_date, persons_count, families_count, "
+            "links_count, last_modified, matched_persons, match_partners "
+            "FROM stats_snapshots WHERE contributor = ANY(:names) "
+            "ORDER BY contributor, snapshot_date"
+        ),
+        {"names": names},
+    ).fetchall()
+
+    sources = {}
+    prev = {}
+    for name, day, persons, families, links, lm, matched, partners in rows:
+        partners_count = (
+            len({_base_contributor_name(p) for p in partners})
+            if partners is not None else None
+        )
+        point = {
+            "date": day.isoformat(),
+            "persons": persons,
+            "families": families,
+            "links": links,
+            "matched_persons": matched,
+            "partners": partners_count,
+        }
+        key = (persons, families, links, lm, matched, partners_count)
+        last = prev.get(name)
+        series = sources.setdefault(name, [])
+        if last is None or key != last[0]:
+            point["updated"] = last is not None and lm != last[1]
+            series.append(point)
+        else:
+            # Unchanged: keep only as the closing point (replaced by the next
+            # unchanged day), so the series still ends at the latest snapshot.
+            point["updated"] = False
+            if series and series[-1].get("_carry"):
+                series[-1] = {**point, "_carry": True}
+            else:
+                series.append({**point, "_carry": True})
+        prev[name] = (key, lm)
+
+    for series in sources.values():
+        # A carried point is only kept when it closes the series.
+        series[:] = [
+            p for i, p in enumerate(series)
+            if not p.get("_carry") or i == len(series) - 1
+        ]
+        for p in series:
+            p.pop("_carry", None)
+
+    return {"since": since.isoformat() if since else None, "sources": sources}
+
+
 def get_geneanet_cemeteries(db: Session, contributor: str):
     """Return the Geneanet cemeteries indexed by the given contributor, keyed
     by the base name (geneanet-index.json stores entries under the base name,

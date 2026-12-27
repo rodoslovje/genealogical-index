@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-27',
+    items: [
+      {
+        title: "Rast vira skozi čas",
+        text: "Na strani vsakega rodoslovca je zdaj vidno, kako pogosto so bili njegovi podatki posodobljeni, in graf rasti števila oseb, družin in povezav skozi čas, posebej za rodovnik in za vsak indeks, ki ga je prispeval.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

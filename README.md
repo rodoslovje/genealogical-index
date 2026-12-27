@@ -417,6 +417,36 @@ Thresholds live at the top of the script (`CONTRADICT`, `AGREE`, `ONE2ONE_SLACK`
 - Year columns (`birth_year`, `marriage_year`, `death_year`) must be populated for the year pre-filter to be effective. They are filled automatically during import. If you added the year columns after data was already imported, the first `trigger_matches.py` run back-fills them automatically before processing starts (one-time cost, logged as `Back-filling birth_year for X rows`).
 - The first `--all` run also runs `ANALYZE` on the three record tables so the query planner has accurate statistics for the trigram and B-tree indexes.
 
+### 2.6 Statistics history
+
+The `contributors` table only holds the current state, so the index's growth is recorded in `stats_snapshots`: one row per contributor per day with its persons / families / links counts, its number of matched persons and the contributors it matches. A snapshot always covers every contributor, so the state on any date is the latest snapshot on or before it. Snapshots are taken automatically, so nothing needs scheduling:
+
+- `import_to_db.py` takes one after an import that changed something, and on its first run against a database that has none (the baseline);
+- `compute_matches.py` takes one when a match run finishes, which also records the match counts. While match jobs are still pending, a snapshot carries each contributor's previous match counts forward instead.
+
+A later snapshot on the same day replaces the earlier one. `import_to_db.py --drop-tables` leaves the table alone, since the history can't be rebuilt from the data.
+
+**Renames.** A renamed contributor keeps its history under the new name. When a snapshot finds a contributor gone since the previous snapshot and a new one arrived, `contributor_renames.py` treats them as one source if they are of the same kind (tree, `-matricula`, …) and share the same `last_modified`, the same name apart from accents and case, or the same persons and families counts. The pair must also be unambiguous both ways: Matricula indexes often share a `last_modified`. The old name's rows then move to the new name. For a rename the detection misses:
+
+```bash
+docker compose exec api python tools/stats_snapshot.py --rename OLD NEW
+```
+
+```bash
+docker compose exec api python tools/stats_snapshot.py          # take one now
+docker compose exec api python tools/stats_snapshot.py --list   # list them
+```
+
+**Backfill from the data repo's git history.** `backfill_stats_history.py` rebuilds one snapshot per day from the commits of `output/metadata.json` (match counts can't be backfilled). Run it locally with ged-tools' Python. A tree's counts are tied to its GEDCOM version (`last_modified`), so changes in ged-tools' filtering don't read as growth. Indexes keep each commit's counts, because their `last_modified` is not the date of their content. Entries in the older metadata format are re-converted from the committed input GEDCOM, and renames are followed the same way as above (`--rename OLD=NEW` for misses). Then load the CSV on the server. A load replaces the snapshots of every date in the file:
+
+```bash
+~/Work/rod/ged-tools/.venv/bin/python core/tools/backfill_stats_history.py \
+    --data-repo ~/Work/srd/srd-indeks --ged-tools ~/Work/rod/ged-tools \
+    --until 2026-12-27 --out stats-history.csv
+# copy it into the server's data/ directory, then:
+docker compose exec api python tools/stats_snapshot.py --load data/stats-history.csv
+```
+
 ---
 
 ## 3. Caddy Setup (Docker)

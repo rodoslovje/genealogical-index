@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-27',
+    items: [
+      {
+        title: "Wie eine Quelle gewachsen ist",
+        text: "Die Seite jedes Genealogen zeigt jetzt, wie oft seine Daten aktualisiert wurden, und ein Diagramm, wie seine Personen, Familien und Links im Lauf der Zeit gewachsen sind – getrennt für den Stammbaum und für jeden beigetragenen Index.",
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     items: [
       {

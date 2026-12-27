@@ -69,6 +69,8 @@ def setup_full(db):
     db.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm;"))
     db.execute(text(_FOLD_HELPERS_SQL))
     db.execute(text("""
+        -- stats_snapshots is deliberately not dropped: it is the index's
+        -- history (stats_snapshot.py) and can't be rebuilt from the data.
         DROP TABLE IF EXISTS persons, births, families, deaths, contributors, match_jobs, matches, contributor_surnames, matricula_books, geneanet_cemeteries CASCADE;
 
         CREATE TABLE contributors (
@@ -1297,11 +1299,13 @@ def main():
 
     metadata = _load_json(metadata_file)
 
+    removed_contributors = []
     if not args.drop_tables:
         known = {m["contributor"] for m in metadata}
         stale = db.execute(text("SELECT name FROM contributors")).fetchall()
         for (name,) in stale:
             if name not in known:
+                removed_contributors.append(name)
                 print(f"\nRemoving stale contributor: {name}")
                 db.execute(
                     text("DELETE FROM persons WHERE contributor = :name"),
@@ -1462,6 +1466,19 @@ def main():
         )
 
     print("\nData import finished successfully.")
+
+    # History for the growth statistics: a snapshot whenever the index
+    # changed, plus a first one on a site that has none yet. compute_matches
+    # replaces it with one carrying the match counts when its run finishes.
+    import stats_snapshot
+
+    if (
+        updated_contributors
+        or removed_contributors
+        or synced_metadata
+        or not stats_snapshot.has_snapshots(db)
+    ):
+        stats_snapshot.snapshot_quietly(db)
 
     # A metadata-only change (someone marked deceased, a full name filled in)
     # never lands in updated_contributors, but it does need the API's
