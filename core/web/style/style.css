@@ -2132,3 +2132,13 @@ a.deceased-indicator:hover {
     radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0)) 100% 0 / 14px 100% no-repeat scroll,
     var(--srd-surface);
 }
+
+/* The search panel opens over the right edge of the page (300px). On a wide
+   screen the intro column (780px) ends well before it, but on a portrait tablet
+   or small laptop the panel covered the end of every intro line. While it is
+   open there, the intro narrows to the space left of it. */
+@media (min-width: 769px) {
+  .content-area:has(#sidebar.open) .intro-text {
+    max-width: min(780px, calc(100% - 300px));
+  }
+}
