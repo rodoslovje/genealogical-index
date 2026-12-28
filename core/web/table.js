@@ -111,12 +111,26 @@ export function runWithBusy(heavy, work) {
 // so expanded content would otherwise be crammed into too-narrow fixed columns.
 // The .virtual-table class is kept (content-visibility stays on), so the brief
 // auto-layout measure only reflows the visible rows, not the whole table.
+// A measured column's width as it goes into the <colgroup>: the fractional
+// width rounded up, plus a pixel. The widths become rounded percentages of
+// their sum, so a column measured exactly to its longest word could come back a
+// hair narrower and break that word ("Frančišk-a").
+export function measuredColumnWidth(th) {
+  return Math.ceil(th.getBoundingClientRect().width) + 1;
+}
+
 export function remeasureVirtualColumns(table) {
   if (!table || !table.classList.contains('virtual-table')) return;
   table.querySelector('colgroup')?.remove();
   table.style.tableLayout = 'auto';
   table.style.removeProperty('--vt-natural-width');
-  const widths = Array.from(table.querySelectorAll('thead th'), th => th.offsetWidth);
+  // Measure with words unbreakable, as the first measurement does (that table
+  // isn't .virtual-table yet): the break-word that .virtual-table cells get
+  // lets the auto layout squeeze a column below its longest word, which is the
+  // very cramming this re-measure exists to undo.
+  table.classList.add('vt-measuring');
+  const widths = Array.from(table.querySelectorAll('thead th'), measuredColumnWidth);
+  table.classList.remove('vt-measuring');
   const total = widths.reduce((a, b) => a + b, 0) || 1;
   const colgroup = document.createElement('colgroup');
   colgroup.innerHTML = widths.map(w => `<col style="width:${((w / total) * 100).toFixed(3)}%">`).join('');
@@ -125,6 +139,21 @@ export function remeasureVirtualColumns(table) {
   // phones pan via the .table-responsive wrapper instead of squeezing columns).
   table.style.setProperty('--vt-natural-width', `${Math.round(total)}px`);
   table.style.tableLayout = '';
+}
+
+// On phones a virtualized table's columns were measured with every list cell
+// collapsed to its count, so opening one (parents, partners, children) crammed
+// the names into a column a few letters wide, breaking them mid-word. There the
+// table already pans sideways, so re-measuring to make room costs nothing in
+// layout; desktop keeps its fitted columns. `toggle` doesn't bubble, hence the
+// capture listener.
+const PHONE_TABLES = window.matchMedia('(max-width: 768px)');
+export function initExpandableRemeasure() {
+  document.addEventListener('toggle', (e) => {
+    const details = e.target;
+    if (!PHONE_TABLES.matches || !details.open || !details.matches?.('details.expandable-cell')) return;
+    remeasureVirtualColumns(details.closest('table.virtual-table'));
+  }, true);
 }
 
 // Renders the 🌳 tree button shown next to a person's name. It opens the tree
@@ -659,7 +688,7 @@ function mountTableHtml(container, data, columns, theadHtml, onRowsReady) {
   // Pass 1: thead + a representative sample, auto layout, to measure widths.
   const sampleHtml = renderRowsHtml(data.slice(0, VIRTUAL_SAMPLE_ROWS), columns);
   container.innerHTML = `<table>${theadHtml}<tbody>${sampleHtml}</tbody></table>`;
-  const widths = Array.from(container.querySelectorAll('thead th'), (th) => th.offsetWidth);
+  const widths = Array.from(container.querySelectorAll('thead th'), measuredColumnWidth);
   const total = widths.reduce((a, b) => a + b, 0) || 1;
   const colgroup =
     '<colgroup>' +

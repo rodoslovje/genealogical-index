@@ -275,6 +275,8 @@ tr:hover { background: var(--srd-bg-subtle); }
    fixed-width column, but only break at word boundaries (no "Pove-zava"
    splits). */
 .virtual-table td { overflow-wrap: break-word; }
+/* Off while remeasureVirtualColumns() measures (table.js). */
+.virtual-table.vt-measuring td { overflow-wrap: normal; }
 .virtual-table tbody tr {
   content-visibility: auto;
   contain-intrinsic-size: auto 44px;
@@ -2092,4 +2094,41 @@ a.deceased-indicator:hover {
 @media (max-width: 720px) {
   body.static-page .srd-nav-tabs,
   body.static-page .srd-nav-sep { display: none; }
+}
+
+/* Result tables on phones: the table pans sideways inside its card, so keep
+   what a row is about in view and make the panning discoverable. */
+@media (max-width: 768px) {
+  /* A date is read as one unit: "27 NOV 1896" on one line, not three. */
+  td.col-right { white-space: nowrap; }
+
+  /* The first column (name, source, parish, place) stays put while the rest
+     of the row scrolls under it. The rank tables on the statistics page start
+     with a "#" column, not worth pinning. */
+  .table-responsive:not(.stats-table) table :is(th, td):first-child,
+  .matches-table-box table :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    background-color: var(--srd-surface);
+    box-shadow: inset -1px 0 0 var(--srd-line);
+  }
+  .table-responsive:not(.stats-table) table td:first-child,
+  .matches-table-box table td:first-child { z-index: 1; }
+  .table-responsive:not(.stats-table) table th:first-child,
+  .matches-table-box table th:first-child { z-index: 2; background-color: var(--srd-bg-subtle); }
+  /* The matches table's header cells aren't sticky on phones; its first one
+     pins sideways only, without the page-header offset other <th>s use. */
+  .matches-table-box table th:first-child { top: auto; }
+}
+
+/* A card whose table is wider than it (lib/table-overflow.js) shows a soft
+   shadow at its right edge while there is more to the right; it disappears
+   once scrolled to the end (the "local" cover layer moves with the content and
+   covers the fixed "scroll" shadow there). */
+.table-responsive.overflowing,
+.matches-table-box.overflowing {
+  background:
+    linear-gradient(to right, rgba(255, 255, 255, 0), var(--srd-surface) 70%) 100% 0 / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0)) 100% 0 / 14px 100% no-repeat scroll,
+    var(--srd-surface);
 }

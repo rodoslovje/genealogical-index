@@ -1,5 +1,5 @@
 import { t, tf, formatTitleSuffix } from '../i18n.js';
-import { formatSpecialCell, exportToCSV, runWithBusy, remeasureVirtualColumns, setTableBusy } from '../table.js';
+import { formatSpecialCell, exportToCSV, runWithBusy, remeasureVirtualColumns, setTableBusy, measuredColumnWidth } from '../table.js';
 import { formatLinks } from '../lib/links.js';
 import { csvRow } from '../lib/csv.js';
 import { parseDateForSort } from '../lib/dates.js';
@@ -738,7 +738,7 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
       // layout is required so skipped rows don't make columns jitter on scroll.
       detailEl.querySelectorAll('table.matches-detail-table').forEach(table => {
         if (table.tBodies[0]?.rows.length <= MATCHES_VIRTUAL_THRESHOLD) return;
-        const widths = Array.from(table.querySelectorAll('thead th'), th => th.offsetWidth);
+        const widths = Array.from(table.querySelectorAll('thead th'), measuredColumnWidth);
         const total = widths.reduce((a, b) => a + b, 0) || 1;
         const colgroup = document.createElement('colgroup');
         colgroup.innerHTML = widths.map(w => `<col style="width:${((w / total) * 100).toFixed(3)}%">`).join('');

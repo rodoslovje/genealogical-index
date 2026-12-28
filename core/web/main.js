@@ -14,6 +14,7 @@ import { relocalizeCompare } from './tree/compare.js';
 import { clearViewCache } from './lib/view-cache.js';
 import { initTapTips } from './lib/tap-tip.js';
 import { initTableOverflow } from './lib/table-overflow.js';
+import { initExpandableRemeasure } from './table.js';
 
 // --- Global styles injected from JS ---
 // (Anchor color/underline is handled per-area in style.css — `.intro-text a`,
@@ -46,6 +47,7 @@ initNavbar();
 initRouter();
 initTapTips();
 initTableOverflow();
+initExpandableRemeasure();
 
 // --- Init ---
 
