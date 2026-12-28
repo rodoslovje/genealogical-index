@@ -53,9 +53,8 @@ function stringsFor(lang, locale, en) {
 // Translates the navbar tab labels and the browser-tab title, which the build
 // also filled in in the default language.
 function retitle(strings, pageTitleKey, fallbackTitle) {
-  const labels = [
-    strings.tab_search, strings.tab_person, strings.tab_family, strings.tab_contributors,
-  ];
+  // Same entries, in the same order, as the app's navbar (index.html).
+  const labels = [strings.tab_search, strings.tab_contributors, strings.section_statistics];
   document.querySelectorAll('.srd-nav-tabs .tab-btn').forEach((el, i) => {
     if (labels[i]) el.textContent = labels[i];
   });

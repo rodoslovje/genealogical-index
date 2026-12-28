@@ -2085,3 +2085,11 @@ a.deceased-indicator:hover {
 @media (max-width: 480px) {
   .contributor-stats { column-gap: 6px; font-size: 0.8rem; }
 }
+
+/* /guide and /changelog have no app JS, so no compact-nav switch: their navbar
+   tabs simply give way to the brand on narrow screens instead of widening the
+   page (the brand links back to the app). */
+@media (max-width: 720px) {
+  body.static-page .srd-nav-tabs,
+  body.static-page .srd-nav-sep { display: none; }
+}
