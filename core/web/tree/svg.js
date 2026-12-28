@@ -50,8 +50,14 @@ export function createSvgWithZoom(container, bounds, root, ids, opts = {}) {
   const minScale = Math.min(1, width / bounds.treeWidth, height / bounds.treeHeight);
   // 'fit' starts zoomed out so the whole chart is visible (radial charts read
   // as a shape first); the others start at 1× on the root so the names are
-  // legible immediately.
-  const initialScale = opts.anchor === 'fit' ? minScale : Math.max(minScale, 1);
+  // legible immediately. Except when the whole chart would fit at a scale that
+  // is still readable: a small tree on a phone otherwise opened on the focus
+  // person alone, with the rest of it off-screen.
+  const FIT_IF_SCALE_AT_LEAST = 0.5;
+  const anchor = opts.anchor !== 'fit' && minScale < 1 && minScale >= FIT_IF_SCALE_AT_LEAST
+    ? 'fit'
+    : opts.anchor;
+  const initialScale = anchor === 'fit' ? minScale : Math.max(minScale, 1);
 
   // Relax the translate extent by ~half a viewport on each side. Without
   // this, the root (which sits at the left edge of the tree's natural
@@ -78,10 +84,10 @@ export function createSvgWithZoom(container, bounds, root, ids, opts = {}) {
   // viewport (layouts that grow in every direction). 'fit': the whole chart
   // centered at the fitting scale.
   let tx, ty;
-  if (root && opts.anchor === 'fit') {
+  if (root && anchor === 'fit') {
     tx = width / 2 - (bounds.minX + bounds.treeWidth / 2) * initialScale;
     ty = height / 2 - (bounds.minY + bounds.treeHeight / 2) * initialScale;
-  } else if (root && opts.anchor === 'center') {
+  } else if (root && anchor === 'center') {
     tx = width / 2 - root.y * initialScale;
     ty = height / 2 - root.x * initialScale;
   } else if (root) {
