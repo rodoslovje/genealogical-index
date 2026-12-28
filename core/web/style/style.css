@@ -1695,6 +1695,14 @@ a.deceased-indicator:hover {
 .match-section-search-wrapper {
   flex: 0 0 auto;
 }
+/* Phones: the filter box takes the whole row and the New / Links / Different
+   toggles line up together on the row below, instead of the box and one
+   toggle sharing a row and the next toggle wrapping on its own. */
+@media (max-width: 600px) {
+  .matches-filter-group { gap: 4px 16px; }
+  .match-section-search-wrapper { flex: 1 1 100%; }
+  .match-section-search { width: 100%; }
+}
 .match-section-search {
   padding: 5px 28px 5px 9px;
   font-family: var(--srd-font-sans);
