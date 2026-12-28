@@ -13,6 +13,7 @@ import { initRouter, activateTab, normalizeLegacyURL, maybeRouteMatricula, maybe
 import { relocalizeCompare } from './tree/compare.js';
 import { clearViewCache } from './lib/view-cache.js';
 import { initTapTips } from './lib/tap-tip.js';
+import { initTableOverflow } from './lib/table-overflow.js';
 
 // --- Global styles injected from JS ---
 // (Anchor color/underline is handled per-area in style.css — `.intro-text a`,
@@ -44,6 +45,7 @@ const sidebar = document.getElementById('sidebar');
 initNavbar();
 initRouter();
 initTapTips();
+initTableOverflow();
 
 // --- Init ---
 

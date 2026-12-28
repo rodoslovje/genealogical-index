@@ -187,6 +187,17 @@ h2 .export-btn {
     overflow: clip;
     max-height: none;
   }
+  /* A table wider than its card (portrait tablet, narrow window) would lose its
+     right-hand columns to the clip. lib/table-overflow.js sets .overflowing
+     then, and the card pans sideways instead: the plain card scrolls
+     horizontally (its <th> row stops sticking to the page, the price of
+     reaching every column), the matches box goes back to its mobile
+     both-axes scroll box so its header row keeps sticking inside it. */
+  .table-responsive.overflowing { overflow-x: auto; }
+  .matches-table-box.overflowing {
+    overflow: auto;
+    max-height: calc(100vh - var(--nav-height) - 80px);
+  }
 }
 /* Mobile only: pin the measured natural width as min-width so fixed-layout
    columns don't squeeze below readable — the box pans horizontally instead.
