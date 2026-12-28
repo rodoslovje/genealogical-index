@@ -1371,6 +1371,17 @@ body.tree-view .section-bar {
   display: inline-block;
   flex: 0 0 auto;
 }
+/* Phones: the stacked legend covered about a third of the small map. Its
+   entries flow side by side instead, wrapping into a short block. */
+@media (max-width: 600px) {
+  .geneanet-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    max-width: 62vw;
+    padding: 4px 8px;
+  }
+}
 
 /* =============================================================
  * Mobile responsiveness
