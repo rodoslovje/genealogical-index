@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-28',
+    items: [
+      {
+        title: "U koliko se zapisa pojavljuje prezime",
+        text: "U oblaku najčešćih prezimena zadržite miš iznad prezimena i prikazat će se u koliko se zapisa pojavljuje; na mobitelu ili tabletu pritisnite ga i zadržite. Klik ili dodir i dalje pretražuje to prezime.",
+      },
+    ],
+  },
+  {
     date: '2026-12-27',
     items: [
       {

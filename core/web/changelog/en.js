@@ -18,6 +18,15 @@
 
 export default [
   {
+    date: '2026-12-28',
+    items: [
+      {
+        title: "How many records carry a surname",
+        text: "In the cloud of the most common surnames, hover over a surname to see how many records carry it; on a phone or tablet, press and hold it. A click or tap still searches for the surname.",
+      },
+    ],
+  },
+  {
     date: '2026-12-27',
     items: [
       {

@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-28',
+    items: [
+      {
+        title: "V koliko zapisih se pojavi priimek",
+        text: "V oblaku najpogostejših priimkov se z miško ustavite nad priimkom in prikaže se, v koliko zapisih se pojavi; na telefonu ali tablici ga pridržite. Klik ali dotik priimek še vedno poišče.",
+      },
+    ],
+  },
+  {
     date: '2026-12-27',
     items: [
       {

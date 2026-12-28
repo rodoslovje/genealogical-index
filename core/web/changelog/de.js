@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-28',
+    items: [
+      {
+        title: "In wie vielen Einträgen ein Nachname vorkommt",
+        text: "Zeigen Sie in der Wolke der häufigsten Nachnamen mit der Maus auf einen Nachnamen, um zu sehen, in wie vielen Einträgen er vorkommt; auf einem Smartphone oder Tablet halten Sie ihn gedrückt. Ein Klick oder Tippen sucht weiterhin nach dem Nachnamen.",
+      },
+    ],
+  },
+  {
     date: '2026-12-27',
     items: [
       {

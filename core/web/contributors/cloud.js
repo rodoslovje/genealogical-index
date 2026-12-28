@@ -5,6 +5,38 @@ import { toUnicodeSearch } from '../lib/url.js';
 import { escapeHtml, downloadBlob, formatExportFilename } from '../lib/utils.js';
 import { IMAGE_ICON, createExportButton } from '../lib/icons.js';
 import { getCachedData } from './data.js';
+import { showTapTip } from '../lib/tap-tip.js';
+
+// Touch screens never show a title tooltip, so the record count of a surname
+// ("27,246 records") was out of reach there. A tap runs the search as before;
+// pressing and holding a word shows its count in the tap popover instead.
+const LONG_PRESS_MS = 500;
+function wireLongPressCounts(cloud) {
+  let timer = null;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  cloud.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.cloud-word');
+    if (!el || e.pointerType === 'mouse') return;
+    el._longPressed = false;  // a press whose release sent no click
+    cancel();
+    timer = setTimeout(() => {
+      timer = null;
+      el._longPressed = true;
+      showTapTip(el);
+    }, LONG_PRESS_MS);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) {
+    cloud.addEventListener(type, cancel, { passive: true });
+  }
+  // A finger that moves is scrolling, not pressing.
+  cloud.addEventListener('pointermove', (e) => {
+    if (timer && (Math.abs(e.movementX) > 4 || Math.abs(e.movementY) > 4)) cancel();
+  });
+  // No system callout / text selection / context menu on the held word.
+  cloud.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.cloud-word')) e.preventDefault();
+  });
+}
 
 // One abort controller per target so re-renders cancel stale fetches.
 const cloudAbortControllers = {};
@@ -156,7 +188,9 @@ export async function loadSurnameCloud(contributors, targetId = 'surname-cloud',
     }).join('');
 
     cloud.querySelectorAll('.cloud-word').forEach(el => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (e) => {
+        // A long press just showed the count: this is its release, not a tap.
+        if (el._longPressed) { el._longPressed = false; e.preventDefault(); return; }
         const sn = el.dataset.surname;
         const contrib = el.dataset.contributor;
         const urlParams = { t: 'general', sn, ex: '1' };
@@ -165,6 +199,7 @@ export async function loadSurnameCloud(contributors, targetId = 'surname-cloud',
       });
     });
 
+    wireLongPressCounts(cloud);
     decorateCloudHeader(cloud, data, list);
     return data.length;
   } catch (err) {

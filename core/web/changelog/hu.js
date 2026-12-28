@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-28',
+    items: [
+      {
+        title: "Hány bejegyzésben szerepel egy vezetéknév",
+        text: "A leggyakoribb vezetéknevek felhőjében vigye az egeret egy vezetéknév fölé, és megjelenik, hány bejegyzésben szerepel; telefonon vagy táblagépen nyomja meg hosszan. Kattintásra vagy koppintásra továbbra is rákeres a vezetéknévre.",
+      },
+    ],
+  },
+  {
     date: '2026-12-27',
     items: [
       {

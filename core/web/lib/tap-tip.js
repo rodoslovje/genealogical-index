@@ -30,10 +30,25 @@ function showTip(el) {
   tipFor = el;
 }
 
+/** Opens the popover for `el` from code, for elements whose tap already does
+ *  something else (a surname in the cloud runs a search; a long press shows
+ *  its count instead). The next tap anywhere closes it, as usual. */
+export function showTapTip(el) {
+  showTip(el);
+  // The press that opened it ends in a click on `el` (where the browser sends
+  // one); that click must not close it again.
+  skipClickOn = el;
+}
+
+let skipClickOn = null;
+
 /** Wires the tap popover once for the whole document. Capture phase, so views
  *  that stop click propagation still close an open popover. */
 export function initTapTips() {
+  // A new touch starts a new gesture: drop a skip the last one left unused.
+  document.addEventListener('pointerdown', () => { skipClickOn = null; }, true);
   document.addEventListener('click', (e) => {
+    if (skipClickOn && skipClickOn.contains(e.target)) { skipClickOn = null; return; }
     const el = e.target.closest?.(TAP_TIP_SELECTOR);
     if (!el || el === tipFor) hideTip();
     else showTip(el);

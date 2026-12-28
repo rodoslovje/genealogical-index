@@ -5,6 +5,15 @@
 
 export default [
   {
+    date: '2026-12-28',
+    items: [
+      {
+        title: "Dans combien d'enregistrements figure un nom",
+        text: "Dans le nuage des noms les plus fréquents, survolez un nom avec la souris pour voir dans combien d'enregistrements il figure ; sur un téléphone ou une tablette, appuyez longuement dessus. Un clic ou un appui court lance toujours la recherche du nom.",
+      },
+    ],
+  },
+  {
     date: '2026-12-27',
     items: [
       {
