@@ -1000,6 +1000,25 @@ body.tree-view .section-bar {
   padding-left: 16px;
 }
 .footer-right { justify-self: end; }
+/* Phones: three columns left each "Version: 2026-12-28" a few characters wide,
+   broken over three lines. Links go on the first row (Guide | Changelog left,
+   GitHub right), the version and data dates on a second row, each on one line. */
+@media (max-width: 600px) {
+  .app-footer {
+    grid-template-columns: 1fr auto;
+    gap: 8px 16px;
+    padding: 12px 16px;
+  }
+  .footer-center { justify-self: start; grid-row: 1; }
+  .footer-right { grid-row: 1; }
+  .footer-left {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .footer-left > span { white-space: nowrap; }
+}
 .footer-link {
   color: var(--srd-ink-subtle);
   text-decoration: none;
