@@ -85,7 +85,7 @@ function renderContributorStats(contribData) {
       return `<span${a}>${label}:</span><strong${a}>${value}</strong>`;
     };
     const headerHtml = parts.length ? `<span></span><strong>${parts[0].label}</strong>${divider}` : '';
-    return `<div class="contributor-stats" style="margin-bottom: 20px; font-size: 0.95rem; display: grid; grid-template-columns: max-content max-content; column-gap: 16px; row-gap: 4px; justify-items: end;">
+    return `<div class="contributor-stats" style="grid-template-columns: max-content max-content;">
       ${headerHtml}
       ${row('tip_total_persons',  t('col_total_persons'),  fmt(contribData.total_persons))}
       ${row('tip_total_families', t('col_total_families'), fmt(contribData.total_families))}
@@ -104,7 +104,7 @@ function renderContributorStats(contribData) {
   };
   const colTemplate = Array(parts.length + 2).fill('max-content').join(' ');
 
-  return `<div class="contributor-stats" style="margin-bottom: 20px; font-size: 0.95rem; display: grid; grid-template-columns: ${colTemplate}; column-gap: 16px; row-gap: 4px; justify-items: end;">
+  return `<div class="contributor-stats" style="grid-template-columns: ${colTemplate};">
     <span></span>
     ${parts.map(p => `<strong>${p.label}</strong>`).join('')}
     <strong>${t('col_total')}</strong>

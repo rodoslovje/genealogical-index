@@ -2066,3 +2066,22 @@ a.deceased-indicator:hover {
   cursor: pointer;
 }
 .stats-more:hover { color: var(--srd-accent-strong); text-decoration: underline; }
+
+/* Per-contributor stats grid (contributors/matches.js): a label column, one
+   column per source and Total. With three or four sources that is wider than a
+   phone, so the grid scrolls sideways on its own rather than widening the page
+   (which made phones zoom the whole page out), and tightens up below 480px. */
+.contributor-stats {
+  display: grid;
+  column-gap: 16px;
+  row-gap: 4px;
+  justify-items: end;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  max-width: 100%;
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .contributor-stats { column-gap: 6px; font-size: 0.8rem; }
+}
