@@ -14,6 +14,8 @@ const hamburgerBtn = document.querySelector('.hamburger-btn');
 const sidebar = document.getElementById('sidebar');
 const appHeader = document.querySelector('header');
 const navbarEl = document.querySelector('.srd-navbar');
+// Phones: everything but the title lives in the menu (see checkNavOverflow).
+const PHONE = window.matchMedia('(max-width: 480px)');
 
 export function updateSidebarTop() {
   const h = appHeader.offsetHeight;
@@ -71,7 +73,7 @@ export function checkNavOverflow() {
   document.body.classList.remove('compact-utils');
   applyCompactNav();
 
-  if (window.innerWidth <= 480) {
+  if (PHONE.matches) {
     // Phones: the title gets the screen; everything else lives in the menu.
     // Driven by viewport, not overflow — even with a short title, the icons
     // should sit next to the tabs inside the sidebar at this size.
@@ -99,6 +101,12 @@ export function initNavbar() {
 
   checkNavOverflow();
   window.addEventListener('resize', checkNavOverflow);
+  // The first check can run before a phone's layout viewport has settled on
+  // the device width (it starts out ~980px wide). Nothing else re-ran the check
+  // on a site without a login button, so cro kept its help / language buttons
+  // in the bar while slo moved them into the menu. Re-check when the phone
+  // breakpoint starts or stops matching.
+  PHONE.addEventListener('change', checkNavOverflow);
   if (window.ResizeObserver && navbarEl) {
     new ResizeObserver(checkNavOverflow).observe(navbarEl);
   }
