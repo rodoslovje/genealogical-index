@@ -1409,11 +1409,11 @@ body.compact-nav .mobile-nav-section { display: flex; }
      min-width there would clip the table with no way to pan. */
   .virtual-table { min-width: var(--vt-natural-width, 0); }
 
-  #main-content { padding: 0 4px; }
+  /* One side margin for every page on phones; tables pan inside their card,
+     so they don't need the extra width a thinner margin would give. */
+  #main-content { padding: 0 12px; }
 
-  body.contributors-view #main-content { padding: 0 12px; }
-
-  .intro-text { padding: 12px; }
+  .intro-text { padding: 12px 0; }
 
   th, td { padding: 8px 6px; }
   th { position: static; }
