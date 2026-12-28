@@ -659,7 +659,7 @@ h2 .table-filter-wrapper {
 
 .field-group-label {
   font-family: var(--srd-font-sans);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1135,7 +1135,7 @@ body.tree-view .section-bar {
   border-color: var(--srd-brand);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
-.compare-caret { font-size: 0.7em; color: var(--srd-ink-muted); margin-left: 2px; }
+.compare-caret { font-size: max(0.7em, 12px); color: var(--srd-ink-muted); margin-left: 2px; }
 .compare-legend-clickable:hover .compare-caret { color: var(--srd-brand); }
 /* Dropdown list of people in a clicked status group (jump-to-person). */
 .compare-list {
@@ -1278,7 +1278,7 @@ body.tree-view .section-bar {
   display: inline-block;
   padding: 0 0.35em;
   border-radius: 3px;
-  font-size: 0.85em;
+  font-size: max(0.85em, 12px);
   font-weight: 700;
   line-height: 1.4;
 }
@@ -1729,7 +1729,7 @@ a.deceased-indicator:hover {
   padding: 0 0.3em;
   border: 1px solid currentColor;
   border-radius: 0.35em;
-  font-size: 0.75em;
+  font-size: max(0.75em, 12px);
   line-height: 1.25;
   vertical-align: 0.1em;
 }
@@ -2197,4 +2197,10 @@ a.deceased-indicator:hover {
     gap: 6px;
     min-height: 40px;
   }
+}
+
+/* srd.css shrinks the language button to 11.5px on phones; keep it readable
+   (overridden here, as srd.css is shared byte-for-byte with genetic-atlas). */
+@media (max-width: 480px) {
+  .srd-lang-btn { font-size: 12px; }
 }
