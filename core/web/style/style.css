@@ -2161,3 +2161,40 @@ a.deceased-indicator:hover {
     max-width: min(780px, calc(100% - 300px));
   }
 }
+
+/* Touch screens: controls sized for a finger. Desktop (fine pointer) keeps the
+   compact look; these only apply where the primary pointer is coarse. */
+@media (pointer: coarse) {
+  /* iOS Safari zooms the whole page in when an input with text under 16px
+     gets focus (every search field, table filter and the login form). */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea { font-size: 16px; }
+
+  /* Action buttons (CSV / SVG / GEDCOM / Expand / zoom), the tree and compare
+     toolbar's segmented buttons, its generations select, and the table
+     filters: at least 40px tall. */
+  .export-btn { min-height: 40px; }
+  .compare-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .tree-opt select { min-height: 40px; padding: 4px 8px; }
+  .table-filter-wrapper input,
+  .match-section-search { min-height: 40px; }
+  .clear-btn { width: 28px; height: 28px; line-height: 28px; }
+
+  /* General / Person / Family switch at the top of the search panel. */
+  .search-type-tabs .tab-btn { padding-top: 10px; padding-bottom: 10px; }
+
+  /* Checkboxes and radios: a bigger box, and the whole label row tappable. */
+  input[type="checkbox"],
+  input[type="radio"] { width: 20px; height: 20px; }
+  .match-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+  }
+}
