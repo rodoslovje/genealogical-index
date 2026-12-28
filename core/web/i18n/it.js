@@ -51,6 +51,7 @@ export default {
     chart_surnames_loading: 'Caricamento…',
     section_statistics: 'Statistiche',
     section_surnames: 'Cognomi più frequenti',
+    cloud_records: '{0|# record|# record}',
 
     // Result section headings
     results_persons: 'Persone',

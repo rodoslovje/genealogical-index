@@ -51,6 +51,7 @@ export default {
     chart_surnames_loading: 'Loading…',
     section_statistics: 'Statistics',
     section_surnames: 'Top Surnames',
+    cloud_records: '{0|# record|# records}',
 
     // Result section headings
     results_persons: 'Person',

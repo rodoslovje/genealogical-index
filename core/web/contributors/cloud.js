@@ -1,4 +1,4 @@
-import { t } from '../i18n.js';
+import { t, tf } from '../i18n.js';
 import { API_BASE_URL } from '../config.js';
 import { exportToCSV } from '../table.js';
 import { toUnicodeSearch } from '../lib/url.js';
@@ -152,7 +152,7 @@ export async function loadSurnameCloud(contributors, targetId = 'surname-cloud',
       const ratio = (count - minCount) / range;
       const size = (0.75 + ratio * 1.75).toFixed(2);
       const opacity = (0.55 + ratio * 0.45).toFixed(2);
-      return `<span class="cloud-word" style="font-size:${size}rem;opacity:${opacity}" title="${count}" data-surname="${surname}" data-contributor="${contribParam}">${surname}</span>`;
+      return `<span class="cloud-word" style="font-size:${size}rem;opacity:${opacity}" title="${tf('cloud_records', count)}" data-surname="${surname}" data-contributor="${contribParam}">${surname}</span>`;
     }).join('');
 
     cloud.querySelectorAll('.cloud-word').forEach(el => {

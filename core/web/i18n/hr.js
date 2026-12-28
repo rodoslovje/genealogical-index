@@ -51,6 +51,7 @@ export default {
     chart_surnames_loading: 'Učitavanje…',
     section_statistics: 'Statistika',
     section_surnames: 'Najčešća prezimena',
+    cloud_records: '{0|# zapis|# zapisa|# zapisa}',
 
     // Result section headings
     results_persons: 'Osobe',

@@ -51,6 +51,7 @@ export default {
     chart_surnames_loading: 'Betöltés…',
     section_statistics: 'Statisztika',
     section_surnames: 'Leggyakoribb vezetéknevek',
+    cloud_records: '{0|# bejegyzés|# bejegyzés}',
 
     // Result section headings
     results_persons: 'Személyek',
