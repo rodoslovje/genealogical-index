@@ -5,8 +5,12 @@
 
 export default [
   {
-    date: '2026-12-28',
+    date: '2026-12-29',
     items: [
+      {
+        title: "Lažja uporaba na telefonih in tablicah",
+        text: "Tabele z rezultati so na majhnem zaslonu bolj pregledne: datumi ostanejo v eni vrstici, ime in priimek ostaneta na mestu, ko s prstom pregledujete druge stolpce, naslovi stolpcev ostanejo vidni med pomikanjem, senca ob robu pa pokaže, da je desno še več. Široke tabele na tablici ne izgubijo več stolpcev, gumbi in potrditvena polja so večji za dotik, iskalna polja pa na iPhonu ne povečajo več strani.",
+      },
       {
         title: "V koliko zapisih se pojavi priimek",
         text: "V oblaku najpogostejših priimkov se z miško ustavite nad priimkom in prikaže se, v koliko zapisih se pojavi; na telefonu ali tablici ga pridržite. Klik ali dotik priimek še vedno poišče.",

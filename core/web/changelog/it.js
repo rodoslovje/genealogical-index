@@ -5,8 +5,12 @@
 
 export default [
   {
-    date: '2026-12-28',
+    date: '2026-12-29',
     items: [
+      {
+        title: "Più comodo su telefoni e tablet",
+        text: "Le tabelle dei risultati sono più leggibili su uno schermo piccolo: le date restano su una riga, nome e cognome restano fermi mentre scorrete le altre colonne, le intestazioni restano visibili durante lo scorrimento e un'ombra sul bordo indica che a destra c'è altro. Sul tablet le tabelle larghe non perdono più colonne, pulsanti e caselle di controllo sono più grandi da toccare e su iPhone i campi di ricerca non ingrandiscono più la pagina.",
+      },
       {
         title: "In quanti record compare un cognome",
         text: "Nella nuvola dei cognomi più frequenti, passate con il mouse su un cognome per vedere in quanti record compare; su telefono o tablet, tenetelo premuto. Un clic o un tocco continua a cercare il cognome.",

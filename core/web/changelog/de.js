@@ -5,8 +5,12 @@
 
 export default [
   {
-    date: '2026-12-28',
+    date: '2026-12-29',
     items: [
+      {
+        title: "Besser auf Smartphones und Tablets",
+        text: "Ergebnistabellen sind auf kleinen Bildschirmen übersichtlicher: Daten bleiben in einer Zeile, Vor- und Nachname bleiben stehen, während Sie durch die übrigen Spalten wischen, die Spaltenüberschriften bleiben beim Scrollen sichtbar, und ein Schatten am Rand zeigt, dass rechts noch mehr kommt. Breite Tabellen verlieren auf dem Tablet keine Spalten mehr, Schaltflächen und Kontrollkästchen sind größer, und die Suchfelder vergrößern auf dem iPhone nicht mehr die Seite.",
+      },
       {
         title: "In wie vielen Einträgen ein Nachname vorkommt",
         text: "Zeigen Sie in der Wolke der häufigsten Nachnamen mit der Maus auf einen Nachnamen, um zu sehen, in wie vielen Einträgen er vorkommt; auf einem Smartphone oder Tablet halten Sie ihn gedrückt. Ein Klick oder Tippen sucht weiterhin nach dem Nachnamen.",

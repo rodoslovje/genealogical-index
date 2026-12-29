@@ -5,8 +5,12 @@
 
 export default [
   {
-    date: '2026-12-28',
+    date: '2026-12-29',
     items: [
+      {
+        title: "Lakše korištenje na mobitelima i tabletima",
+        text: "Tablice s rezultatima preglednije su na malom zaslonu: datumi ostaju u jednom retku, ime i prezime ostaju na mjestu dok prstom pregledavate ostale stupce, nazivi stupaca ostaju vidljivi tijekom pomicanja, a sjena uz rub pokazuje da desno ima još sadržaja. Široke tablice na tabletu više ne gube stupce, gumbi i potvrdni okviri veći su za dodir, a polja za pretraživanje na iPhoneu više ne povećavaju stranicu.",
+      },
       {
         title: "U koliko se zapisa pojavljuje prezime",
         text: "U oblaku najčešćih prezimena zadržite miš iznad prezimena i prikazat će se u koliko se zapisa pojavljuje; na mobitelu ili tabletu pritisnite ga i zadržite. Klik ili dodir i dalje pretražuje to prezime.",

@@ -5,8 +5,12 @@
 
 export default [
   {
-    date: '2026-12-28',
+    date: '2026-12-29',
     items: [
+      {
+        title: "Kényelmesebb telefonon és táblagépen",
+        text: "A találati táblázatok kis képernyőn is áttekinthetőbbek: a dátumok egy sorban maradnak, a kereszt- és vezetéknév a helyén marad, miközben a többi oszlopot lapozza, az oszlopfejlécek görgetés közben is láthatók, és a szélén megjelenő árnyék jelzi, ha jobbra még van tartalom. Táblagépen a széles táblázatok már nem veszítenek oszlopot, a gombok és jelölőnégyzetek nagyobbak, iPhone-on pedig a keresőmezők már nem nagyítják fel az oldalt.",
+      },
       {
         title: "Hány bejegyzésben szerepel egy vezetéknév",
         text: "A leggyakoribb vezetéknevek felhőjében vigye az egeret egy vezetéknév fölé, és megjelenik, hány bejegyzésben szerepel; telefonon vagy táblagépen nyomja meg hosszan. Kattintásra vagy koppintásra továbbra is rákeres a vezetéknévre.",

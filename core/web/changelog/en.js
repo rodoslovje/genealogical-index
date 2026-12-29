@@ -18,8 +18,12 @@
 
 export default [
   {
-    date: '2026-12-28',
+    date: '2026-12-29',
     items: [
+      {
+        title: "Easier to use on phones and tablets",
+        text: "Result tables are easier to read on a small screen: dates stay on one line, the name and surname stay in place while you swipe through the other columns, the column headings stay visible as you scroll, and a shadow at the edge shows when there is more to the right. Wide tables no longer lose columns on a tablet, buttons and checkboxes are bigger to tap, and the search fields no longer zoom the page on an iPhone.",
+      },
       {
         title: "How many records carry a surname",
         text: "In the cloud of the most common surnames, hover over a surname to see how many records carry it; on a phone or tablet, press and hold it. A click or tap still searches for the surname.",

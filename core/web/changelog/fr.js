@@ -5,8 +5,12 @@
 
 export default [
   {
-    date: '2026-12-28',
+    date: '2026-12-29',
     items: [
+      {
+        title: "Plus pratique sur téléphone et tablette",
+        text: "Les tableaux de résultats sont plus lisibles sur un petit écran : les dates restent sur une ligne, le prénom et le nom restent en place pendant que vous faites défiler les autres colonnes, les en-têtes restent visibles pendant le défilement, et une ombre au bord indique qu'il y a encore du contenu à droite. Sur tablette, les tableaux larges ne perdent plus de colonnes, les boutons et cases à cocher sont plus faciles à toucher, et les champs de recherche ne zooment plus la page sur iPhone.",
+      },
       {
         title: "Dans combien d'enregistrements figure un nom",
         text: "Dans le nuage des noms les plus fréquents, survolez un nom avec la souris pour voir dans combien d'enregistrements il figure ; sur un téléphone ou une tablette, appuyez longuement dessus. Un clic ou un appui court lance toujours la recherche du nom.",
