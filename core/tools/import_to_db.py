@@ -47,19 +47,21 @@ _FOLD_HELPERS_SQL = """
     $$ SELECT lower(unaccent('unaccent', COALESCE(t, ''))) $$;
 
     -- True when a GEDCOM date string carries an approximation qualifier
-    -- (ABT/EST/CAL/BEF/AFT/CIRCA/~). Such years are often back-derived from a
-    -- relative's birth/death and can be off by a decade or more.
+    -- (ABT/EST/CAL/BEF/AFT/BET/FROM/CIRCA/~). Such years are often back-derived
+    -- from a relative's birth/death or represent a range and can be off by a
+    -- decade or more.
     CREATE OR REPLACE FUNCTION is_approx_date(d text) RETURNS boolean
         LANGUAGE sql IMMUTABLE PARALLEL SAFE AS
-    $$ SELECT COALESCE(d, '') ~* '\\y(ABT|ABOUT|EST|ESTIMATED|CAL|CALC|CALCULATED|BEF|BEFORE|AFT|AFTER|CIRCA|CA)\\y|~' $$;
+    $$ SELECT COALESCE(d, '') ~* '\\y(ABT|ABOUT|EST|ESTIMATED|CAL|CALC|CALCULATED|BEF|BEFORE|AFT|AFTER|BET|BETWEEN|FROM|CIRCA|CA)\\y|~' $$;
 
-    -- True when a GEDCOM date string carries day+month precision (e.g.
-    -- "20 NOV 1892"), as opposed to a bare year ("1892") or month+year
-    -- ("NOV 1892"). compute_matches uses this to spot a full-date match as
-    -- stronger corroboration than a year-only coincidence.
+    -- True when a GEDCOM date string carries an unqualified day+month+year
+    -- precision (e.g. "20 NOV 1892"), as opposed to a bare year ("1892"),
+    -- month+year ("NOV 1892"), qualified date ("ABT 20 NOV 1892"), or range
+    -- ("BET 1935 AND 1942"). compute_matches uses this to spot a full-date
+    -- match as stronger corroboration than a year-only coincidence.
     CREATE OR REPLACE FUNCTION has_day_precision(d text) RETURNS boolean
         LANGUAGE sql IMMUTABLE PARALLEL SAFE AS
-    $$ SELECT COALESCE(d, '') ~* '\\d{1,2}\\s+[a-z]{3,9}\\s+\\d{4}' $$;
+    $$ SELECT COALESCE(d, '') ~* '^\\s*(0?[1-9]|[12][0-9]|3[01])\\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\\s+\\d{4}\\s*$' $$;
 """
 
 

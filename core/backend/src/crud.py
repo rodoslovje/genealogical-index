@@ -7,6 +7,7 @@ import re
 import threading
 import time
 import unicodedata
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from sqlalchemy.orm import Session
 from sqlalchemy import func, or_, and_, case, text, cast, Text, Integer
@@ -174,18 +175,20 @@ class _Cache:
 
 
 class _KeyedCache:
-    """One `_Cache` per key, created on demand.
+    """One `_Cache` per key, created on demand, bounded by LRU eviction.
 
     Used where the result depends on a parameter (the surname cloud is per
     contributor selection). A single shared cache would make a request for one
-    key wait on an unrelated query for another.
+    key wait on an unrelated query for another, while an LRU cap keeps memory
+    bounded against arbitrary query strings.
     """
 
-    def __init__(self, name, ttl, builder):
+    def __init__(self, name, ttl, builder, max_entries: int = 64):
         self.name = name
         self.ttl = ttl
         self.builder = builder  # builder(db, key) -> data
-        self._entries = {}
+        self.max_entries = max_entries
+        self._entries = OrderedDict()
         self._guard = threading.Lock()  # protects the dict itself
         _CACHES.append(self)
 
@@ -200,11 +203,51 @@ class _KeyedCache:
                     register=False,
                 )
                 self._entries[key] = entry
+                while len(self._entries) > self.max_entries:
+                    self._entries.popitem(last=False)
+            else:
+                self._entries.move_to_end(key)
         return entry.get(db)
 
     def clear(self):
         with self._guard:
             self._entries.clear()
+
+
+_warm_lock = threading.Lock()
+_warm_running = False
+_warm_pending = False
+
+
+def schedule_warm_caches(name: str = "cache-warm"):
+    """Run warm_caches() on at most one background thread at a time.
+
+    If a warm-up is already in progress when another clear arrives, flag a
+    single follow-up pass instead of spawning additional threads and DB
+    sessions.
+    """
+    global _warm_running, _warm_pending
+    with _warm_lock:
+        if _warm_running:
+            _warm_pending = True
+            return
+        _warm_running = True
+    threading.Thread(target=_warm_loop, name=name, daemon=True).start()
+
+
+def _warm_loop():
+    global _warm_running, _warm_pending
+    while True:
+        try:
+            warm_caches()
+        except Exception as exc:
+            logger.warning("Cache warm loop failed: %s", exc)
+        with _warm_lock:
+            if _warm_pending:
+                _warm_pending = False
+                continue
+            _warm_running = False
+            return
 
 
 def clear_all_caches():
@@ -215,7 +258,7 @@ def clear_all_caches():
     """
     for cache in _CACHES:
         cache.clear()
-    threading.Thread(target=warm_caches, name="cache-warm", daemon=True).start()
+    schedule_warm_caches()
     return {"status": "ok", "message": "All caches cleared."}
 
 
@@ -1227,15 +1270,21 @@ def get_top_surnames(db: Session, contributors: list = None, limit: int = 100):
     (marriages), where both the husband and wife surnames contribute. The "NN"
     (Nomen Nescio / name-unknown) placeholder is excluded, like NULL/blank
     surnames, since it isn't a real surname."""
-    cache_key = ",".join(sorted(contributors)) if contributors else ""
+    if contributors:
+        cleaned = sorted(
+            {unicodedata.normalize("NFC", c.strip()) for c in contributors if c and c.strip()}
+        )
+        cache_key = "\x1f".join(cleaned)
+    else:
+        cache_key = ""
     return _surnames_cache.get(db, cache_key)[:limit]
 
 
 def _compute_top_surnames(db: Session, cache_key: str):
-    """Uncached body of get_top_surnames, keyed by the comma-joined contributor
+    """Uncached body of get_top_surnames, keyed by the unit-separated contributor
     list ("" = all). Returns the full ordered list; the caller slices it to the
     requested limit, so two limits over the same contributors share one entry."""
-    contributors = cache_key.split(",") if cache_key else None
+    contributors = cache_key.split("\x1f") if cache_key else None
     expanded = None
     if contributors:
         expanded = []
@@ -1528,17 +1577,20 @@ def _apply_source_and_contributor(
         for part in parts:
             norm_part = unicodedata.normalize("NFC", part)
             conds.append(_text_filter(column, norm_part, exact, split_comma=False))
-            # Also match the special-source variants so a search for the base
-            # name (e.g. "Kovačič") surfaces its -matricula / -geneanet records.
-            low = norm_part.lower()
-            for suffix in SPECIAL_SUFFIXES:
-                if low.endswith(suffix):
-                    continue
-                if norm_part.endswith("$"):
-                    var = norm_part[:-1] + suffix + "$"
-                else:
-                    var = norm_part + suffix
-                conds.append(_text_filter(column, var, exact, split_comma=False))
+            # Also match the special-source variants so an exact or end-anchored
+            # search for the base name (e.g. "Kovačič") surfaces its -matricula /
+            # -geneanet / -military records. Skip in unanchored fuzzy mode:
+            # `ILIKE '%part%'` already matches the suffixed names, whereas
+            # appending `-matricula` to a `%>` trigram filter lets the suffix
+            # trigrams alone match every other contributor's special source.
+            ends_with_anchor = norm_part.endswith("$")
+            if exact or ends_with_anchor:
+                bare = norm_part[:-1] if ends_with_anchor else norm_part
+                bare_low = bare.lower()
+                if not any(bare_low.endswith(s) for s in SPECIAL_SUFFIXES):
+                    for suffix in SPECIAL_SUFFIXES:
+                        var = (bare + suffix + "$") if ends_with_anchor else (bare + suffix)
+                        conds.append(_text_filter(column, var, exact, split_comma=False))
         if len(conds) == 1:
             query = query.filter(conds[0])
         elif len(conds) > 1:

@@ -463,7 +463,7 @@ def _pct(n, total):
 
 
 def _any(rules):
-    return " OR ".join(rules)
+    return " OR ".join(rules) if rules else "FALSE"
 
 
 def report(conn, tbl, rules, label):

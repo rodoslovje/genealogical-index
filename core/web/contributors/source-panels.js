@@ -18,7 +18,7 @@
 // filter/sort state inside is kept.
 
 import { t, tf } from '../i18n.js';
-import { escapeHtml, formatExportFilename } from '../lib/utils.js';
+import { escapeHtml, safeExternalUrl, formatExportFilename } from '../lib/utils.js';
 import { toUnicodeHref, toUnicodeSearch, currentParams } from '../lib/url.js';
 import { DOWNLOAD_ICON } from '../lib/icons.js';
 import { updateCurrentKey } from '../lib/view-cache.js';
@@ -154,8 +154,9 @@ function mountBooksTable(panelEl, matriculaBooks, booksCols, displayName) {
 
     tbody.innerHTML = sorted.map(b => {
       const date = escapeHtml(b.date || '');
-      const dateCell = b.url
-        ? `<a href="${b.url}" target="_blank" rel="noopener" title="${escapeHtml(b.name || '')}">${date}</a>`
+      const safeUrl = safeExternalUrl(b.url);
+      const dateCell = safeUrl
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" title="${escapeHtml(b.name || '')}">${date}</a>`
         : date;
       const lastMod = (b.last_modified || '').slice(0, 10);
       return `<tr>
@@ -227,7 +228,7 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
       async load(panelEl) {
         panelEl.innerHTML =
           cloudSectionHtml('contributor-tree-surname-cloud',
-            `${t('contributor_surnames_intro')} <strong>${displayName}</strong> ${t('contributor_surnames_outro')}`) +
+            `${t('contributor_surnames_intro')} <strong>${escapeHtml(displayName)}</strong> ${t('contributor_surnames_outro')}`) +
           historySectionHtml +
           (matchesGated ? '' : matchesHtml);
         loadSurnameCloud([part.contributor_ID], 'contributor-tree-surname-cloud');
@@ -253,7 +254,7 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
         const totalRecords = matriculaBooks.reduce((s, b) => s + (b.count || 0), 0);
         const summaryHtml = matriculaBooks.length
           ? `<p>${tf('matricula_books_summary',
-              `<strong>${displayName}</strong>`,
+              `<strong>${escapeHtml(displayName)}</strong>`,
               strongCount(matriculaBooks.length),
               strongCount(totalRecords),
               toUnicodeHref({ t: 'matricula' }))}</p>`
@@ -286,7 +287,7 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
         const totalPersons = cemeteries.reduce((s, c) => s + (c.persons_count || 0), 0);
         const summaryHtml = cemeteries.length
           ? `<p>${tf('geneanet_cemeteries_summary',
-              `<strong>${displayName}</strong>`,
+              `<strong>${escapeHtml(displayName)}</strong>`,
               strongCount(cemeteries.length),
               strongCount(totalPersons),
               toUnicodeHref({ t: 'geneanet' }))}</p>`
@@ -325,8 +326,9 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
             initialSort: { column: 'place', ascending: true },
             renderRow: (c) => {
               const name = escapeHtml(c.name || '');
-              const nameCell = c.url
-                ? `<a href="${c.url}" target="_blank" rel="noopener">${name}</a>`
+              const safeUrl = safeExternalUrl(c.url);
+              const nameCell = safeUrl
+                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">${name}</a>`
                 : name;
               return `<tr>
                 <td class="col-center">${escapeHtml(c.place || '')}</td>
@@ -358,7 +360,7 @@ export async function buildSourcePanels({ contribData, displayName, overlay }) {
       async load(panelEl) {
         panelEl.innerHTML =
           cloudSectionHtml('contributor-military-surname-cloud',
-            `${t('contributor_surnames_intro')} <strong>${displayName}</strong> ${t('contributor_surnames_outro')}`) +
+            `${t('contributor_surnames_intro')} <strong>${escapeHtml(displayName)}</strong> ${t('contributor_surnames_outro')}`) +
           historySectionHtml +
           (militaryMatches ? matchesHtml : '');
         loadSurnameCloud([part.contributor_ID], 'contributor-military-surname-cloud', { hideSectionIfEmpty: true });
