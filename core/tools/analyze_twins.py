@@ -93,11 +93,10 @@ _MONTHS = {
 }
 _FULL_DATE_RE = re.compile(r"(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})")
 
-# GEDCOM date ranges/periods ("BET 1935 AND 1942", "FROM 1935 TO 1942") aren't
-# caught by the DB's is_approx_date() (no BET/FROM keyword in that regex) and
-# can even false-positive has_day_precision() — "35 AND 1942" matches its
-# "\d{1,2} word \d{4}" shape, mistaking "AND" for a month. Treated the same
-# as an approximate date: excluded outright rather than guessed at.
+# GEDCOM date ranges/periods ("BET 1935 AND 1942", "FROM 1935 TO 1942") are
+# treated the same as an approximate date: excluded outright rather than
+# guessed at. (The DB's is_approx_date() / has_day_precision() handle them the
+# same way since the BET/FROM keywords and the anchored day-month-year regex.)
 _RANGE_DATE_RE = re.compile(r"\b(BET|BETWEEN|FROM)\b", re.IGNORECASE)
 
 

@@ -11,7 +11,7 @@ indeks.rodoslovje.si {
 }
 
 # Backend API — reverse proxy to the Docker container.
-indeks-api.rodoslovlje.si {
+indeks-api.rodoslovje.si {
     reverse_proxy sgi_api:8000
     encode gzip
 }

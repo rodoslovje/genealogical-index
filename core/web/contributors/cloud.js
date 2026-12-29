@@ -119,7 +119,10 @@ function buildSelectOptions(contributorData) {
   const sorted = [...contributorData].sort((a, b) => a.contributor_ID.localeCompare(b.contributor_ID));
   return `<option value="">${t('chart_surnames_all')}</option>` +
     `<option disabled>──────────────</option>` +
-    sorted.map(d => `<option value="${d.contributor_ID}">${d.contributor_ID}</option>`).join('');
+    sorted.map(d => {
+      const safeId = escapeHtml(d.contributor_ID);
+      return `<option value="${safeId}">${safeId}</option>`;
+    }).join('');
 }
 
 /** Populates the surname-cloud genealogist <select>. Idempotent. */
@@ -184,7 +187,10 @@ export async function loadSurnameCloud(contributors, targetId = 'surname-cloud',
       const ratio = (count - minCount) / range;
       const size = (0.75 + ratio * 1.75).toFixed(2);
       const opacity = (0.55 + ratio * 0.45).toFixed(2);
-      return `<span class="cloud-word" style="font-size:${size}rem;opacity:${opacity}" title="${tf('cloud_records', count)}" data-surname="${surname}" data-contributor="${contribParam}">${surname}</span>`;
+      const safeSurname = escapeHtml(surname);
+      const safeContrib = escapeHtml(contribParam);
+      const safeTitle = escapeHtml(tf('cloud_records', count));
+      return `<span class="cloud-word" style="font-size:${size}rem;opacity:${opacity}" title="${safeTitle}" data-surname="${safeSurname}" data-contributor="${safeContrib}">${safeSurname}</span>`;
     }).join('');
 
     cloud.querySelectorAll('.cloud-word').forEach(el => {

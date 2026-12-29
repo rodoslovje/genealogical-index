@@ -1,6 +1,6 @@
 import { t } from '../i18n.js';
 import { renderTable, exportToCSV } from '../table.js';
-import { baseContributorName, formatExportFilename } from '../lib/utils.js';
+import { baseContributorName, escapeHtml, formatExportFilename } from '../lib/utils.js';
 import { API_BASE_URL } from '../config.js';
 import { toUnicodeHref } from '../lib/url.js';
 import { DOWNLOAD_ICON } from '../lib/icons.js';
@@ -73,7 +73,7 @@ export async function renderMatchesSummary({ sectionEl, primary, displayName, ov
       <button class="export-btn export-matches-summary-btn" title="${t('download_csv')}">${DOWNLOAD_ICON}CSV</button>
     </div>
     <div class="matches-summary-content">
-      <p>${t('matches_found_intro')} <strong>${displayName}</strong>.<br>${t('matches_found_outro')}</p>
+      <p>${t('matches_found_intro')} <strong>${escapeHtml(displayName)}</strong>.<br>${t('matches_found_outro')}</p>
       <div id="matches-surname-scope"></div>
       <p id="matches-surname-error" class="match-surname-error" style="display: none;"></p>
       ${sections.map(s => `<div class="matches-summary-group" data-source="${s.source}">

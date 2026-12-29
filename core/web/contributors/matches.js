@@ -1,6 +1,6 @@
 import { t, formatTitleSuffix } from '../i18n.js';
 import {
-  shortenUrlLabel, baseContributorName, matriculaIndicatorHtml, geneanetIndicatorHtml, militaryIndicatorHtml, deceasedIndicatorHtml, deceasedTitleAttr, deceasedYears, escapeHtml, contributorTypeLabelKey,
+  shortenUrlLabel, baseContributorName, matriculaIndicatorHtml, geneanetIndicatorHtml, militaryIndicatorHtml, deceasedIndicatorHtml, deceasedTitleAttr, deceasedYears, escapeHtml, safeExternalUrl, sanitizeHtml, contributorTypeLabelKey,
 } from '../lib/utils.js';
 import { toUnicodeHref } from '../lib/url.js';
 
@@ -43,12 +43,13 @@ function renderMemorial(contribData, displayName, url) {
     ? `${t('memorial_title')} — <strong>${name}</strong> (${escapeHtml(years)})`
     : `${t('memorial_title')} — <strong>${name}</strong>`;
   const links = [];
-  if (url) {
-    links.push(`<a href="${url}" target="_blank" rel="noopener">🔗 ${shortenUrlLabel(url)}</a>`);
+  const safeUrl = safeExternalUrl(url);
+  if (safeUrl) {
+    links.push(`<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">🔗 ${escapeHtml(shortenUrlLabel(safeUrl))}</a>`);
   }
-  const memorialUrl = contribData._memorial_url;
+  const memorialUrl = safeExternalUrl(contribData._memorial_url);
   if (memorialUrl) {
-    links.push(`<a href="${memorialUrl}" target="_blank" rel="noopener">🕯 ${t('memorial_page')}</a>`);
+    links.push(`<a href="${escapeHtml(memorialUrl)}" target="_blank" rel="noopener">🕯 ${t('memorial_page')}</a>`);
   }
   const linksHtml = links.length
     ? `<div class="contributor-memorial-links">${links.join('<span class="contributor-memorial-sep">·</span>')}</div>`
@@ -161,7 +162,7 @@ export async function renderMatchesPage(contributor, withPartner) {
         const partnerInd  = matriculaIndicatorHtml(withPartner, t('icon_matricula_index')) + geneanetIndicatorHtml(withPartner, t('icon_geneanet_index')) + militaryIndicatorHtml(withPartner, t('icon_military_index')) + deceasedIndicatorHtml(withPartner, t('memorial_title'));
         document.title = `${t('no_results')} | ${t('site_title')}`;
         container.innerHTML = `<div class="matches-page-header">
-          <h2 class="matches-page-title"><span${deceasedTitleAttr(withPartner, t('memorial_title'))}>${safePartner}</span>${partnerInd} × <a href="${toUnicodeHref({ t: 'contributors', c: displayName })}" data-spa-nav style="color: inherit; text-decoration: none;"${deceasedTitleAttr(displayName, t('memorial_title'))}>${displayName}</a> - ${formatTitleSuffix(t('col_matches'))}</h2>
+          <h2 class="matches-page-title"><span${deceasedTitleAttr(withPartner, t('memorial_title'))}>${safePartner}</span>${partnerInd} × <a href="${toUnicodeHref({ t: 'contributors', c: displayName })}" data-spa-nav style="color: inherit; text-decoration: none;"${deceasedTitleAttr(displayName, t('memorial_title'))}>${escapeHtml(displayName)}</a> - ${formatTitleSuffix(t('col_matches'))}</h2>
         </div>
         <p>${t('no_results')}</p>`;
         return;
@@ -176,16 +177,18 @@ export async function renderMatchesPage(contributor, withPartner) {
     document.title = `${displayName} - ${formatTitleSuffix(t(contribDataTypeLabelKey(contribData, contributor)))} | ${t('site_title')}`;
 
     const urlMap = getContributorUrlMap();
-    const url = urlMap[displayName] || (contribData._tree?._url) || (contribData._geneanet?._url) || (contribData._matricula?._url);
+    const rawUrl = urlMap[displayName] || (contribData._tree?._url) || (contribData._geneanet?._url) || (contribData._matricula?._url);
+    const url = safeExternalUrl(rawUrl);
+    const safeDisplay = escapeHtml(displayName);
     // A deceased genealogist gets an "In memoriam" panel instead of the plain
     // link box — their personal page and any memorial page move inside it, so
     // the page never shows two separate link blocks.
     const memorialHtml = renderMemorial(contribData, displayName, url);
-    const urlHtml = (url && !memorialHtml) ? `<div style="margin-bottom: 20px; font-size: 0.95rem; color: #444;">${t('more_info_about')} <strong>${displayName}</strong>:<div style="margin-top: 8px;"><a href="${url}" target="_blank" rel="noopener">🔗 ${shortenUrlLabel(url)}</a></div></div>` : '';
-    const introHtml = contribData._intro ? `<div class="contributor-intro" style="margin-bottom: 20px; font-size: 0.95rem; line-height: 1.6;">${contribData._intro}</div>` : '';
+    const urlHtml = (url && !memorialHtml) ? `<div style="margin-bottom: 20px; font-size: 0.95rem; color: #444;">${t('more_info_about')} <strong>${safeDisplay}</strong>:<div style="margin-top: 8px;"><a href="${escapeHtml(url)}" target="_blank" rel="noopener">🔗 ${escapeHtml(shortenUrlLabel(url))}</a></div></div>` : '';
+    const introHtml = contribData._intro ? `<div class="contributor-intro" style="margin-bottom: 20px; font-size: 0.95rem; line-height: 1.6;">${sanitizeHtml(contribData._intro)}</div>` : '';
 
     container.innerHTML = `<div class="matches-page-header">
-      <h2 class="matches-page-title"><span${deceasedTitleAttr(displayName, t('memorial_title'))}>${displayName}</span>${deceasedIndicatorHtml(displayName, t('memorial_title'))} - ${formatTitleSuffix(t(contribDataTypeLabelKey(contribData, contributor)))}</h2>
+      <h2 class="matches-page-title"><span${deceasedTitleAttr(displayName, t('memorial_title'))}>${safeDisplay}</span>${deceasedIndicatorHtml(displayName, t('memorial_title'))} - ${formatTitleSuffix(t(contribDataTypeLabelKey(contribData, contributor)))}</h2>
     </div>
     ${renderContributorStats(contribData)}
     ${memorialHtml}

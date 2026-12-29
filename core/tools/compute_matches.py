@@ -90,7 +90,7 @@ FILL_BATCH_ROWS = 100_000  # rows per transaction when filling the precomputed
 # up. With batches, a killed run loses at most one batch: full recomputes
 # checkpoint their position in match_meta, incremental fills are driven by
 # the birth_q/marriage_q NULL markers.
-MATCH_COLUMN_SCHEMA_VERSION = 1  # bump when the definition of any
+MATCH_COLUMN_SCHEMA_VERSION = 2  # bump when the definition of any
 # precomputed match column changes (name_canon_text(), list_match_text(),
 # date_qualifier(), the *_full_date normalisation, ...) — it is hashed into
 # the match_meta version stamp, so bumping forces a full recompute of the
@@ -298,7 +298,8 @@ _NAME_CANON_SETUP_SQL = text(r"""
 # candidates re-ran all of them 500 times, in every pair job. They are
 # pure functions of the row, so main() computes them once per row instead:
 #   *_q               date_qualifier() code (0/1/2/3)
-#   *_full_date       lower(trim(date)) when day-precise, else NULL —
+#   *_full_date       normalize_full_date(date) ("d mon yyyy") when
+#                     day-precise, else NULL —
 #                     full_*_match becomes a plain equality
 #   *_match_text      list_match_text() of the JSONB list
 # birth_q/marriage_q double as the "row is filled in" marker (they are
@@ -339,19 +340,43 @@ _MATCH_COLUMNS_DDL = text("""
 # with only such elements yields NULL, which downstream treats as "no data"
 # (the old id-stripped comparison scored two id-only lists as a perfect 1.0).
 _LIST_MATCH_TEXT_SQL = text(r"""
+    -- True only for an unqualified GEDCOM day+month+year date (e.g. "20 NOV 1892",
+    -- or dual-dated "19 JAN 1751/52").
+    -- Excludes qualified dates ("ABT 20 NOV 1892") and ranges ("BET 1935 AND 1942").
+    CREATE OR REPLACE FUNCTION has_day_precision(d text) RETURNS boolean
+        LANGUAGE sql IMMUTABLE PARALLEL SAFE AS
+    $$
+    SELECT COALESCE(d, '') ~* '^\s*(0?[1-9]|[12][0-9]|3[01])\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+\d{4}(/\d{1,2})?\s*$'
+    $$;
+
+    -- Normalizes an unqualified day-precise GEDCOM date into canonical
+    -- "d mon yyyy" form (no leading zero on day, 3-letter lowercase month,
+    -- single spaces), or NULL when the date is not day-precise.
+    CREATE OR REPLACE FUNCTION normalize_full_date(d text) RETURNS text
+        LANGUAGE sql IMMUTABLE PARALLEL SAFE AS
+    $$
+    SELECT CASE WHEN has_day_precision(d) THEN
+        concat_ws(' ',
+            ltrim(split_part(regexp_replace(lower(trim(d)), '\s+', ' ', 'g'), ' ', 1), '0'),
+            left(split_part(regexp_replace(lower(trim(d)), '\s+', ' ', 'g'), ' ', 2), 3),
+            split_part(regexp_replace(lower(trim(d)), '\s+', ' ', 'g'), ' ', 3)
+        )
+    END
+    $$;
+
     -- Classifies a GEDCOM date string's qualifier: 0 = plain, 1 = symmetric
-    -- approximation (ABT/EST/CAL/CIRCA/~), 2 = BEF (recorded year is an
-    -- UPPER bound on the true year), 3 = AFT (a LOWER bound). Unlike the
-    -- older is_approx_date(), this keeps BEF/AFT directional: "AFT 1850"
-    -- widens the tolerance only towards later years — a person born 1836
-    -- is not a candidate for an "AFT 1850" birth.
+    -- approximation or range (ABT/EST/CAL/BET/FROM/CIRCA/~), 2 = BEF (recorded
+    -- year is an UPPER bound on the true year), 3 = AFT (a LOWER bound).
+    -- Unlike the older is_approx_date(), this keeps BEF/AFT directional:
+    -- "AFT 1850" widens the tolerance only towards later years — a person born
+    -- 1836 is not a candidate for an "AFT 1850" birth.
     CREATE OR REPLACE FUNCTION date_qualifier(d text) RETURNS int
         LANGUAGE sql IMMUTABLE PARALLEL SAFE AS
     $$
     SELECT CASE
         WHEN COALESCE(d, '') ~* '\y(BEF|BEFORE)\y' THEN 2
         WHEN COALESCE(d, '') ~* '\y(AFT|AFTER)\y' THEN 3
-        WHEN COALESCE(d, '') ~* '\y(ABT|ABOUT|EST|ESTIMATED|CAL|CALC|CALCULATED|CIRCA|CA)\y|~' THEN 1
+        WHEN COALESCE(d, '') ~* '\y(ABT|ABOUT|EST|ESTIMATED|CAL|CALC|CALCULATED|CIRCA|CA|BET|BETWEEN|FROM)\y|~' THEN 1
         ELSE 0 END
     $$;
 
@@ -1300,8 +1325,12 @@ def clear_api_cache(log_fn=None):
     say = log_fn or print
     say("Clearing API server cache...")
     try:
+        headers = {}
+        token = os.getenv("CACHE_CLEAR_TOKEN")
+        if token:
+            headers["X-Cache-Clear-Token"] = token
         req = urllib.request.Request(
-            "http://localhost:8000/api/cache/clear", method="POST"
+            "http://localhost:8000/api/cache/clear", method="POST", headers=headers
         )
         with urllib.request.urlopen(req, timeout=5) as response:
             if response.status == 200:
@@ -1381,8 +1410,8 @@ def main(workers=4):
         "name_canon = name_canon_text(name_fold), "
         "birth_q = date_qualifier(date_of_birth), "
         "death_q = date_qualifier(date_of_death), "
-        "birth_full_date = CASE WHEN has_day_precision(date_of_birth) THEN lower(trim(date_of_birth)) END, "
-        "death_full_date = CASE WHEN has_day_precision(date_of_death) THEN lower(trim(date_of_death)) END, "
+        "birth_full_date = normalize_full_date(date_of_birth), "
+        "death_full_date = normalize_full_date(date_of_death), "
         "parents_match_text = list_match_text(parents_list), "
         "partners_match_text = list_match_text(partners_list)"
     )
@@ -1391,7 +1420,7 @@ def main(workers=4):
         "husband_name_canon = name_canon_text(husband_name_fold), "
         "wife_name_canon = name_canon_text(wife_name_fold), "
         "marriage_q = date_qualifier(date_of_marriage), "
-        "marriage_full_date = CASE WHEN has_day_precision(date_of_marriage) THEN lower(trim(date_of_marriage)) END, "
+        "marriage_full_date = normalize_full_date(date_of_marriage), "
         "husband_parents_match_text = list_match_text(husband_parents), "
         "wife_parents_match_text = list_match_text(wife_parents), "
         "children_match_text = list_match_text(children_list)"

@@ -7,7 +7,7 @@ import { dateHtml, dateDiffHtml } from '../lib/date-display.js';
 import {
   isPrivate, getExpandCollapseIcon, shortenUrlLabel, baseContributorName,
   isMatriculaContributor, matriculaIndicatorHtml, geneanetIndicatorHtml, militaryIndicatorHtml, deceasedIndicatorHtml, deceasedTitleAttr, isSpecialContributor, altSurnameIconHtml, baptismIconHtml, notesIconHtml,
-  escapeHtml, highlightDifferences, formatExportFilename, classifyMatchPair, HIGHLIGHTABLE,
+  escapeHtml, safeExternalUrl, highlightDifferences, formatExportFilename, classifyMatchPair, HIGHLIGHTABLE,
 } from '../lib/utils.js';
 import { API_BASE_URL } from '../config.js';
 import { toUnicodeHref, currentParams, toUnicodeSearch, getParam } from '../lib/url.js';
@@ -172,10 +172,12 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
   const isUnit = unit !== null;
 
   const urlMap = getContributorUrlMap();
-  const contribUrl = urlMap[contributor];
-  const partnerUrl = isUnit ? null : urlMap[partner];
+  const contribUrl = safeExternalUrl(urlMap[contributor]);
+  const partnerUrl = isUnit ? '' : safeExternalUrl(urlMap[partner]);
   const contribBase = baseContributorName(contributor);
-  const partnerBase = isUnit ? escapeHtml(matchUnitLabel(unit)) : baseContributorName(partner);
+  const partnerBaseRaw = isUnit ? matchUnitLabel(unit) : baseContributorName(partner);
+  const safeContribBase = escapeHtml(contribBase);
+  const safePartnerBase = escapeHtml(partnerBaseRaw);
   const contribInd  = matriculaIndicatorHtml(contributor, t('icon_matricula_index')) + geneanetIndicatorHtml(contributor, t('icon_geneanet_index')) + militaryIndicatorHtml(contributor, t('icon_military_index')) + deceasedIndicatorHtml(contributor, t('memorial_title'));
   const partnerInd  = matriculaIndicatorHtml(partner, t('icon_matricula_index')) + geneanetIndicatorHtml(partner, t('icon_geneanet_index')) + militaryIndicatorHtml(partner, t('icon_military_index')) + (isUnit ? '' : deceasedIndicatorHtml(partner, t('memorial_title')));
 
@@ -183,20 +185,20 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
   if (contribUrl || partnerUrl) {
     urlsHtml = `<div style="margin-bottom: 20px; font-size: 0.95rem; color: #444; display: flex; flex-wrap: wrap; gap: 16px 40px;">`;
     if (partnerUrl) {
-      urlsHtml += `<div>${t('more_info_about')} <strong>${partnerBase}</strong>${partnerInd}:<div style="margin-top: 8px;"><a href="${partnerUrl}" target="_blank" rel="noopener">🔗 ${shortenUrlLabel(partnerUrl)}</a></div></div>`;
+      urlsHtml += `<div>${t('more_info_about')} <strong>${safePartnerBase}</strong>${partnerInd}:<div style="margin-top: 8px;"><a href="${escapeHtml(partnerUrl)}" target="_blank" rel="noopener">🔗 ${escapeHtml(shortenUrlLabel(partnerUrl))}</a></div></div>`;
     }
     if (contribUrl) {
-      urlsHtml += `<div>${t('more_info_about')} <strong>${contribBase}</strong>${contribInd}:<div style="margin-top: 8px;"><a href="${contribUrl}" target="_blank" rel="noopener">🔗 ${shortenUrlLabel(contribUrl)}</a></div></div>`;
+      urlsHtml += `<div>${t('more_info_about')} <strong>${safeContribBase}</strong>${contribInd}:<div style="margin-top: 8px;"><a href="${escapeHtml(contribUrl)}" target="_blank" rel="noopener">🔗 ${escapeHtml(shortenUrlLabel(contribUrl))}</a></div></div>`;
     }
     urlsHtml += `</div>`;
   }
 
   const contribTitle = deceasedTitleAttr(contributor, t('memorial_title'));
   const partnerTitle = isUnit ? '' : deceasedTitleAttr(partner, t('memorial_title'));
-  const primaryHtml = `<strong><a href="${toUnicodeHref({ t: 'contributors', c: contribBase })}" data-spa-nav${contribTitle}>${contribBase}</a></strong>${contribInd}`;
+  const primaryHtml = `<strong><a href="${toUnicodeHref({ t: 'contributors', c: contribBase })}" data-spa-nav${contribTitle}>${safeContribBase}</a></strong>${contribInd}`;
   const secondaryHtml = isUnit
-    ? `<strong>${partnerBase}</strong>${partnerInd}`
-    : `<strong><a href="${toUnicodeHref({ t: 'contributors', c: partnerBase })}" data-spa-nav${partnerTitle}>${partnerBase}</a></strong>${partnerInd}`;
+    ? `<strong>${safePartnerBase}</strong>${partnerInd}`
+    : `<strong><a href="${toUnicodeHref({ t: 'contributors', c: partnerBaseRaw })}" data-spa-nav${partnerTitle}>${safePartnerBase}</a></strong>${partnerInd}`;
   // A parish / place page compares a place with a genealogist, not two
   // genealogists, so it gets its own wording.
   const introKey = !isUnit ? 'matches_detail_intro'
@@ -206,7 +208,7 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
 
   let baseHtml = `
     <div class="matches-page-header">
-      <h2 class="matches-page-title"><span${partnerTitle}>${partnerBase}</span>${partnerInd} × <a href="${toUnicodeHref({ t: 'contributors', c: contribBase })}" data-spa-nav style="color: inherit; text-decoration: none;"${contribTitle}>${contribBase}</a>${contribInd} - ${formatTitleSuffix(t('col_matches'))}</h2>
+      <h2 class="matches-page-title"><span${partnerTitle}>${safePartnerBase}</span>${partnerInd} × <a href="${toUnicodeHref({ t: 'contributors', c: contribBase })}" data-spa-nav style="color: inherit; text-decoration: none;"${contribTitle}>${safeContribBase}</a>${contribInd} - ${formatTitleSuffix(t('col_matches'))}</h2>
     </div>
     <p>${introText}</p>
     ${urlsHtml}`;
@@ -586,8 +588,8 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
           const partnerBaseL = baseContributorName(bContrib);
           const contribIndicator = matriculaIndicatorHtml(aContrib, t('icon_matricula_index')) + geneanetIndicatorHtml(aContrib, t('icon_geneanet_index')) + militaryIndicatorHtml(aContrib, t('icon_military_index'));
           const partnerIndicator = matriculaIndicatorHtml(bContrib, t('icon_matricula_index')) + geneanetIndicatorHtml(bContrib, t('icon_geneanet_index')) + militaryIndicatorHtml(bContrib, t('icon_military_index'));
-          const contributorLink = `<a href="${toUnicodeHref({ t: 'contributors', c: contribBaseL })}" data-spa-nav>${contribBaseL}</a>${contribIndicator}`;
-          const partnerLink = `<a href="${toUnicodeHref({ t: 'contributors', c: partnerBaseL })}" data-spa-nav>${partnerBaseL}</a>${partnerIndicator}`;
+          const contributorLink = `<a href="${toUnicodeHref({ t: 'contributors', c: contribBaseL })}" data-spa-nav>${escapeHtml(contribBaseL)}</a>${contribIndicator}`;
+          const partnerLink = `<a href="${toUnicodeHref({ t: 'contributors', c: partnerBaseL })}" data-spa-nav>${escapeHtml(partnerBaseL)}</a>${partnerIndicator}`;
 
           // Badges counting how many fields this pair contributes new data
           // for ("+N") from the partner, new links ("🔗N") from the partner,
@@ -599,12 +601,12 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
           if (diffCount)    badgesHtml += `<span class="match-badge match-badge-diff" title="${t('tip_match_diff').replace(/"/g, '&quot;')}">≠${diffCount}</span>`;
           const badgesRowHtml = badgesHtml ? `<div class="match-badges">${badgesHtml}</div>` : '';
 
-          return `<tr class="match-pair-row ${pairCls}" data-row-key="${keyFor(r.record_a)}">
+          return `<tr class="match-pair-row ${pairCls}" data-row-key="${escapeHtml(keyFor(r.record_a))}">
                     ${aCells}
                     <td class="match-pair-label match-pair-label-a col-center">${contributorLink}</td>
                     <td rowspan="2" class="match-conf col-center">${conf}%${badgesRowHtml}${compareLinkHtml}</td>
                   </tr>
-                  <tr class="match-pair-row ${pairCls}" data-row-key="${keyFor(r.record_b)}">
+                  <tr class="match-pair-row ${pairCls}" data-row-key="${escapeHtml(keyFor(r.record_b))}">
                     ${bCells}
                     <td class="match-pair-label match-pair-label-b col-center">${partnerLink}</td>
                   </tr>`;

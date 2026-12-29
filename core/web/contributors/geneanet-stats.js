@@ -1,7 +1,7 @@
 import { t, getCurrentLang } from '../i18n.js';
 import { API_BASE_URL } from '../config.js';
 import siteConfig from '@site-config';
-import { escapeHtml, baseContributorName, deceasedIndicatorHtml, deceasedTitleAttr, ensureLeaflet, formatExportFilename } from '../lib/utils.js';
+import { escapeHtml, safeExternalUrl, baseContributorName, deceasedIndicatorHtml, deceasedTitleAttr, ensureLeaflet, formatExportFilename } from '../lib/utils.js';
 import { toUnicodeHref } from '../lib/url.js';
 import { csvCell, csvFooter, downloadCsv } from '../lib/csv.js';
 import { setupSortableTable, buildThead, renderDoughnut, setupCollapsibleHeader } from './matricula-stats.js';
@@ -108,8 +108,9 @@ async function renderMap(cemeteries) {
     const contrib = c.contributor
       ? `<br>${t('col_contributor')}: ${escapeHtml(baseContributorName(c.contributor))}`
       : '';
-    const link = c.url
-      ? `<br><a href="${c.url}" target="_blank" rel="noopener">Geneanet</a>`
+    const safeUrl = safeExternalUrl(c.url);
+    const link = safeUrl
+      ? `<br><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">Geneanet</a>`
       : '';
     m.bindPopup(`<strong>${title}</strong><br>${typeLabel(c.type)} · ${place}<br>${counts}${contrib}${link}`);
     return m;
@@ -148,8 +149,9 @@ function renderCemeteriesSection(cemeteries) {
 
   const renderRow = (c) => {
     const name = escapeHtml(c.name || '');
-    const nameCell = c.url
-      ? `<a href="${c.url}" target="_blank" rel="noopener">${name}</a>`
+    const safeUrl = safeExternalUrl(c.url);
+    const nameCell = safeUrl
+      ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">${name}</a>`
       : name;
     // Same Source cell as the Matricula index: SPA link to the genealogist's
     // page plus the memorial mark for deceased contributors.

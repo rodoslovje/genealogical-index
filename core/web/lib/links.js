@@ -1,4 +1,5 @@
 import { t, getCurrentLang } from '../i18n.js';
+import { escapeHtml, safeExternalUrl } from './utils.js';
 
 export function parseLinksList(links) {
   if (!links) return [];
@@ -61,13 +62,15 @@ export function formatLinks(links, diffAgainst, markAdd = true) {
       titleText = `${titleText} - ${domain}`;
     } catch (e) {}
 
-    const href = url.includes('matricula-online.eu')
+    const rawHref = url.includes('matricula-online.eu')
       ? url.replace(MATRICULA_LANG_RE, `$1/${getCurrentLang()}/`)
       : url;
-    const anchor = `<a href="${href}" target="_blank" rel="noopener" title="${titleText}">${icon}</a>`;
+    const href = safeExternalUrl(rawHref);
+    if (!href) return '';
+    const anchor = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" title="${escapeHtml(titleText)}">${icon}</a>`;
     if (otherSet && !otherSet.has(diffKey(url)) && markAdd) {
       return `<span class="match-add match-add-link">${anchor}</span>`;
     }
     return anchor;
-  }).join(' ');
+  }).filter(Boolean).join(' ');
 }

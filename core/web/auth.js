@@ -29,7 +29,16 @@ export function getToken() {
 
 function parseJwt(token) {
   try {
-    return JSON.parse(atob(token.split('.')[1]));
+    const part = token.split('.')[1];
+    if (!part) return null;
+    const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const bin = atob(padded);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const json = typeof TextDecoder !== 'undefined'
+      ? new TextDecoder('utf-8').decode(bytes)
+      : decodeURIComponent(Array.from(bytes, b => '%' + b.toString(16).padStart(2, '0')).join(''));
+    return JSON.parse(json);
   } catch (e) {
     return null;
   }

@@ -292,7 +292,8 @@ docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
 
 Adds `has_day_precision(text)`, a SQL helper used by `compute_matches.py` to
 detect a full `DD MON YYYY`-style date, as opposed to a bare year (`1892`) or
-month+year (`NOV 1892`). Used to give an exact full-date match (both sides
+month+year (`NOV 1892`). Qualified dates (`ABT 20 NOV 1892`) and ranges
+(`BET 1935 AND 1942`) don't count; a dual-dated year (`19 JAN 1751/52`) does. Used to give an exact full-date match (both sides
 record e.g. "20 NOV 1892") a higher confidence floor
 (`IDENTITY_KEY_CONFIDENCE_FULL = 0.99`) than a year-only coincidence
 (`IDENTITY_KEY_CONFIDENCE = 0.97`), for both persons (birth/death date) and

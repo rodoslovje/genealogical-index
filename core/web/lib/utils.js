@@ -116,6 +116,81 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+/** Validates an external URL so only http(s) links can enter an `href`.
+ *  Returns the trimmed URL string, or '' when missing, malformed, or using a
+ *  disallowed scheme (e.g. `javascript:`, `data:`). */
+export function safeExternalUrl(url) {
+  if (typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? trimmed : '';
+  } catch {
+    return '';
+  }
+}
+
+const SAFE_HTML_TAGS = new Set([
+  'a', 'b', 'br', 'em', 'hr', 'i', 'li', 'ol', 'p', 'small', 'span', 'strong', 'sub', 'sup', 'u', 'ul',
+]);
+const DROP_HTML_TAGS = new Set([
+  'script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'form', 'input', 'button', 'textarea', 'select', 'template', 'noscript',
+]);
+
+/** Sanitizes curated HTML (e.g. contributor introductions) against an allowlist
+ *  of safe formatting tags and http(s)/internal links. Strips scripts, event
+ *  handlers, and unsafe URL schemes. */
+export function sanitizeHtml(html) {
+  if (html === null || html === undefined) return '';
+  const str = String(html);
+  if (!str) return '';
+  if (typeof DOMParser === 'undefined') return escapeHtml(str);
+
+  const doc = new DOMParser().parseFromString(str, 'text/html');
+  const cleanNode = (node) => {
+    if (node.nodeType === 3) return document.createTextNode(node.nodeValue || '');
+    if (node.nodeType !== 1) return null;
+    const tag = node.tagName.toLowerCase();
+    if (DROP_HTML_TAGS.has(tag)) return null;
+
+    if (!SAFE_HTML_TAGS.has(tag)) {
+      const frag = document.createDocumentFragment();
+      for (const child of Array.from(node.childNodes)) {
+        const cleaned = cleanNode(child);
+        if (cleaned) frag.appendChild(cleaned);
+      }
+      return frag;
+    }
+
+    const el = document.createElement(tag);
+    if (tag === 'a') {
+      const rawHref = (node.getAttribute('href') || '').trim();
+      const href = safeExternalUrl(rawHref) || (/^(\/(?!\/)|\?)/.test(rawHref) ? rawHref : '');
+      if (href) el.setAttribute('href', href);
+      const title = node.getAttribute('title');
+      if (title) el.setAttribute('title', title);
+      if (node.hasAttribute('data-spa-nav')) el.setAttribute('data-spa-nav', '');
+      if (node.getAttribute('target') === '_blank') {
+        el.setAttribute('target', '_blank');
+        el.setAttribute('rel', 'noopener noreferrer');
+      }
+    }
+    for (const child of Array.from(node.childNodes)) {
+      const cleaned = cleanNode(child);
+      if (cleaned) el.appendChild(cleaned);
+    }
+    return el;
+  };
+
+  const wrapper = document.createElement('div');
+  for (const child of Array.from(doc.body.childNodes)) {
+    const cleaned = cleanNode(child);
+    if (cleaned) wrapper.appendChild(cleaned);
+  }
+  return wrapper.innerHTML;
+}
+
 // Strips combining diacritical marks after Unicode decomposition, so e.g.
 // "Štefe" and "Stefe" or "Frančiška" and "Franciska" compare equal — accent
 // transcription differences between contributors shouldn't read as diffs.
@@ -569,7 +644,7 @@ export function deceasedIndicatorHtml(name, tooltip) {
   const text = deceasedTooltip(name, tooltip);
   if (!text) return '';
   const safe = escapeHtml(text);
-  const url = deceasedMemorialUrl(name);
+  const url = safeExternalUrl(deceasedMemorialUrl(name));
   if (!url) {
     return ` <span class="deceased-indicator" title="${safe}" aria-label="${safe}">${DECEASED_INDICATOR}</span>`;
   }

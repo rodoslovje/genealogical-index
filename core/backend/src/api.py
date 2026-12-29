@@ -1,8 +1,9 @@
+import hmac
+import ipaddress
 import os
-import threading
 from contextlib import asynccontextmanager
 from typing import List, Optional
-from fastapi import Depends, FastAPI, Header, HTTPException, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import ORJSONResponse
 from sqlalchemy.orm import Session
@@ -19,6 +20,9 @@ from .database import SessionLocal, engine
 # issued by the JWT Authentication for WP REST API plugin can be verified here.
 JWT_SECRET = os.getenv("JWT_SECRET")
 JWT_ALGORITHM = "HS256"
+# Optional shared secret for POST /api/cache/clear. When unset, only direct
+# loopback callers (tools running inside the api container) are allowed.
+CACHE_CLEAR_TOKEN = os.getenv("CACHE_CLEAR_TOKEN")
 
 # Create database tables
 models.Base.metadata.create_all(bind=engine)
@@ -81,10 +85,10 @@ app.add_middleware(
     expose_headers=["X-Total-Count"],
 )
 
-# Build the contributors-page caches before anyone asks for them. In a daemon
-# thread, so a multi-second scan doesn't delay the API accepting requests — the
-# first visitor after a restart would otherwise pay for it.
-threading.Thread(target=crud.warm_caches, name="api-warm-up", daemon=True).start()
+# Build the contributors-page caches before anyone asks for them. In a single
+# daemon thread, so a multi-second scan doesn't delay the API accepting requests
+# — the first visitor after a restart would otherwise pay for it.
+crud.schedule_warm_caches(name="api-warm-up")
 
 # Tools for AI assistants (Model Context Protocol); see mcp_server.py. Its
 # route is added as is rather than mounted: a Mount answers /mcp with a
@@ -146,12 +150,39 @@ def health():
     return status
 
 
+def _is_direct_loopback(request: Request) -> bool:
+    """True only when the TCP peer is loopback and the request did not arrive
+    through a reverse proxy (which sets Forwarded / X-Forwarded-For)."""
+    if request.headers.get("x-forwarded-for") or request.headers.get("forwarded"):
+        return False
+    host = request.client.host if request.client else ""
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 @app.post("/api/cache/clear")
-def clear_cache():
+def clear_cache(
+    request: Request,
+    x_cache_clear_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
     """
     Manually clear the server's in-memory caches for timeline, top surnames,
-    and match counts. Useful after a data import.
+    and match counts. Useful after a data import. Restricted to direct loopback
+    callers (tools inside the container) or requests bearing CACHE_CLEAR_TOKEN.
     """
+    if CACHE_CLEAR_TOKEN:
+        provided = x_cache_clear_token
+        if not provided and authorization and authorization.lower().startswith("bearer "):
+            provided = authorization.split(" ", 1)[1].strip()
+        if not provided or not hmac.compare_digest(provided, CACHE_CLEAR_TOKEN):
+            raise HTTPException(status_code=403, detail="Forbidden")
+    elif not _is_direct_loopback(request):
+        raise HTTPException(status_code=403, detail="Forbidden")
     return crud.clear_all_caches()
 
 

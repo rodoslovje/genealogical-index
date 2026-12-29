@@ -1,6 +1,6 @@
 import { t, getCurrentLang } from '../i18n.js';
 import { API_BASE_URL } from '../config.js';
-import { escapeHtml, baseContributorName, deceasedIndicatorHtml, deceasedTitleAttr, ensureChartJs, formatExportFilename } from '../lib/utils.js';
+import { escapeHtml, safeExternalUrl, baseContributorName, deceasedIndicatorHtml, deceasedTitleAttr, ensureChartJs, formatExportFilename } from '../lib/utils.js';
 import { toUnicodeHref } from '../lib/url.js';
 import { DOWNLOAD_ICON } from '../lib/icons.js';
 import { csvCell, csvFooter, downloadCsv } from '../lib/csv.js';
@@ -172,8 +172,9 @@ function renderBooksSection(books) {
 
   const renderRow = (b) => {
     const date = escapeHtml(b.date || '');
-    const dateCell = b.url
-      ? `<a href="${b.url}" target="_blank" rel="noopener" title="${escapeHtml(b.name || '')}">${date}</a>`
+    const safeUrl = safeExternalUrl(b.url);
+    const dateCell = safeUrl
+      ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" title="${escapeHtml(b.name || '')}">${date}</a>`
       : date;
     const contrib = b.contributor ? baseContributorName(b.contributor) : '';
     const contribCell = contrib
