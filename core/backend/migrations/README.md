@@ -395,6 +395,27 @@ docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < core/backend/migrations/017_matches_by_person.sql
 ```
 
+### 018 — drop duplicate indexes
+
+Migrations 003–006 renamed the trigram GIN indexes to `*_trgm_gin` and the
+persons ext_id btree to `idx_person_contrib_ext`, but `import_to_db.py` kept
+creating the old names, so every update import recreated them next to the
+new ones: 15 GIN indexes and one btree stored twice (about 1.4 GiB on slo,
+0.1 GiB on cro, Dec 2026), all of them maintained on every import.
+`import_to_db.py` now uses the migration names (and also creates the three
+indexes from 006 / 008 a `--drop-tables` rebuild used to miss); this file
+drops the old copies.
+
+- First `CREATE INDEX CONCURRENTLY IF NOT EXISTS` for each kept index, so a
+  DB that never ran 003–006 keeps one copy; on one that did these are no-ops.
+- Then `DROP INDEX CONCURRENTLY IF EXISTS` for each old name. Online, no
+  table locks. Must run **outside** a transaction block. Re-runnable.
+
+```bash
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < core/backend/migrations/018_drop_duplicate_indexes.sql
+```
+
 ### Rollback
 
 If the migration fails partway, the `BEGIN/COMMIT` block aborts the
