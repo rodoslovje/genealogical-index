@@ -283,7 +283,7 @@ docker compose exec api python tools/import_to_db.py --mode update
 | `--skip-matches`            | Skips the automatic match computation after import         |
 | `-d, --detach`              | Runs the automatic match computation in the background     |
 
-By default, the import script **automatically triggers match computation** for any updated contributors. You can skip this with `--skip-matches` and run it separately (see §2.5).
+By default, the import script **automatically triggers match computation** for any updated contributors. Their pairs are queued together with each contributor's import, so with `--skip-matches` they wait in the queue: run them later with `trigger_matches.py --resume` (see §2.5). A contributor whose data file is missing is left as it was (nothing deleted), and the import ends with exit code 1 listing it.
 
 ---
 

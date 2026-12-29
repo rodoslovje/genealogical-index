@@ -53,8 +53,9 @@ engine = create_engine(DATABASE_URL, connect_args={"cursor_factory": ClientCurso
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
-def queue_pairs(db, pairs):
-    """Queue a list of (contributor_a, contributor_b) pairs for matching."""
+def queue_pairs(db, pairs, commit=True):
+    """Queue a list of (contributor_a, contributor_b) pairs for matching.
+    With commit=False the caller commits, e.g. together with an import."""
     if not pairs:
         return
     db.execute(
@@ -66,7 +67,8 @@ def queue_pairs(db, pairs):
         """),
         [{"a": a, "b": b} for a, b in pairs],
     )
-    db.commit()
+    if commit:
+        db.commit()
 
 
 def print_status(db):
@@ -106,7 +108,7 @@ def main():
     parser.add_argument(
         "--drop-all",
         action="store_true",
-        help="Delete all existing match results before queuing (use with --all for a clean rebuild)",
+        help="Delete all existing match results before queuing (only with --all, for a clean rebuild)",
     )
     parser.add_argument(
         "--clear",
@@ -132,6 +134,13 @@ def main():
         help="Run match computation in the background and exit immediately.",
     )
     args = parser.parse_args()
+    # --drop-all wipes every match and job: only a full rebuild may follow it.
+    # With --contributor it would leave all other pairs empty, with --resume
+    # it would delete the very jobs being resumed.
+    if args.drop_all and (not args.all or args.contributors or args.resume):
+        parser.error("--drop-all needs --all and goes with neither --contributor nor --resume")
+    if args.all and args.contributors:
+        parser.error("--all and --contributor exclude each other")
 
     db = SessionLocal()
     try:

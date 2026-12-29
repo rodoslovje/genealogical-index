@@ -971,9 +971,32 @@ def import_contributor(
     imp_persons=True,
     imp_families=True,
 ):
-    """Delete existing records for contributor and reinsert from JSON files."""
+    """Delete existing records for contributor and reinsert from JSON files,
+    and queue the contributor's match pairs in the same transaction.
+
+    Returns False, having changed nothing, when a file the metadata says has
+    records is missing: deleting first would leave the contributor empty, and
+    with its new last_modified committed every later run would call it up to
+    date. Left untouched, the next run tries again."""
     global _nul_stripped_count
     _nul_stripped_count = 0
+    persons_file = find_data_file(DATA_DIR, f"{contributor_id}-persons.json")
+    families_file = find_data_file(DATA_DIR, f"{contributor_id}-families.json")
+    missing = []
+    if imp_persons and persons_count > 0 and not os.path.exists(persons_file):
+        missing.append(persons_file)
+    if imp_families and families_count > 0 and not os.path.exists(families_file):
+        missing.append(families_file)
+    if missing:
+        visible = [
+            f for f in os.listdir(DATA_DIR) if contributor_id.casefold() in f.casefold()
+        ]
+        print(
+            f"  -> ERROR: missing {', '.join(missing)}; {contributor_id} left as it was.\n"
+            f"     (Docker sync issue? Container only sees: {visible})"
+        )
+        return False
+
     db.execute(
         text(
             "INSERT INTO contributors (name, last_modified, persons_count, families_count, links_count) "
@@ -1001,7 +1024,6 @@ def import_contributor(
             text("DELETE FROM persons WHERE contributor = :name"),
             {"name": contributor_id},
         )
-        persons_file = find_data_file(DATA_DIR, f"{contributor_id}-persons.json")
         if os.path.exists(persons_file):
             print(f"  -> Inserting person records (expecting {persons_count})...")
             start = time.perf_counter()
@@ -1031,22 +1053,12 @@ def import_contributor(
             )
             if count:
                 _print_done(count, start)
-        elif persons_count > 0:
-            visible = [
-                f
-                for f in os.listdir(DATA_DIR)
-                if contributor_id.casefold() in f.casefold()
-            ]
-            print(
-                f"  -> WARNING: Could not find persons file at {persons_file}\n     (Docker sync issue? Container only sees: {visible})"
-            )
 
     if imp_families:
         db.execute(
             text("DELETE FROM families WHERE contributor = :name"),
             {"name": contributor_id},
         )
-        families_file = find_data_file(DATA_DIR, f"{contributor_id}-families.json")
         if os.path.exists(families_file):
             print(f"  -> Inserting family records (expecting {families_count})...")
             start = time.perf_counter()
@@ -1080,25 +1092,44 @@ def import_contributor(
             )
             if count:
                 _print_done(count, start)
-        elif families_count > 0:
-            visible = [
-                f
-                for f in os.listdir(DATA_DIR)
-                if contributor_id.casefold() in f.casefold()
-            ]
-            print(
-                f"  -> WARNING: Could not find families file at {families_file}\n     (Docker sync issue? Container only sees: {visible})"
-            )
 
     if imp_persons or imp_families:
         _refresh_contributor_surnames(db, contributor_id)
 
+    # Its matches were deleted above, so its pairs go into the queue with the
+    # same commit: a run that dies at a later contributor can no longer leave
+    # this one, already "up to date", without matches.
+    n_pairs = _queue_contributor_pairs(db, contributor_id)
     db.commit()
+    print(f"  -> Queued {n_pairs} pair(s) for matching.")
     if _nul_stripped_count:
         print(
             f"  -> WARNING: stripped NUL byte from {_nul_stripped_count} "
             f"string value(s) for {contributor_id}"
         )
+    return True
+
+
+def _queue_contributor_pairs(db, contributor_id):
+    """Queue (without committing) a match job for every pair of this
+    contributor with another one already in the DB. Returns the pair count.
+    On --drop-tables the others are those imported so far; each later one
+    queues its pair with this one in turn."""
+    import trigger_matches
+
+    others = [
+        r.name
+        for r in db.execute(
+            text("SELECT name FROM contributors WHERE name <> :n"),
+            {"n": contributor_id},
+        ).fetchall()
+    ]
+    pairs = sorted(
+        (contributor_id, o) if contributor_id < o else (o, contributor_id)
+        for o in others
+    )
+    trigger_matches.queue_pairs(db, pairs, commit=False)
+    return len(pairs)
 
 
 def import_matricula_index(db):
@@ -1278,6 +1309,25 @@ def main():
 
     full_mode = args.mode == "full" or args.drop_tables
 
+    # Check the input before touching the DB: --drop-tables commits the
+    # drop, so a wrong working directory would otherwise leave it empty.
+    if not os.path.isdir(DATA_DIR):
+        print(f"Error: Data directory '{DATA_DIR}' not found.", file=sys.stderr)
+        sys.exit(1)
+
+    metadata_file = os.path.join(DATA_DIR, "metadata.json")
+    if not os.path.exists(metadata_file):
+        print(
+            f"Error: Metadata file '{metadata_file}' not found. Run extract script first.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    metadata = _load_json(metadata_file)
+    if not metadata:
+        print(f"Error: Metadata file '{metadata_file}' lists no contributors.", file=sys.stderr)
+        sys.exit(1)
+
     db = SessionLocal()
     print(
         f"Connecting to the database (mode: {args.mode}, drop_tables: {args.drop_tables})..."
@@ -1287,19 +1337,6 @@ def main():
         setup_full(db)
     else:
         setup_update(db)
-
-    if not os.path.isdir(DATA_DIR):
-        print(f"Error: Data directory '{DATA_DIR}' not found.")
-        return
-
-    metadata_file = os.path.join(DATA_DIR, "metadata.json")
-    if not os.path.exists(metadata_file):
-        print(
-            f"Error: Metadata file '{metadata_file}' not found. Run extract script first."
-        )
-        return
-
-    metadata = _load_json(metadata_file)
 
     removed_contributors = []
     if not args.drop_tables:
@@ -1355,6 +1392,7 @@ def main():
 
     total_contributors = len(metadata)
     updated_contributors = []
+    failed_contributors = []
     for index, meta in enumerate(metadata, start=1):
         contributor_id = meta["contributor"]
         last_modified = meta.get("last_modified", "")
@@ -1445,7 +1483,7 @@ def main():
                             print("  -> Forcing families update")
 
         if do_import:
-            import_contributor(
+            if import_contributor(
                 db,
                 contributor_id,
                 last_modified,
@@ -1454,8 +1492,10 @@ def main():
                 meta_links_count,
                 imp_persons,
                 imp_families,
-            )
-            updated_contributors.append(contributor_id)
+            ):
+                updated_contributors.append(contributor_id)
+            else:
+                failed_contributors.append(contributor_id)
 
     import_matricula_index(db)
     import_geneanet_index(db)
@@ -1467,11 +1507,16 @@ def main():
             f"contributor(s): {', '.join(sorted(synced_metadata))}"
         )
 
-    print("\nData import finished successfully.")
+    print(
+        "\nData import finished"
+        + (" with errors (see the end of the output)." if failed_contributors else " successfully.")
+    )
 
     # History for the growth statistics: a snapshot whenever the index
-    # changed, plus a first one on a site that has none yet. compute_matches
-    # replaces it with one carrying the match counts when its run finishes.
+    # changed, plus a first one on a site that has none yet. The updated
+    # contributors' pairs are already queued, so it carries their previous
+    # match counts forward; compute_matches replaces it with one carrying the
+    # fresh counts when its run finishes.
     import stats_snapshot
 
     if (
@@ -1483,13 +1528,11 @@ def main():
         stats_snapshot.snapshot_quietly(db)
 
     # A metadata-only change (someone marked deceased, a full name filled in)
-    # never lands in updated_contributors, but it does need the API's
+    # (or a removed contributor) never lands in updated_contributors, but it
+    # does need the API's
     # contributor cache dropped — without it the change is invisible for up to
     # an hour. It never needs matches recomputed, though.
-    if updated_contributors or synced_metadata:
-        import sys
-
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    if updated_contributors or removed_contributors or synced_metadata:
         import compute_matches
 
         # Drop the API caches so the imported data is visible immediately.
@@ -1502,28 +1545,15 @@ def main():
                 f"Updated {len(updated_contributors)} contributor(s). "
                 "Automatically triggering match computation..."
             )
-            import trigger_matches
-
-            all_names = [
-                r.name
-                for r in db.execute(text("SELECT name FROM contributors")).fetchall()
-            ]
-            pairs = set()
-            for t in updated_contributors:
-                for other in all_names:
-                    if other != t:
-                        a, b = (t, other) if t < other else (other, t)
-                        pairs.add((a, b))
-            pairs = sorted(pairs)
-
-            if pairs:
-                trigger_matches.queue_pairs(db, pairs)
-                print(f"Queued {len(pairs)} pairs for matching.")
+            # The pairs were queued with each contributor's import.
+            pending = db.execute(
+                text("SELECT 1 FROM match_jobs WHERE status = 'pending' LIMIT 1")
+            ).first()
 
             db.close()
             db = None
 
-            if pairs:
+            if pending:
                 if args.detach:
                     import subprocess
 
@@ -1543,12 +1573,20 @@ def main():
                     compute_matches.main(workers=args.workers)
         elif updated_contributors:
             print(
-                f"Updated {len(updated_contributors)} contributor(s). "
-                "Run matches manually: python tools/trigger_matches.py --all"
+                f"Updated {len(updated_contributors)} contributor(s); their pairs "
+                "are queued. Run matches: python tools/trigger_matches.py --resume"
             )
 
     if db is not None:
         db.close()
+
+    if failed_contributors:
+        print(
+            f"\nERROR: {len(failed_contributors)} contributor(s) not imported "
+            f"(missing data files): {', '.join(failed_contributors)}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 if __name__ == "__main__":

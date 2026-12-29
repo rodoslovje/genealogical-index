@@ -20,7 +20,8 @@ same day replaces the first.
 Match columns (`matched_persons`, `match_partners`) are only meaningful when
 no match job is pending: an import deletes an updated contributor's matches
 and the run that restores them may finish the next day. While jobs are
-queued or running, each contributor's match columns are carried forward from
+queued, running, or left 'stopped' / 'error' by an unfinished run, each
+contributor's match columns are carried forward from
 their latest earlier snapshot instead (NULL if there is none).
 
 A renamed contributor keeps its history: when a snapshot finds a
@@ -192,7 +193,7 @@ def take_snapshot(conn):
     jobs_open = conn.execute(
         text(
             "SELECT EXISTS (SELECT 1 FROM match_jobs "
-            "WHERE status IN ('pending', 'running'))"
+            "WHERE status IN ('pending', 'running', 'stopped', 'error'))"
         )
     ).scalar()
     conn.execute(
@@ -208,7 +209,7 @@ def take_snapshot(conn):
 def _report(n, with_matches, renames):
     lines = [
         f"Statistics snapshot: {n} contributor(s)"
-        + ("" if with_matches else " (match jobs pending — matches carried forward)")
+        + ("" if with_matches else " (match jobs unfinished — matches carried forward)")
     ]
     lines += [f"  history follows rename: {old} -> {new}" for old, new in sorted(renames.items())]
     return lines
