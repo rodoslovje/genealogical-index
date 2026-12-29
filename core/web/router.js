@@ -255,9 +255,9 @@ export function activateTab(targetTab, { skipHistory = false, initial = false } 
 }
 
 // --- SPA navigation (shared by link clicks and popstate) ---
-// `triggerSearch` false on browser Back/Forward — the results table for the
-// returned-to URL is still in the DOM from when that search originally ran,
-// so we skip the fetch and just switch tabs / refill the form.
+// `triggerSearch` false on browser Back/Forward: when the results on screen
+// are the returned-to URL's, the fetch is skipped and only the tab / form
+// change; when they belong to another search, restoreFromURL runs it again.
 function navigateToURL({ triggerSearch = true } = {}) {
   // If the user followed a legacy ?t=birth / ?t=death link, rewrite it before doing anything.
   normalizeLegacyURL();

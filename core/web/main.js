@@ -86,21 +86,9 @@ async function init() {
     // logic looks at the URL, so the address bar shows the canonical form.
     normalizeLegacyURL();
 
-    // Infer active tab from the (now-normalized) URL.
-    const urlParams = currentParams();
-    if (maybeRouteMatricula(urlParams)) {
-      return;
-    }
-    if (maybeRouteGeneanet(urlParams)) {
-      return;
-    }
-    if (maybeRouteCompare(urlParams)) {
-      return;
-    }
-    activateTab(tabIdFromParams(urlParams), { initial: true });
-
-    restoreFromURL();
-
+    // Registered before routing: a first visit straight to a side route
+    // (?t=matricula / geneanet / compare) returns early below, and the
+    // language switch must still work in every view reached from there.
     onLanguageChange(() => {
       // Cached (not currently visible) views hold markup in the old
       // language; drop them so a later back/forward into one re-renders
@@ -117,6 +105,21 @@ async function init() {
         relocalizeCompare();
       }
     });
+
+    // Infer active tab from the (now-normalized) URL.
+    const urlParams = currentParams();
+    if (maybeRouteMatricula(urlParams)) {
+      return;
+    }
+    if (maybeRouteGeneanet(urlParams)) {
+      return;
+    }
+    if (maybeRouteCompare(urlParams)) {
+      return;
+    }
+    activateTab(tabIdFromParams(urlParams), { initial: true });
+
+    restoreFromURL();
   } catch (err) {
     loading.style.display = 'block';
     loading.textContent = t('init_error');

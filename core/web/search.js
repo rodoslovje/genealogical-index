@@ -11,6 +11,26 @@ import siteConfig from '@site-config';
 let lastGeneralResults = null;
 const lastAdvResults = { person: null, family: null };
 
+// Per search type: the URL query of the search whose results are on screen,
+// and a counter that lets only the newest request render. A slower earlier
+// response arriving last would otherwise replace the newer results.
+const renderedSearch = { general: null, person: null, family: null };
+const searchSeq = { general: 0, person: 0, family: 0 };
+
+function searchKey() {
+  const p = currentParams();
+  p.sort();
+  return p.toString();
+}
+
+/** fetch() that rejects on an HTTP error, so an error body ({"detail": …})
+ *  never renders as an empty result list. */
+async function fetchJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
 // Set to true during URL-driven restore so searches use replaceState, not pushState
 let isRestoring = false;
 
@@ -254,6 +274,9 @@ async function performGeneralSearch() {
   }
 
   pushOrReplaceURL(toShortParams(fieldParams, { exact, hasLink, sourceVal }));
+  renderedSearch.general = searchKey();
+  const seq = ++searchSeq.general;
+  const current = () => seq === searchSeq.general;
   document.getElementById('count-general-persons').textContent = '…';
   document.getElementById('count-general-families').textContent = '…';
   document.getElementById('table-general-persons').innerHTML = `<p>${t('searching')}</p>`;
@@ -266,9 +289,9 @@ async function performGeneralSearch() {
   const fetchType = (type, tableId, countId, columns, defaultSort, secondarySort) => {
     const p = new URLSearchParams(baseParams);
     p.set('type', type);
-    return fetch(`${API_BASE_URL}/api/search/general?${p}`)
-      .then(r => r.json())
+    return fetchJson(`${API_BASE_URL}/api/search/general?${p}`)
       .then(results => {
+        if (!current()) return;
         const rows = results[type] || [];
         lastGeneralResults[type] = rows;
         tabsWithResults.add('tab-general');
@@ -279,6 +302,7 @@ async function performGeneralSearch() {
       })
       .catch((error) => {
         console.error('Search failed:', error);
+        if (!current()) return;
         document.getElementById(countId).textContent = '0';
         document.getElementById(tableId).innerHTML = `<p>${t('search_failed')}</p>`;
       });
@@ -291,7 +315,7 @@ async function performGeneralSearch() {
   }
   // Hide the overlay as soon as the first set (persons or families) returns —
   // the user can start inspecting those results while the other set still loads.
-  const hideOverlay = () => { if (overlay) overlay.style.display = 'none'; };
+  const hideOverlay = () => { if (overlay && current()) overlay.style.display = 'none'; };
   fetchType('persons',  'table-general-persons',  'count-general-persons',  personColumns, 'surname',         'name').finally(hideOverlay);
   fetchType('families', 'table-general-families', 'count-general-families', familyColumns, 'husband_surname', 'husband_name').finally(hideOverlay);
 }
@@ -418,6 +442,9 @@ function setupSearchForm({ controlsId, columns, endpoint, resultsId, countId, ta
     }
 
     pushOrReplaceURL({ t: urlType, ...toShortParams(fieldParams, { exact, hasLink, sourceVal }) });
+    renderedSearch[urlType] = searchKey();
+    const seq = ++searchSeq[urlType];
+    const current = () => seq === searchSeq[urlType];
 
     document.getElementById(countId).textContent = '…';
     document.getElementById(tableId).innerHTML = `<p>${t('searching')}</p>`;
@@ -430,8 +457,8 @@ function setupSearchForm({ controlsId, columns, endpoint, resultsId, countId, ta
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/search/advanced/${endpoint}?${apiParams}`);
-      const results = await response.json();
+      const results = await fetchJson(`${API_BASE_URL}/api/search/advanced/${endpoint}?${apiParams}`);
+      if (!current()) return;
       lastAdvResults[urlType] = { data: results, cols: columns, defaultSort, defaultSecondarySort };
       tabsWithResults.add(`tab-${urlType}`);
       document.getElementById(countId).textContent = results.length;
@@ -440,9 +467,11 @@ function setupSearchForm({ controlsId, columns, endpoint, resultsId, countId, ta
       dismissKeyboardAndScrollToResults(resultsId);
     } catch (error) {
       console.error('Search failed:', error);
+      if (!current()) return;
+      document.getElementById(countId).textContent = '0';
       document.getElementById(tableId).innerHTML = `<p>${t('search_failed')}</p>`;
     } finally {
-      if (overlay) overlay.style.display = 'none';
+      if (overlay && current()) overlay.style.display = 'none';
     }
   }
 
@@ -528,13 +557,16 @@ export function restoreFromURL({ triggerSearch = true } = {}) {
   if ((!tParam || tParam === 'general') && hasGenParam) {
     restoreFields('general-', GENERAL_FIELDS, params);
     restoreToggles('general-', params);
-    if (triggerSearch) document.getElementById('btn-general-search')?.click();
+    // Back/Forward (triggerSearch false) skips the fetch only when the
+    // results on screen are this URL's; otherwise they belong to a later
+    // search and would sit under the restored form.
+    if (triggerSearch || renderedSearch.general !== searchKey()) document.getElementById('btn-general-search')?.click();
   } else if (tParam === 'person' || tParam === 'family') {
     const columns = tParam === 'person' ? personColumns : familyColumns;
     const prefix = `adv-${tParam}-`;
     const fieldsFilled = restoreFields(prefix, searchFields(columns), params);
     const hasLinkSet = restoreToggles(prefix, params);
-    if ((fieldsFilled || hasLinkSet) && triggerSearch) document.getElementById(`btn-adv-search-${tParam}`)?.click();
+    if ((fieldsFilled || hasLinkSet) && (triggerSearch || renderedSearch[tParam] !== searchKey())) document.getElementById(`btn-adv-search-${tParam}`)?.click();
   }
   setTimeout(() => { isRestoring = false; }, 0);
 }
