@@ -822,7 +822,7 @@ def get_stats_overview(db: Session):
     if not days:
         return {"since": None}
     first, last = days[0], days[-1]
-    this_year = datetime.date.today().year
+    this_year = _site_today().year
     year_start = datetime.date(this_year, 1, 1)
     start = max([d for d in days if d < year_start], default=first)
     return {
@@ -833,11 +833,23 @@ def get_stats_overview(db: Session):
     }
 
 
+def _site_today():
+    """Today where the sites' readers are (both are in Central Europe), so the
+    year in review appears at local midnight on 1 January, not an hour later
+    at UTC midnight. SITE_TZ overrides; UTC if the zone is unknown."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        return datetime.datetime.now(ZoneInfo(os.getenv("SITE_TZ", "Europe/Ljubljana"))).date()
+    except Exception:
+        return datetime.date.today()
+
+
 def _review_years(days):
     """Years with a year in review: those with snapshots that are over. A
     year's review only appears once it has ended (on 1 January), never while
     it is still running."""
-    this_year = datetime.date.today().year
+    this_year = _site_today().year
     return sorted({d.year for d in days if d.year < this_year}, reverse=True)
 
 
@@ -847,6 +859,8 @@ def get_stats_year(db: Session, year: int, preview: bool = False):
     during the year, it is counted from its first snapshot (`partial`).
     None when there is no snapshot in that year, or the year is not over;
     `preview` (an unlisted URL) shows a running year up to its last snapshot."""
+    if not datetime.MINYEAR < year < datetime.MAXYEAR:
+        return None  # /year/0 or /year/99999: no such review, not a 500
     snap = _snapshots_cache.get(db)
     days = snap["days"]
     if not preview and year not in _review_years(days):
@@ -1348,6 +1362,13 @@ def _extract_year(val: str):
     return int(m.group()) if m else None
 
 
+def _like_literal(value: str) -> str:
+    """`value` for a LIKE pattern with no wildcards of its own. The backslash
+    goes first: a trailing one would otherwise escape nothing and Postgres
+    rejects the pattern (a 500 for a date typed with a stray backslash)."""
+    return value.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
+
+
 def _date_filter(
     column,
     from_val: str = None,
@@ -1359,6 +1380,10 @@ def _date_filter(
         from_val = unicodedata.normalize("NFC", from_val)
     if isinstance(to_val, str):
         to_val = unicodedata.normalize("NFC", to_val)
+    # An empty field from a URL (`date_to=`) is no filter, not a range with
+    # an open end that drops every undated record.
+    from_val = from_val or None
+    to_val = to_val or None
 
     """
     If only from_val is given: existing fuzzy/exact string match.
@@ -1440,7 +1465,7 @@ def _date_filter(
         return or_(exact_match, decade_match, century_match)
     if from_val:
         if exact:
-            v = from_val.replace("%", r"\%").replace("_", r"\_")
+            v = _like_literal(from_val)
             return or_(
                 column.ilike(v),
                 column.ilike(f"{v} %"),
@@ -2199,9 +2224,9 @@ def search_advanced_families(
     if children:
         if isinstance(children, str):
             children = unicodedata.normalize("NFC", children)
-        v = children.replace("%", r"\%").replace("_", r"\_")
+        v = _like_literal(children)
         # children_list is JSONB; trgm/ILIKE need its text serialization. The
-        # matching trgm expression index `idx_family_children_list_trgm`
+        # matching trgm expression index `idx_family_children_list_trgm_gin`
         # (over `children_list::text`) lets these stay index-fast.
         children_text = cast(models.Family.children_list, Text)
         if exact:
@@ -3597,6 +3622,14 @@ def compare_trees(
         return None
 
     a_id, b_id = person_a.id, person_b.id
+    # Hand the request's connection back to the pool while the two trees are
+    # built on their own sessions; otherwise each compare holds three. The
+    # anchors are detached first so ending the transaction doesn't expire the
+    # attributes read below.
+    db.expunge(person_a)
+    if person_b is not person_a:
+        db.expunge(person_b)
+    db.rollback()
 
     # The two trees are independent, I/O-bound builds — run them concurrently on
     # their own sessions (psycopg releases the GIL during DB round-trips, so

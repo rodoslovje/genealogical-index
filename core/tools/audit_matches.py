@@ -89,7 +89,7 @@ if os.getenv("POSTGRES_USER") and os.getenv("POSTGRES_DB"):
     _db_host = os.getenv(
         "POSTGRES_HOST", "db" if os.path.exists("/.dockerenv") else "localhost"
     )
-    DATABASE_URL = f"postgresql+psycopg://{os.getenv('POSTGRES_USER')}:{urllib.parse.quote(os.getenv('POSTGRES_PASSWORD', ''))}@{_db_host}:5432/{os.getenv('POSTGRES_DB')}"
+    DATABASE_URL = f"postgresql+psycopg://{os.getenv('POSTGRES_USER')}:{urllib.parse.quote(os.getenv('POSTGRES_PASSWORD', ''), safe='')}@{_db_host}:{os.getenv('POSTGRES_PORT', '5432')}/{os.getenv('POSTGRES_DB')}"
 else:
     DATABASE_URL = os.getenv("DATABASE_URL")
 
@@ -111,12 +111,25 @@ IDENTITY_KEY_CONFIDENCE = 0.97  # floors — must mirror compute_matches
 IDENTITY_KEY_CONFIDENCE_FULL = 0.99
 YEAR_TOLERANCE = 5
 YEAR_TOLERANCE_APPROX = 15
+YEAR_EXTRA_APPROX = YEAR_TOLERANCE_APPROX - YEAR_TOLERANCE  # per-side signed slack — mirrors compute_matches
 WORK_MEM = "512MB"
 
 BANDS = [(0.80, 0.85), (0.85, 0.90), (0.90, 0.95), (0.95, 1.01)]
 
 def log(msg):
     print(msg, flush=True)
+
+
+def _signed_ok(y1, y2, q1, q2):
+    """SQL for compute_matches' signed year gate (its b_ok / d_ok): each side
+    earns YEAR_EXTRA_APPROX of slack only in the direction its qualifier
+    permits (approx 1 / AFT 3 may understate, approx 1 / BEF 2 overstate).
+    NULL when either year is missing."""
+    d = f"({y1} - {y2})"
+    up1, over1 = f"CASE WHEN {q1} IN (1,3) THEN {YEAR_EXTRA_APPROX} ELSE 0 END", f"CASE WHEN {q1} IN (1,2) THEN {YEAR_EXTRA_APPROX} ELSE 0 END"
+    up2, over2 = f"CASE WHEN {q2} IN (1,3) THEN {YEAR_EXTRA_APPROX} ELSE 0 END", f"CASE WHEN {q2} IN (1,2) THEN {YEAR_EXTRA_APPROX} ELSE 0 END"
+    return (f"({d} >= -({YEAR_TOLERANCE} + {up1} + {over2}) "
+            f"AND {d} <= {YEAR_TOLERANCE} + {over1} + {up2})")
 
 
 def _tol(q1, q2):
@@ -234,6 +247,7 @@ _PERSON_SQL = text(f"""
                           AND x = ANY(string_to_array(p1.partners_match_text, '; ')))) AS generation_slip,
                {_tol('p1.birth_q', 'p2.birth_q')} AS b_tol,
                {_tol('p1.death_q', 'p2.death_q')} AS d_tol,
+               {_signed_ok('p1.death_year', 'p2.death_year', 'p1.death_q', 'p2.death_q')} AS d_ok,
                COALESCE(fa.is_common, false) OR COALESCE(fb.is_common, false) AS common_sur,
                ba.best_conf AS best_a, ba.n AS n_a,
                bb.best_conf AS best_b, bb.n AS n_b
@@ -287,7 +301,10 @@ _PERSON_SQL = text(f"""
            -- A full date agreeing on the other event overrides both date
            -- contradictions (second sample: same man, death day identical,
            -- death year mistyped 1872/1879).
-           COALESCE(dyd > d_tol, false) AND NOT (full_birth OR full_death) AS r_death,
+           -- The same signed gate as compute's d_ok (both ABT: 25 years),
+           -- not the symmetric score tolerance, which over-reported r_death
+           -- on doubly approximate pairs.
+           COALESCE(NOT d_ok, false) AND NOT (full_birth OR full_death) AS r_death,
            -- Day-precise dates that differ. An agreeing spouse always excuses
            -- it (siblings do not share a spouse). Agreeing parents only
            -- excuse a same-year slip: parents agreeing across different

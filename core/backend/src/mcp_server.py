@@ -16,6 +16,7 @@ threadpool outran the DB pool. Waiting on the semaphore happens on the event
 loop, so queued calls hold no thread.
 """
 
+import logging
 import os
 from contextlib import contextmanager
 from typing import Literal, Optional
@@ -25,9 +26,12 @@ import anyio
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
+from sqlalchemy.exc import SQLAlchemyError
 
 from . import crud, schemas
 from .database import SessionLocal
+
+logger = logging.getLogger(__name__)
 
 MAX_CONCURRENT = int(os.getenv("MCP_MAX_CONCURRENT", "4"))
 MAX_RESULTS = 200
@@ -88,9 +92,16 @@ def _session():
 
 
 async def _run(fn, *args, **kwargs):
-    """Run a blocking crud call in a worker thread, at most MAX_CONCURRENT at once."""
+    """Run a blocking crud call in a worker thread, at most MAX_CONCURRENT at once.
+
+    A database error is logged in full and reported to the client without its
+    SQL text, parameters or connection details."""
     async with _limiter:
-        return await anyio.to_thread.run_sync(lambda: fn(*args, **kwargs))
+        try:
+            return await anyio.to_thread.run_sync(lambda: fn(*args, **kwargs))
+        except SQLAlchemyError:
+            logger.exception("MCP tool query failed")
+            raise RuntimeError("The index could not answer this query; try again later.") from None
 
 
 def _clean(value):

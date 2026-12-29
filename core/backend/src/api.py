@@ -1,8 +1,9 @@
 import hmac
 import ipaddress
+import logging
 import os
 from contextlib import asynccontextmanager
-from typing import List, Optional
+from typing import List, Literal, Optional
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import ORJSONResponse
@@ -20,6 +21,11 @@ from .database import SessionLocal, engine
 # issued by the JWT Authentication for WP REST API plugin can be verified here.
 JWT_SECRET = os.getenv("JWT_SECRET")
 JWT_ALGORITHM = "HS256"
+logger = logging.getLogger(__name__)
+
+# A search's `source` filter; a typo used to mean "all" without a word.
+Source = Literal["all", "tree", "matricula", "geneanet", "military"]
+
 # Optional shared secret for POST /api/cache/clear. When unset, only direct
 # loopback callers (tools running inside the api container) are allowed.
 CACHE_CLEAR_TOKEN = os.getenv("CACHE_CLEAR_TOKEN")
@@ -142,9 +148,11 @@ def health():
     try:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
-    except Exception as exc:
+    except Exception:
+        # Details (host, user, driver message) go to the log, not to whoever
+        # asks: /api/health is public.
+        logger.exception("Health check: database unreachable")
         status["db"] = "error"
-        status["error"] = str(exc)[:200]
         raise HTTPException(status_code=503, detail=status)
     status["db"] = "ok"
     return status
@@ -328,12 +336,12 @@ def search_general(
     date_to: Optional[str] = None,
     place: Optional[str] = None,
     contributor: Optional[str] = None,
-    source: str = "all",
+    source: Source = "all",
     has_link: bool = False,
     id: Optional[str] = None,
     limit: int = 999,
     exact: bool = False,
-    type: Optional[str] = None,
+    type: Optional[Literal["persons", "families"]] = None,
     db: Session = Depends(get_db),
 ):
     if not any([name, surname, date_from, date_to, place, contributor, has_link, id]):
@@ -369,7 +377,7 @@ def search_advanced_persons(
     date_of_burial_to: Optional[str] = None,
     place_of_burial: Optional[str] = None,
     contributor: Optional[str] = None,
-    source: str = "all",
+    source: Source = "all",
     has_link: bool = False,
     id: Optional[str] = None,
     limit: int = 999,
@@ -526,7 +534,7 @@ def search_advanced_families(
     date_of_marriage_to: Optional[str] = None,
     place_of_marriage: Optional[str] = None,
     contributor: Optional[str] = None,
-    source: str = "all",
+    source: Source = "all",
     has_link: bool = False,
     limit: int = 999,
     skip: int = 0,
