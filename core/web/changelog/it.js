@@ -15,6 +15,10 @@ export default [
         title: "In quanti record compare un cognome",
         text: "Nella nuvola dei cognomi più frequenti, passate con il mouse su un cognome per vedere in quanti record compare; su telefono o tablet, tenetelo premuto. Un clic o un tocco continua a cercare il cognome.",
       },
+      {
+        title: "Tabelle e sezioni utilizzabili da tastiera",
+        text: "Ordinate una tabella per colonna, o aprite e chiudete una sezione, con i tasti Tab e Invio invece del mouse; gli screen reader ora annunciano anche l'ordinamento e se una sezione è aperta.",
+      },
     ],
   },
   {

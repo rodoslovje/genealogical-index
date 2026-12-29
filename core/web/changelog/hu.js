@@ -15,6 +15,10 @@ export default [
         title: "Hány bejegyzésben szerepel egy vezetéknév",
         text: "A leggyakoribb vezetéknevek felhőjében vigye az egeret egy vezetéknév fölé, és megjelenik, hány bejegyzésben szerepel; telefonon vagy táblagépen nyomja meg hosszan. Kattintásra vagy koppintásra továbbra is rákeres a vezetéknévre.",
       },
+      {
+        title: "Táblázatok és szakaszok billentyűzetről",
+        text: "Egy táblázatot oszlop szerint rendezhet, egy szakaszt kinyithat vagy becsukhat a Tab és az Enter billentyűvel, egér nélkül; a képernyőolvasók most a rendezést és azt is bemondják, hogy egy szakasz nyitva van-e.",
+      },
     ],
   },
   {

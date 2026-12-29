@@ -15,6 +15,10 @@ export default [
         title: "In wie vielen Einträgen ein Nachname vorkommt",
         text: "Zeigen Sie in der Wolke der häufigsten Nachnamen mit der Maus auf einen Nachnamen, um zu sehen, in wie vielen Einträgen er vorkommt; auf einem Smartphone oder Tablet halten Sie ihn gedrückt. Ein Klick oder Tippen sucht weiterhin nach dem Nachnamen.",
       },
+      {
+        title: "Tabellen und Abschnitte per Tastatur bedienbar",
+        text: "Sortieren Sie eine Tabelle nach einer Spalte oder klappen Sie einen Abschnitt auf und zu – mit Tab und Eingabetaste statt mit der Maus; Bildschirmleser nennen jetzt auch die Sortierung und ob ein Abschnitt geöffnet ist.",
+      },
     ],
   },
   {

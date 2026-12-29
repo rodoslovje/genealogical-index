@@ -30,6 +30,7 @@ import { exportBooksToCSV, setupSortableTable, buildThead } from './matricula-st
 import { geneanetTypeLabel, exportCemeteriesToCSV } from './geneanet-stats.js';
 import { renderMatchesSummary } from './matches-summary.js';
 import { historySectionHtml, mountHistory } from './history.js';
+import { makeKeyboardActivatable, makeCollapsibleAccessible, setAriaSort } from '../lib/a11y.js';
 
 /** URL parameter naming the active source tab (`s=matricula`). Omitted for
  *  the default tab so plain contributor links stay canonical. */
@@ -79,6 +80,7 @@ function makeCollapsible(headerEl, contentEl) {
   const heading = headerEl?.querySelector('h3');
   if (!heading || !contentEl) return;
   heading.classList.add('collapsible-header');
+  makeCollapsibleAccessible(heading);
   heading.addEventListener('click', (e) => {
     if (e.target.closest('button') || e.target.closest('a')) return;
     const isCollapsed = heading.classList.contains('collapsed');
@@ -175,11 +177,13 @@ function mountBooksTable(panelEl, matriculaBooks, booksCols, displayName) {
         ? (sortState.ascending ? '&nbsp;▲' : '&nbsp;▼')
         : '';
       th.innerHTML = `${baseLabel}${indicator}`;
+      setAriaSort(th, th.dataset.col === sortState.column ? sortState.ascending : null);
     });
   };
 
   renderRows();
   headers.forEach(th => {
+    makeKeyboardActivatable(th);
     th.addEventListener('click', () => {
       const col = th.dataset.col;
       if (sortState.column === col) {

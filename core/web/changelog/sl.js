@@ -15,6 +15,10 @@ export default [
         title: "V koliko zapisih se pojavi priimek",
         text: "V oblaku najpogostejših priimkov se z miško ustavite nad priimkom in prikaže se, v koliko zapisih se pojavi; na telefonu ali tablici ga pridržite. Klik ali dotik priimek še vedno poišče.",
       },
+      {
+        title: "Tabele in razdelki delujejo s tipkovnico",
+        text: "Tabelo lahko razvrstite po stolpcu ter razdelek odprete ali zaprete s tipkama Tab in Enter, brez miške; bralniki zaslona zdaj povedo tudi vrstni red razvrščanja in ali je razdelek odprt.",
+      },
     ],
   },
   {

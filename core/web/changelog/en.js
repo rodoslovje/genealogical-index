@@ -28,6 +28,10 @@ export default [
         title: "How many records carry a surname",
         text: "In the cloud of the most common surnames, hover over a surname to see how many records carry it; on a phone or tablet, press and hold it. A click or tap still searches for the surname.",
       },
+      {
+        title: "Tables and sections work from the keyboard",
+        text: "Sort a table by a column, or open and close a section, with the Tab and Enter keys instead of the mouse; screen readers now also announce the sort order and whether a section is open.",
+      },
     ],
   },
   {

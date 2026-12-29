@@ -54,8 +54,7 @@ export function addDescendantsToGedcom(model, rootData, rootIndi) {
 
       (fam.children || []).filter(c => !c.is_family).forEach(child => {
         const childIndi = model.addIndividual(child);
-        childIndi.famc = famRec.id;
-        famRec.children.push(childIndi.id);
+        model.addChild(famRec, childIndi);
         walk(child, childIndi);
       });
     });
@@ -77,9 +76,9 @@ export function descendantFamilyHref(person, partner, marriage, contributorName)
   const params = new URLSearchParams();
   params.set('t', 'family');
 
-  const personIsHusband = person.sex === 'm' || (person.sex !== 'f' && !partner.sex);
-  const husband = personIsHusband ? person : partner;
-  const wife    = personIsHusband ? partner : person;
+  // A known sex on either side decides; with neither known the person is the
+  // husband (the same rule as the GEDCOM export's orderSpouses).
+  const [husband, wife] = orderSpouses(person, partner);
   if (husband.name)          params.set('hn',  husband.name);
   if (husband.surname)       params.set('hsn', husband.surname);
   if (husband.date_of_birth) params.set('hb',  husband.date_of_birth);

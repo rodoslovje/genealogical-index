@@ -83,14 +83,20 @@ class Contributor(Base):
 
 
 class MatchJob(Base):
+    """One contributor pair to (re)compute; the same shape as the table
+    import_to_db.py creates, so create_all() on a fresh DB doesn't leave a
+    one-column match_jobs that queuing pairs then fails on."""
+
     __tablename__ = "match_jobs"
 
-    contributor = Column(Text, primary_key=True)
-    status = Column(Text, default="pending")
+    contributor_a = Column(Text, primary_key=True)
+    contributor_b = Column(Text, primary_key=True)
+    status = Column(Text, nullable=False, default="pending")
     queued_at = Column(
-        DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc)
+        DateTime(timezone=True),
+        default=lambda: datetime.datetime.now(datetime.timezone.utc),
     )
-    completed_at = Column(DateTime, nullable=True)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class Match(Base):

@@ -6,12 +6,17 @@ import { escapeHtml, downloadBlob, formatExportFilename } from '../lib/utils.js'
 import { IMAGE_ICON, createExportButton } from '../lib/icons.js';
 import { getCachedData } from './data.js';
 import { showTapTip } from '../lib/tap-tip.js';
+import { makeCollapsibleAccessible } from '../lib/a11y.js';
 
 // Touch screens never show a title tooltip, so the record count of a surname
 // ("27,246 records") was out of reach there. A tap runs the search as before;
 // pressing and holding a word shows its count in the tap popover instead.
 const LONG_PRESS_MS = 500;
 function wireLongPressCounts(cloud) {
+  // Delegated on the cloud element, which survives a reload of its words:
+  // wire it once, not once per load.
+  if (cloud._longPressWired) return;
+  cloud._longPressWired = true;
   let timer = null;
   const cancel = () => { clearTimeout(timer); timer = null; };
   cloud.addEventListener('pointerdown', (e) => {
@@ -258,6 +263,7 @@ function decorateCloudHeader(cloud, data, list) {
 
   if (heading && !heading.classList.contains('collapsible-header')) {
     heading.classList.add('collapsible-header');
+    makeCollapsibleAccessible(heading);
     heading.addEventListener('click', () => {
       const isCollapsed = heading.classList.contains('collapsed');
       Array.from(section.children).forEach(child => {

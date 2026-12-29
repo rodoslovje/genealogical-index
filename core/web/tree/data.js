@@ -70,14 +70,14 @@ export function treeDepth(data, side) {
 
 // --- Hierarchies -------------------------------------------------------------
 
-const SEX_ORDER = { m: 1, f: 2 };
+// Parents' order, which assignSlots turns into the father's slot 2k and the
+// mother's 2k+1: a known man first, a known woman second, and a parent of
+// unknown sex takes whichever place the other one leaves. Ties (both unknown,
+// or the same sex) keep the data's order — Array.sort is stable.
+const SEX_ORDER = { m: 0, f: 2 };
 
-// Father above mother, unknown sex last, then by name.
 function ancestorSort(a, b) {
-  const aSex = SEX_ORDER[a.data.sex] || 3;
-  const bSex = SEX_ORDER[b.data.sex] || 3;
-  if (aSex !== bSex) return aSex - bSex;
-  return d3.ascending(a.data.name || '', b.data.name || '');
+  return (SEX_ORDER[a.data.sex] ?? 1) - (SEX_ORDER[b.data.sex] ?? 1);
 }
 
 // Families by marriage date (undated last); persons by birth date (private

@@ -24,7 +24,7 @@ if os.getenv("POSTGRES_USER") and os.getenv("POSTGRES_DB"):
     _db_host = os.getenv(
         "POSTGRES_HOST", "db" if os.path.exists("/.dockerenv") else "localhost"
     )
-    DATABASE_URL = f"postgresql+psycopg://{os.getenv('POSTGRES_USER')}:{urllib.parse.quote(os.getenv('POSTGRES_PASSWORD', ''))}@{_db_host}:5432/{os.getenv('POSTGRES_DB')}"
+    DATABASE_URL = f"postgresql+psycopg://{os.getenv('POSTGRES_USER')}:{urllib.parse.quote(os.getenv('POSTGRES_PASSWORD', ''), safe='')}@{_db_host}:{os.getenv('POSTGRES_PORT', '5432')}/{os.getenv('POSTGRES_DB')}"
 else:
     DATABASE_URL = os.getenv("DATABASE_URL")
 
@@ -130,27 +130,27 @@ def setup_full(db):
         -- slower writes — fine since persons/families are only written
         -- during import. No partial WHERE: GIN already skips NULLs and
         -- empty strings produce no trigrams, so sparse columns stay tiny.
-        CREATE INDEX idx_person_name_trgm        ON persons  USING gin (name gin_trgm_ops);
-        CREATE INDEX idx_person_surname_trgm     ON persons  USING gin (surname gin_trgm_ops);
-        CREATE INDEX idx_person_alt_surname_trgm ON persons  USING gin (alt_surname gin_trgm_ops);
-        CREATE INDEX idx_family_h_surname_trgm     ON families USING gin (husband_surname gin_trgm_ops);
-        CREATE INDEX idx_family_w_surname_trgm     ON families USING gin (wife_surname gin_trgm_ops);
-        CREATE INDEX idx_family_h_alt_surname_trgm ON families USING gin (husband_alt_surname gin_trgm_ops);
-        CREATE INDEX idx_family_w_alt_surname_trgm ON families USING gin (wife_alt_surname gin_trgm_ops);
+        CREATE INDEX idx_person_name_trgm_gin        ON persons  USING gin (name gin_trgm_ops);
+        CREATE INDEX idx_person_surname_trgm_gin     ON persons  USING gin (surname gin_trgm_ops);
+        CREATE INDEX idx_person_alt_surname_trgm_gin ON persons  USING gin (alt_surname gin_trgm_ops);
+        CREATE INDEX idx_family_h_surname_trgm_gin     ON families USING gin (husband_surname gin_trgm_ops);
+        CREATE INDEX idx_family_w_surname_trgm_gin     ON families USING gin (wife_surname gin_trgm_ops);
+        CREATE INDEX idx_family_h_alt_surname_trgm_gin ON families USING gin (husband_alt_surname gin_trgm_ops);
+        CREATE INDEX idx_family_w_alt_surname_trgm_gin ON families USING gin (wife_alt_surname gin_trgm_ops);
         -- Place columns used by search_all / search_advanced_*.
-        CREATE INDEX idx_person_place_of_birth_trgm    ON persons  USING gin (place_of_birth gin_trgm_ops);
-        CREATE INDEX idx_person_place_of_death_trgm    ON persons  USING gin (place_of_death gin_trgm_ops);
+        CREATE INDEX idx_person_place_of_birth_trgm_gin    ON persons  USING gin (place_of_birth gin_trgm_ops);
+        CREATE INDEX idx_person_place_of_death_trgm_gin    ON persons  USING gin (place_of_death gin_trgm_ops);
         CREATE INDEX idx_person_place_of_burial_trgm   ON persons  USING gin (place_of_burial gin_trgm_ops);
-        CREATE INDEX idx_family_place_of_marriage_trgm ON families USING gin (place_of_marriage gin_trgm_ops);
+        CREATE INDEX idx_family_place_of_marriage_trgm_gin ON families USING gin (place_of_marriage gin_trgm_ops);
         -- Contributor and family-name columns: also filtered via ILIKE / `%>`
         -- by _text_filter, so they need GIN trgm for fuzzy/substring search.
-        CREATE INDEX idx_person_contributor_trgm ON persons  USING gin (contributor gin_trgm_ops);
-        CREATE INDEX idx_family_contributor_trgm ON families USING gin (contributor gin_trgm_ops);
-        CREATE INDEX idx_family_h_name_trgm      ON families USING gin (husband_name gin_trgm_ops);
-        CREATE INDEX idx_family_w_name_trgm      ON families USING gin (wife_name gin_trgm_ops);
+        CREATE INDEX idx_person_contributor_trgm_gin ON persons  USING gin (contributor gin_trgm_ops);
+        CREATE INDEX idx_family_contributor_trgm_gin ON families USING gin (contributor gin_trgm_ops);
+        CREATE INDEX idx_family_h_name_trgm_gin      ON families USING gin (husband_name gin_trgm_ops);
+        CREATE INDEX idx_family_w_name_trgm_gin      ON families USING gin (wife_name gin_trgm_ops);
         -- Expression index on the JSONB column's text serialization so the
         -- existing ILIKE / trigram `%>` search filter stays index-fast.
-        CREATE INDEX idx_family_children_list_trgm
+        CREATE INDEX idx_family_children_list_trgm_gin
             ON families USING gin ((children_list::text) gin_trgm_ops);
 
         -- Composite indexes allow instantaneous Index-Only Scans for DISTINCT surnames
@@ -183,8 +183,15 @@ def setup_full(db):
         -- so this serves as the primary key for find_parent_record() when the
         -- JSON entry includes an id. Partial because pre-id imports left the
         -- column empty.
-        CREATE INDEX idx_person_contrib_ext_id
-            ON persons(contributor, ext_id) WHERE ext_id <> '';
+        CREATE INDEX idx_person_contrib_ext
+            ON persons(contributor, ext_id) WHERE ext_id IS NOT NULL AND ext_id <> '';
+        -- Spouse ext_id lookups (descendant trees) — the same as migration 006.
+        CREATE INDEX idx_family_contrib_husband_ext
+            ON families(contributor, husband_ext_id)
+            WHERE husband_ext_id IS NOT NULL AND husband_ext_id <> '';
+        CREATE INDEX idx_family_contrib_wife_ext
+            ON families(contributor, wife_ext_id)
+            WHERE wife_ext_id IS NOT NULL AND wife_ext_id <> '';
 
         -- B-tree indexes on year columns — used to pre-filter candidates by year range
         -- before the trigram similarity join, significantly reducing the candidate set.
@@ -230,6 +237,9 @@ def setup_full(db):
         CREATE INDEX idx_matches_ab ON matches(contributor_a, contributor_b);
         CREATE INDEX idx_matches_surnames ON matches USING gin (surnames);
         CREATE INDEX idx_matches_person_a ON matches(record_a_id) WHERE record_type = 'person';
+        -- Match-detail / compare lookups — the same as migration 008.
+        CREATE INDEX idx_matches_pair_lookup
+            ON matches(contributor_a, contributor_b, record_type, record_a_id);
 
         -- Per-contributor set of distinct folded surnames (own + alt, from
         -- both persons and families), refreshed on import. compute_matches
@@ -494,26 +504,26 @@ def setup_update(db):
         -- GIN trigram indexes (see migration 003 — GIST was ~20x slower
         -- for our search workload). No partial: GIN already skips NULLs
         -- and empty-string rows produce no trigrams.
-        CREATE INDEX IF NOT EXISTS idx_person_name_trgm            ON persons  USING gin (name gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_person_surname_trgm         ON persons  USING gin (surname gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_person_alt_surname_trgm     ON persons  USING gin (alt_surname gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_family_h_surname_trgm       ON families USING gin (husband_surname gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_family_w_surname_trgm       ON families USING gin (wife_surname gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_family_h_alt_surname_trgm   ON families USING gin (husband_alt_surname gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_family_w_alt_surname_trgm   ON families USING gin (wife_alt_surname gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_person_name_trgm_gin            ON persons  USING gin (name gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_person_surname_trgm_gin         ON persons  USING gin (surname gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_person_alt_surname_trgm_gin     ON persons  USING gin (alt_surname gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_family_h_surname_trgm_gin       ON families USING gin (husband_surname gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_family_w_surname_trgm_gin       ON families USING gin (wife_surname gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_family_h_alt_surname_trgm_gin   ON families USING gin (husband_alt_surname gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_family_w_alt_surname_trgm_gin   ON families USING gin (wife_alt_surname gin_trgm_ops);
         -- Place columns used by search_all / search_advanced_* (see migration 004).
-        CREATE INDEX IF NOT EXISTS idx_person_place_of_birth_trgm    ON persons  USING gin (place_of_birth gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_person_place_of_death_trgm    ON persons  USING gin (place_of_death gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_person_place_of_birth_trgm_gin    ON persons  USING gin (place_of_birth gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_person_place_of_death_trgm_gin    ON persons  USING gin (place_of_death gin_trgm_ops);
         CREATE INDEX IF NOT EXISTS idx_person_place_of_burial_trgm   ON persons  USING gin (place_of_burial gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_family_place_of_marriage_trgm ON families USING gin (place_of_marriage gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_family_place_of_marriage_trgm_gin ON families USING gin (place_of_marriage gin_trgm_ops);
         -- Contributor + family-name columns also filtered via _text_filter (see migration 005).
-        CREATE INDEX IF NOT EXISTS idx_person_contributor_trgm ON persons  USING gin (contributor gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_family_contributor_trgm ON families USING gin (contributor gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_family_h_name_trgm      ON families USING gin (husband_name gin_trgm_ops);
-        CREATE INDEX IF NOT EXISTS idx_family_w_name_trgm      ON families USING gin (wife_name gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_person_contributor_trgm_gin ON persons  USING gin (contributor gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_family_contributor_trgm_gin ON families USING gin (contributor gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_family_h_name_trgm_gin      ON families USING gin (husband_name gin_trgm_ops);
+        CREATE INDEX IF NOT EXISTS idx_family_w_name_trgm_gin      ON families USING gin (wife_name gin_trgm_ops);
         -- Expression index on the JSONB column's text serialization (matches
         -- the cast(children_list, Text) form used by search_advanced_families).
-        CREATE INDEX IF NOT EXISTS idx_family_children_list_trgm
+        CREATE INDEX IF NOT EXISTS idx_family_children_list_trgm_gin
             ON families USING gin ((children_list::text) gin_trgm_ops);
 
         CREATE INDEX IF NOT EXISTS idx_person_contrib_sur      ON persons(contributor, surname);
@@ -539,8 +549,14 @@ def setup_update(db):
             ON families(contributor, wife_alt_surname_fold) WHERE wife_alt_surname_fold <> '';
 
         -- ext_id lookup for ancestor/descendant resolution (partial: sparse column).
-        CREATE INDEX IF NOT EXISTS idx_person_contrib_ext_id
-            ON persons(contributor, ext_id) WHERE ext_id <> '';
+        CREATE INDEX IF NOT EXISTS idx_person_contrib_ext
+            ON persons(contributor, ext_id) WHERE ext_id IS NOT NULL AND ext_id <> '';
+        CREATE INDEX IF NOT EXISTS idx_family_contrib_husband_ext
+            ON families(contributor, husband_ext_id)
+            WHERE husband_ext_id IS NOT NULL AND husband_ext_id <> '';
+        CREATE INDEX IF NOT EXISTS idx_family_contrib_wife_ext
+            ON families(contributor, wife_ext_id)
+            WHERE wife_ext_id IS NOT NULL AND wife_ext_id <> '';
 
         CREATE INDEX IF NOT EXISTS idx_person_ancestor_search  ON persons(contributor, surname, name, birth_year);
         CREATE INDEX IF NOT EXISTS idx_person_birth_year       ON persons(birth_year);
@@ -558,6 +574,8 @@ def setup_update(db):
         CREATE INDEX IF NOT EXISTS idx_matches_ab ON matches(contributor_a, contributor_b);
         CREATE INDEX IF NOT EXISTS idx_matches_surnames ON matches USING gin (surnames);
         CREATE INDEX IF NOT EXISTS idx_matches_person_a ON matches(record_a_id) WHERE record_type = 'person';
+        CREATE INDEX IF NOT EXISTS idx_matches_pair_lookup
+            ON matches(contributor_a, contributor_b, record_type, record_a_id);
         CREATE INDEX IF NOT EXISTS idx_match_jobs_status ON match_jobs(status, queued_at);
         CREATE INDEX IF NOT EXISTS idx_contributor_surnames_trgm ON contributor_surnames USING gin (sur gin_trgm_ops);
 
