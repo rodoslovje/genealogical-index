@@ -149,6 +149,22 @@ export function remeasureVirtualColumns(table) {
 // capture listener.
 const PHONE_TABLES = window.matchMedia('(max-width: 768px)');
 export function initExpandableRemeasure() {
+  // A virtualized table's columns are measured once, at the width it was
+  // rendered at. Narrowing the window afterwards (a desktop window, a rotated
+  // tablet) kept the wide measurement: on a narrow screen the table then kept
+  // its desktop width as min-width, its first column a few hundred pixels wide.
+  // Re-measure every such table once the width has settled on a new value.
+  let lastWidth = window.innerWidth;
+  let timer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (window.innerWidth === lastWidth) return;  // height-only (phone toolbars)
+      lastWidth = window.innerWidth;
+      document.querySelectorAll('table.virtual-table').forEach(remeasureVirtualColumns);
+    }, 200);
+  });
+
   document.addEventListener('toggle', (e) => {
     const details = e.target;
     if (!PHONE_TABLES.matches || !details.open || !details.matches?.('details.expandable-cell')) return;
