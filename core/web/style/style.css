@@ -1427,7 +1427,6 @@ body.compact-nav .mobile-nav-section { display: flex; }
   .intro-text { padding: 12px 0; }
 
   th, td { padding: 8px 6px; }
-  th { position: static; }
 
   .search-box { flex-direction: column; }
   .search-box input:not([type="checkbox"]):not([type="radio"]),
@@ -2159,9 +2158,12 @@ a.deceased-indicator:hover {
   .matches-table-box table td:first-child { z-index: 1; }
   .table-responsive:not(.stats-table) table th:first-child,
   .matches-table-box table th:first-child { z-index: 2; background-color: var(--srd-bg-subtle); }
-  /* The matches table's header cells aren't sticky on phones; its first one
-     pins sideways only, without the page-header offset other <th>s use. */
-  .matches-table-box table th:first-child { top: auto; }
+  /* The header row sticks while the page scrolls, also inside a card that
+     pans sideways: the card scrolls only horizontally, so the sticky <th>s
+     still stick to the page, under the navbar. The matches box is a scroll box
+     on both axes on phones (max-height), so its header sticks to the box's own
+     top instead. */
+  .matches-table-box table th { top: 0; }
 
   /* Person and family results (and match detail) pin name and surname
      together: the surname column sticks right of the name column, whose width
@@ -2180,7 +2182,6 @@ a.deceased-indicator:hover {
     z-index: 2;
     background-color: var(--srd-bg-subtle);
   }
-  .matches-table-box table:has(> thead th:nth-child(2)[data-col$="surname"]) th:nth-child(2) { top: auto; }
 }
 
 /* A card whose table is wider than it (lib/table-overflow.js) shows a soft
