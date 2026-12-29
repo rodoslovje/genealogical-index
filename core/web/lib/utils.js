@@ -85,7 +85,9 @@ export function loadScript(src) {
   return p;
 }
 
-export const ensureChartJs = () => loadScript('https://cdn.jsdelivr.net/npm/chart.js');
+// Pinned to the major version the charts are written for; an unpinned URL
+// would pick up the next major release and its breaking changes.
+export const ensureChartJs = () => loadScript('https://cdn.jsdelivr.net/npm/chart.js@4');
 export const ensureD3      = () => loadScript('https://cdn.jsdelivr.net/npm/d3@7');
 
 /** Inject a stylesheet <link> once (idempotent). Used for libraries whose CSS

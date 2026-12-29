@@ -18,10 +18,12 @@ function fetchStats() {
   if (cachedStats) return Promise.resolve(cachedStats);
   if (!fetchPromise) {
     const empty = { cemeteries: [], top_contributors: [], top_places: [], totals: {} };
+    // A failure shows empty tables this time but is not cached: the next
+    // visit asks again.
     fetchPromise = fetch(`${API_BASE_URL}/api/geneanet/stats`)
-      .then(r => (r.ok ? r.json() : empty))
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then(data => { cachedStats = data; return data; })
-      .catch(() => empty);
+      .catch(() => { fetchPromise = null; return empty; });
   }
   return fetchPromise;
 }

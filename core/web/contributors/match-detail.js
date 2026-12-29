@@ -865,8 +865,10 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
           sortGroup(typeData, sortState[typeKey]);
           const flatData = [];
           typeData.forEach(r => {
-            flatData.push({ ...r.record_a, contributor_ID: contributor, confidence: Math.round((r.confidence || 0) * 100) });
-            flatData.push({ ...r.record_b, contributor_ID: partner, confidence: Math.round((r.confidence || 0) * 100) });
+            // Each record's own contributor, as in the table: on a parish /
+            // cemetery page side B spans several transcribers.
+            flatData.push({ ...r.record_a, contributor_ID: r.record_a.contributor || contributor, confidence: Math.round((r.confidence || 0) * 100) });
+            flatData.push({ ...r.record_b, contributor_ID: r.record_b.contributor || partner, confidence: Math.round((r.confidence || 0) * 100) });
           });
           const cols = [...config.fields.map(f => f.f), 'contributor_ID', 'confidence'];
           const activeFilters = [];
