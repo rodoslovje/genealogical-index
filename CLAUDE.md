@@ -69,6 +69,7 @@ core/
     src/           # api.py, crud.py, models.py, schemas.py, database.py
     Dockerfile
     requirements.txt
+    migrations/    # Numbered psql migrations + runbook (README.md)
   web/             # Shared vanilla JS frontend (Vite root)
     main.js        # App entry point — boots i18n, auth, router, search forms
     router.js      # SPA tab routing + URL parameter management
@@ -84,6 +85,7 @@ core/
     import_to_db.py
     compute_matches.py
     trigger_matches.py
+  tests/           # Dependency-free source checks (schema sync, SQL date helpers)
   vite.config.shared.js  # Shared Vite config factory used by all sites
 sites/
   slo/             # Slovenia installation
@@ -117,6 +119,16 @@ Each site's `vite.config.js` calls `createSiteConfig()` from `core/vite.config.s
 The DB driver is psycopg 3 (`postgresql+psycopg://`) with `ClientCursor`, i.e. client-side parameter binding as psycopg2 had — server-side binding rejects the parameterised multi-statement `text()` SQL in the tools. Every engine (API and each tool) sets it.
 
 The Docker volume mounts `core/backend/src` directly into the container, so backend code changes take effect without rebuilding the image.
+
+### Schema changes (indexes, columns, tables)
+
+The schema lives in three places that must agree: `models.py`, `core/tools/import_to_db.py` (`setup_full` **and** `setup_update`) and `core/backend/migrations/`. A change to one is a change to all three, in the same commit:
+
+- A migration that adds, renames or drops an index or column also changes both setups to produce its end state, and a rename drops the old name in the migration. `setup_update` runs on every import, so anything it still creates under a name a migration removed comes back on every update (how slo ended up with 1.4 GiB of duplicate indexes, fixed by migration 018). Grep for every old name: it may remain only in a migration's DROP.
+- Don't let `models.py` create indexes the import already makes (`index=True` on a column the import indexes itself): `create_all()` in `api.py` runs first on a fresh DB and leaves an `ix_*` copy.
+- Run `python3 core/tests/test_schema_sync.py` (and `core/tests/test_sql_helpers.py` when touching the SQL date helpers), both dependency-free. Then in a throw-away Docker stack: a `--drop-tables` import, an update import, the new migration twice, and the duplicate-index query from `migrations/README.md`, which must return no rows.
+- Migrations are idempotent and online (`IF [NOT] EXISTS`, `CONCURRENTLY` outside a transaction) and get a runbook section in `migrations/README.md`.
+- Deploying: run every migration the site hasn't had yet, then the same duplicate-index query on that site's DB. Production changes only with the user's explicit go-ahead.
 
 ### Contributor Naming Conventions
 

@@ -124,8 +124,8 @@ class Match(Base):
 class MatriculaBook(Base):
     __tablename__ = "matricula_books"
 
-    id = Column(Integer, primary_key=True, index=True)
-    contributor = Column(Text, index=True)
+    id = Column(Integer, primary_key=True)
+    contributor = Column(Text)  # indexed by import_to_db.py (idx_*_contributor)
     name = Column(Text)
     parish = Column(Text)
     type = Column(Text)
@@ -138,9 +138,9 @@ class MatriculaBook(Base):
 class GeneanetCemetery(Base):
     __tablename__ = "geneanet_cemeteries"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     # Base contributor name (no -geneanet suffix), like MatriculaBook.
-    contributor = Column(Text, index=True)
+    contributor = Column(Text)  # indexed by import_to_db.py (idx_*_contributor)
     # Geneanet account that uploaded the cemetery. Kept for admin use only —
     # never returned by the API.
     username = Column(Text)

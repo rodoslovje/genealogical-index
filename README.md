@@ -32,7 +32,9 @@ Internet → Caddy → /          → static files (site dist/)
 core/
   web/          # Shared frontend (JS / HTML / CSS) — imports @site-config
   backend/      # Shared FastAPI application
+    migrations/ # Numbered DB migrations + runbook
   tools/        # Shared JSON import scripts
+  tests/        # Source checks: python3 core/tests/test_*.py
 sites/
   slo/          # Slovenia installation
     web/
@@ -595,6 +597,8 @@ No Caddy reload is needed — Caddy serves files directly from disk.
 cd sites/slo
 docker compose up -d --build api
 ```
+
+If the change brings a new file in `core/backend/migrations/`, run it as its runbook section in [`migrations/README.md`](core/backend/migrations/README.md) says (usually before restarting the API), then the duplicate-index check from the same file. Before committing a schema change, `python3 core/tests/test_schema_sync.py` checks that the migrations and `import_to_db.py` agree.
 
 ### Data update (new GEDCOM files)
 

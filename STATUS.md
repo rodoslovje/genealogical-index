@@ -1,5 +1,5 @@
 # STATUS — genealogical-index
-_Updated 2026-12-27_
+_Updated 2026-12-29_
 
 Monorepo for indeks.rodoslovje.si (SRD) and indeks.rodoslovlje.hr. Rules: `CLAUDE.md`.
 Last work: matches split into sections (trees / Matricula by parish / cemeteries
@@ -13,8 +13,19 @@ on the advanced searches, `same_as=true` on person search (also MCP, with `total
 index hints (17. 11.); `include_undated` on the advanced searches (18. 11.).
 cro upgraded to current main 19. 11. (migrations 002–008 + 015–017, API
 rebuild, web) — both sites now run the same code.
+Code review (CODE_REVIEW.md, untracked) worked off in PRs #5–#8 (28.–29. 12.):
+dual-dated full dates, import safety (no delete before files are checked,
+pairs queued with the import), API bounds, search races, pedigree collapse,
+duplicate indexes (migration 018), keyboard access. `core/tests/` holds
+dependency-free source checks (schema sync, date helpers).
 
 **Next**
+- [ ] Deploy PRs #5–#8 (merged, not on production) to slo and cro, with
+      the user's go-ahead: `pg_dump`, `git pull`, migration 018 (online),
+      API restart, web build + rsync; then the duplicate-index query
+      (migrations/README.md) must return 0 rows (frees ~1.4 GiB on slo).
+      `MATCH_COLUMN_SCHEMA_VERSION` 2 → the next match run is a full
+      recompute; afterwards `audit_matches.py`
 - [ ] Statistics page (`?t=stats`) + year in review + search-type switcher
       deployed to slo and cro 27. 12. (cro: history starts with the
       27. 12. baseline snapshot; backup cgi-pre-stats-2026-12-27.sql.gz).
@@ -37,6 +48,8 @@ rebuild, web) — both sites now run the same code.
       (first up: silent 999-row search cap, search panel closing after every search)
 
 **Decided**
+- Schema changes touch models.py, both import setups and a migration together;
+  `core/tests/test_schema_sync.py` enforces it (CLAUDE.md § Schema changes)
 - Statistics history: one full snapshot of all contributors per changed day;
   backfill counts each (contributor, last_modified) once, with the newest
   commit's counts, so ged-tools filtering changes don't read as growth. slo

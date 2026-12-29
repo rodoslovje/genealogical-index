@@ -56,3 +56,14 @@ DROP INDEX CONCURRENTLY IF EXISTS idx_family_place_of_marriage_trgm;
 DROP INDEX CONCURRENTLY IF EXISTS idx_family_contributor_trgm;
 DROP INDEX CONCURRENTLY IF EXISTS idx_family_children_list_trgm;
 DROP INDEX CONCURRENTLY IF EXISTS idx_person_contrib_ext_id;
+
+-- Copies create_all() made from index=True in models.py when the API created
+-- the catalogue tables before an import did: a second btree on contributor
+-- next to the import's idx_*_contributor, and one on id next to the primary
+-- key. models.py no longer asks for them.
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_matricula_books_contributor     ON matricula_books (contributor);
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_geneanet_cemeteries_contributor ON geneanet_cemeteries (contributor);
+DROP INDEX CONCURRENTLY IF EXISTS ix_matricula_books_contributor;
+DROP INDEX CONCURRENTLY IF EXISTS ix_matricula_books_id;
+DROP INDEX CONCURRENTLY IF EXISTS ix_geneanet_cemeteries_contributor;
+DROP INDEX CONCURRENTLY IF EXISTS ix_geneanet_cemeteries_id;

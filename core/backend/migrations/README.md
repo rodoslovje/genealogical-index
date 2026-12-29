@@ -6,6 +6,38 @@ Schema changes that aren't safe via `import_to_db.py`'s usual additive
 Each file is a standalone `psql` script that's idempotent — running it
 twice should be a no-op.
 
+## Adding a migration
+
+The schema is defined in three places, and they must agree: `models.py`,
+`core/tools/import_to_db.py` (`setup_full` **and** `setup_update`) and this
+directory. A migration that adds, renames or drops an index or column also
+changes both setups to produce its end state, in the same commit, and a
+rename drops the old name here. `setup_update` runs on every import, so an
+index it still creates under a name a migration removed comes back on every
+update (that is how migration 018 became necessary).
+
+`python3 core/tests/test_schema_sync.py` checks this from the sources: it
+fails when the import creates an index or column a migration drops, or when
+an index the migrations leave in place is missing from either setup.
+
+Then, in a throw-away stack: a `--drop-tables` import, an update import, and
+the new migration run twice. The duplicate check below must return 0.
+
+Write migrations to run online and more than once (`IF [NOT] EXISTS`,
+`CONCURRENTLY` outside a transaction), and add a runbook section below.
+
+## Checking for duplicate indexes
+
+Run this on a site after each migration or deploy. It must return no rows:
+
+```sql
+SELECT tablename, array_agg(indexname) AS same_definition,
+       pg_size_pretty(sum(pg_relation_size(format('%I', indexname)::regclass))) AS size
+FROM pg_indexes WHERE schemaname = 'public'
+GROUP BY tablename, regexp_replace(indexdef, '^.* USING ', '')
+HAVING count(*) > 1;
+```
+
 ## Runbook
 
 ### 001 — `text_to_jsonb`
@@ -404,7 +436,9 @@ new ones: 15 GIN indexes and one btree stored twice (about 1.4 GiB on slo,
 0.1 GiB on cro, Dec 2026), all of them maintained on every import.
 `import_to_db.py` now uses the migration names (and also creates the three
 indexes from 006 / 008 a `--drop-tables` rebuild used to miss); this file
-drops the old copies.
+drops the old copies, and the `ix_*` copies on `matricula_books` /
+`geneanet_cemeteries` that `create_all()` added from `index=True` in
+`models.py` (dropped there too).
 
 - First `CREATE INDEX CONCURRENTLY IF NOT EXISTS` for each kept index, so a
   DB that never ran 003–006 keeps one copy; on one that did these are no-ops.
