@@ -54,8 +54,7 @@ export function addDescendantsToGedcom(model, rootData, rootIndi) {
 
       (fam.children || []).filter(c => !c.is_family).forEach(child => {
         const childIndi = model.addIndividual(child);
-        childIndi.famc = famRec.id;
-        famRec.children.push(childIndi.id);
+        model.addChild(famRec, childIndi);
         walk(child, childIndi);
       });
     });

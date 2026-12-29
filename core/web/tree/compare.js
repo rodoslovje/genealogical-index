@@ -768,8 +768,7 @@ function addCompareAncestors(model, rootNode, rootIndi, side) {
     }
 
     const fam = model.addFamily(husband, wife, node.parents_marriage);
-    fam.children.push(indi.id);
-    indi.famc = fam.id;
+    model.addChild(fam, indi);
 
     parents.forEach((p, i) => walk(p, parentIndis[i]));
   };
@@ -794,8 +793,7 @@ function addCompareDescendants(model, rootNode, rootIndi, side) {
 
       (fam.children || []).filter(c => !c.is_family && c[side]).forEach(child => {
         const childIndi = model.addIndividual(child[side]);
-        childIndi.famc = famRec.id;
-        famRec.children.push(childIndi.id);
+        model.addChild(famRec, childIndi);
         walk(child, childIndi);
       });
     });
