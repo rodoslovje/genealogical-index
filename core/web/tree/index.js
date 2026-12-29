@@ -155,9 +155,14 @@ function fetchSide(side) {
   const path = side === 'anc' ? 'ancestors' : 'descendants';
   const s = state;
   const p = authFetch(`${API_BASE_URL}/api/${path}?${apiParams}`)
-    .then(r => (r.ok ? r.json() : null))
+    // A 4xx is "no such person" and is kept; a server or network failure is
+    // shown as an error but not kept, so the next render asks again.
+    .then(r => {
+      if (r.status >= 500) throw new Error(`HTTP ${r.status}`);
+      return r.ok ? r.json() : null;
+    })
     .then(data => { s.data[side] = data || null; })
-    .catch(err => { s.data[side] = null; throw err; })
+    .catch(err => { delete s.data[side]; throw err; })
     .finally(() => { delete s.pending[side]; });
   s.pending[side] = p;
   return p;

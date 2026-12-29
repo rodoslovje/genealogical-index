@@ -13,6 +13,14 @@ let matchCountsPromise = null;
 
 // --- Helpers -----------------------------------------------------------------
 
+// A failed request is never cached: the promise is dropped so the next call
+// asks again, instead of the page staying empty until a reload (e.g. after a
+// moment of downtime during a deploy).
+function okJson(r) {
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
 function _toPart(p) {
   if (!p) return null;
   return {
@@ -41,7 +49,7 @@ export function ensureData() {
   if (cachedData) return Promise.resolve(cachedData);
   if (!fetchPromise) {
     fetchPromise = fetch(`${API_BASE_URL}/api/contributors/`)
-      .then(r => r.json())
+      .then(okJson)
       .then(metadata => {
         // Backend returns one entry per base contributor with summed totals
         // and an optional tree/matricula breakdown.
@@ -73,7 +81,8 @@ export function ensureData() {
             }])
         ));
         return cachedData;
-      });
+      })
+      .catch(err => { fetchPromise = null; throw err; });
   }
   return fetchPromise;
 }
@@ -82,8 +91,9 @@ export function ensureTimelineData() {
   if (timelineData) return Promise.resolve(timelineData);
   if (!timelinePromise) {
     timelinePromise = fetch(`${API_BASE_URL}/api/stats/timeline`)
-      .then(r => r.json())
-      .then(data => { timelineData = data; return data; });
+      .then(okJson)
+      .then(data => { timelineData = data; return data; })
+      .catch(err => { timelinePromise = null; throw err; });
   }
   return timelinePromise;
 }
@@ -92,12 +102,13 @@ export function ensureMatchCounts() {
   if (matchCountsData) return Promise.resolve(matchCountsData);
   if (!matchCountsPromise) {
     matchCountsPromise = fetch(`${API_BASE_URL}/api/matches/counts`)
-      .then(r => r.json())
+      .then(okJson)
       .then(data => {
         matchCountsData = Object.fromEntries(data.map(d => [d.contributor, d.partners_count]));
         return matchCountsData;
       })
-      .catch(() => { matchCountsData = {}; return matchCountsData; });
+      // Shown without counts this time; not cached, so the next view retries.
+      .catch(() => { matchCountsPromise = null; return {}; });
   }
   return matchCountsPromise;
 }

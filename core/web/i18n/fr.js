@@ -16,6 +16,7 @@ export default {
     download_csv: 'Télécharger au format CSV — pour importer les données dans un tableur ou un autre logiciel.',
     expand_all: 'Développer',
     collapse_all: 'Réduire',
+    close: 'Fermer',
     tip_expand_all: 'Développer toutes les cellules développables (parents, conjoints, enfants) de ce tableau.',
     tip_collapse_all: 'Réduire toutes les cellules développées de ce tableau.',
     general_search_label: 'Général',

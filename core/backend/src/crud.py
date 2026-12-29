@@ -2574,12 +2574,15 @@ def get_ancestors_tree(
         next_records, next_nodes = [], []
         for (parent_node, p_info), record in zip(pending, resolved):
             if record:
-                if record.id in visited:
-                    continue
-                visited.add(record.id)
                 child_node = _make_ancestor_node_from_record(record)
-                next_records.append(record)
-                next_nodes.append(child_node)
+                # Pedigree collapse (e.g. a cousin marriage): someone already
+                # in the tree shows again here, as a leaf that is not expanded
+                # a second time. Skipping it left an empty slot, lost that
+                # couple's marriage and showed false differences in compare.
+                if record.id not in visited:
+                    visited.add(record.id)
+                    next_records.append(record)
+                    next_nodes.append(child_node)
             else:
                 child_node = _make_ancestor_node_from_info(p_info)
             parent_node["parents"].append(child_node)
@@ -3015,12 +3018,15 @@ def get_descendants_tree(db: Session, person_id: int, max_generations: int = 5):
         next_records, next_nodes = [], []
         for (fam_node, c_info), record in zip(pending_children, resolved):
             if record:
-                if record.id in visited:
-                    continue
-                visited.add(record.id)
                 child_node = _make_descendant_node_from_record(record)
-                next_records.append(record)
-                next_nodes.append(child_node)
+                # Pedigree collapse (e.g. a cousin marriage): someone already
+                # in the tree shows again here, as a leaf that is not expanded
+                # a second time. Skipping it left an empty slot, lost that
+                # couple's marriage and showed false differences in compare.
+                if record.id not in visited:
+                    visited.add(record.id)
+                    next_records.append(record)
+                    next_nodes.append(child_node)
             else:
                 child_node = _make_descendant_node_from_info(c_info)
             fam_node["children"].append(child_node)
@@ -3404,7 +3410,11 @@ def _merged_family_node(fa, fb, status):
     pa = fa.get("partner") if fa else None
     pb = fb.get("partner") if fb else None
     src_p = pa or pb or {}
-    marriage = (fa or fb or {}).get("marriage") or {}
+    # Field by field: side A always carries a marriage dict, often with both
+    # fields None, which used to hide side B's date and place entirely.
+    ma = (fa or {}).get("marriage") or {}
+    mb = (fb or {}).get("marriage") or {}
+    marriage = {k: ma.get(k) or mb.get(k) for k in ("date", "place")}
     return {
         "is_family": True,
         "status": status,

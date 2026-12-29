@@ -16,6 +16,7 @@ export default {
     download_csv: 'Letöltés CSV formátumban — táblázatkezelőbe vagy más programba importáláshoz.',
     expand_all: 'Kibontás',
     collapse_all: 'Összecsukás',
+    close: 'Bezárás',
     tip_expand_all: 'Az összes lenyitható cella (szülők, partnerek, gyermekek) kibontása ebben a táblázatban.',
     tip_collapse_all: 'Az összes kibontott cella összecsukása ebben a táblázatban.',
     general_search_label: 'Általános',

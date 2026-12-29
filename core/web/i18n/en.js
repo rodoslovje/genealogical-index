@@ -16,6 +16,7 @@ export default {
     download_csv: 'Download as CSV — for importing into a spreadsheet or other programs.',
     expand_all: 'Expand',
     collapse_all: 'Collapse',
+    close: 'Close',
     tip_expand_all: 'Expand all collapsible cells (parents, partners, children) in this table.',
     tip_collapse_all: 'Collapse all expanded cells in this table.',
     general_search_label: 'General',

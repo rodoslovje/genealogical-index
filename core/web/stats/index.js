@@ -43,13 +43,16 @@ const yearPromises = new Map();
 function fetchJson(path) {
   return fetch(`${API_BASE_URL}${path}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
 }
-const fetchOverview = () => (overviewPromise ??= fetchJson('/api/stats/overview'));
+// A failed fetch (null) is dropped from the cache, so the next visit retries.
+const fetchOverview = () => (overviewPromise ??= fetchJson('/api/stats/overview')
+  .then(data => { if (data === null) overviewPromise = null; return data; }));
 /** `preview` (?preview=1, not linked anywhere) shows a year that is not
  *  over yet, up to its latest snapshot. */
 function fetchYear(year, preview) {
   const key = `${year}${preview ? 'p' : ''}`;
   if (!yearPromises.has(key)) {
-    yearPromises.set(key, fetchJson(`/api/stats/year/${year}${preview ? '?preview=1' : ''}`));
+    yearPromises.set(key, fetchJson(`/api/stats/year/${year}${preview ? '?preview=1' : ''}`)
+      .then(data => { if (data === null) yearPromises.delete(key); return data; }));
   }
   return yearPromises.get(key);
 }

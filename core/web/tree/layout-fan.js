@@ -422,6 +422,16 @@ function drawWedges(g, nodes, ctx, dec) {
 // in the bottom half.
 function arcPath(r, a0, a1, reverse) {
   const pt = a => `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
+  // A full ring (an only child or a single family in a circle chart) starts
+  // and ends at the same point, which SVG draws as nothing — and the label
+  // on it vanished. Draw it as two halves through the middle angle, which is
+  // also where startOffset 50% puts the label.
+  if (a1 - a0 >= 2 * Math.PI - 1e-6) {
+    const am = (a0 + a1) / 2;
+    return reverse
+      ? `M ${pt(a1)} A ${r} ${r} 0 0 0 ${pt(am)} A ${r} ${r} 0 0 0 ${pt(a0)}`
+      : `M ${pt(a0)} A ${r} ${r} 0 0 1 ${pt(am)} A ${r} ${r} 0 0 1 ${pt(a1)}`;
+  }
   const large = (a1 - a0) > Math.PI ? 1 : 0;
   return reverse
     ? `M ${pt(a1)} A ${r} ${r} 0 ${large} 0 ${pt(a0)}`

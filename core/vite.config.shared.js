@@ -65,12 +65,17 @@ function siteTitlePlugin(siteConfig) {
   return {
     name: 'site-title',
     transformIndexHtml(html, ctx) {
-      // guide.html gets its own title/og tag from guidePagePlugin below.
+      // guide.html gets its own title/og tag from guidePagePlugin below, and
+      // changelog.html its og tag from changelogPagePlugin.
       if (ctx?.path?.endsWith('guide.html')) return html;
-      return html
+      const out = html
         .replace(/<title>[^<]*<\/title>/, `<title>${siteTitle}</title>`)
         .replace('/__SITE_LOGO__', () => siteConfig.logo)
-        .replace('</head>', `  <meta property="og:title" content="${siteTitle}" />\n  </head>`);
+        // The page heading (visually hidden, read by search engines and
+        // screen readers) in the site's own language, not a fixed Slovenian one.
+        .replaceAll('__SITE_NATIVE_TITLE__', () => escapeHtml(nativeTitle));
+      if (ctx?.path?.endsWith('changelog.html')) return out;
+      return out.replace('</head>', `  <meta property="og:title" content="${siteTitle}" />\n  </head>`);
     },
   };
 }

@@ -12,10 +12,15 @@ let fetchPromise = null;
 function fetchStats() {
   if (cachedStats) return Promise.resolve(cachedStats);
   if (!fetchPromise) {
+    // A failure shows empty tables this time but is not cached: the next
+    // visit asks again.
     fetchPromise = fetch(`${API_BASE_URL}/api/matricula/stats`)
-      .then(r => (r.ok ? r.json() : { books: [], top_contributors: [], top_parishes: [] }))
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then(data => { cachedStats = data; return data; })
-      .catch(() => ({ books: [], top_contributors: [], top_parishes: [] }));
+      .catch(() => {
+        fetchPromise = null;
+        return { books: [], top_contributors: [], top_parishes: [] };
+      });
   }
   return fetchPromise;
 }
