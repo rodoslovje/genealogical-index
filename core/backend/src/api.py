@@ -289,6 +289,20 @@ def read_timeline(db: Session = Depends(get_db)):
     return crud.get_timeline_distribution(db)
 
 
+# Upper bound for a page of search hits. The web app asks for the default 999,
+# ged-merge for 50; anything bigger is clamped rather than refused, so an
+# over-eager client still gets an answer, just not millions of ORM rows.
+MAX_PAGE = 1000
+
+
+def _page_limit(limit: int) -> int:
+    return max(1, min(limit, MAX_PAGE))
+
+
+def _page_skip(skip: int) -> int:
+    return max(0, skip)
+
+
 @app.get("/api/stats/top_surnames", response_model=List[schemas.SurnameStat])
 def read_top_surnames(
     contributor: Optional[str] = None,
@@ -301,7 +315,9 @@ def read_top_surnames(
         contributor_list = [c.strip() for c in contributors.split(",") if c.strip()]
     elif contributor:
         contributor_list = [contributor]
-    return crud.get_top_surnames(db, contributors=contributor_list, limit=limit)
+    return crud.get_top_surnames(
+        db, contributors=contributor_list, limit=_page_limit(limit)
+    )
 
 
 @app.get("/api/search/general", response_model=schemas.GeneralSearchResponse)
@@ -333,7 +349,7 @@ def search_general(
         source=source,
         has_link=has_link,
         ext_id=id,
-        limit=limit,
+        limit=_page_limit(limit),
         exact=exact,
         record_type=type,
     )
@@ -371,6 +387,14 @@ def search_advanced_persons(
     keeps, for each date filter, records with no year in that field too
     (ranked after the dated ones). `same_as=true` adds to
     each hit the (contributor, ext_id) of the records matched to it."""
+    # Like the web form: at least one criterion, never "every person".
+    if not any([
+        name, surname, date_of_birth, date_of_birth_to, place_of_birth,
+        date_of_death, date_of_death_to, place_of_death, date_of_burial,
+        date_of_burial_to, place_of_burial, contributor, has_link, id,
+    ]):
+        response.headers["X-Total-Count"] = "0"
+        return []
     rows, total = crud.search_advanced_persons(
         db,
         name=name,
@@ -388,8 +412,8 @@ def search_advanced_persons(
         source=source,
         has_link=has_link,
         ext_id=id,
-        limit=limit,
-        skip=skip,
+        limit=_page_limit(limit),
+        skip=_page_skip(skip),
         exact=exact,
         exclude_contributor=exclude_contributor,
         include_undated=include_undated,
@@ -517,6 +541,15 @@ def search_advanced_families(
     contributors' records, e.g. a client's own tree. `include_undated=true`
     keeps, for each date filter, records with no year in that field too
     (ranked after the dated ones)."""
+    # Like the web form: at least one criterion, never "every family".
+    if not any([
+        husband_name, husband_surname, husband_birth, husband_birth_to,
+        wife_name, wife_surname, wife_birth, wife_birth_to, children,
+        date_of_marriage, date_of_marriage_to, place_of_marriage, contributor,
+        has_link,
+    ]):
+        response.headers["X-Total-Count"] = "0"
+        return []
     rows, total = crud.search_advanced_families(
         db,
         husband_name=husband_name,
@@ -534,8 +567,8 @@ def search_advanced_families(
         contributor=contributor,
         source=source,
         has_link=has_link,
-        limit=limit,
-        skip=skip,
+        limit=_page_limit(limit),
+        skip=_page_skip(skip),
         exact=exact,
         exclude_contributor=exclude_contributor,
         include_undated=include_undated,
