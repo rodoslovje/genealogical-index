@@ -2162,6 +2162,25 @@ a.deceased-indicator:hover {
   /* The matches table's header cells aren't sticky on phones; its first one
      pins sideways only, without the page-header offset other <th>s use. */
   .matches-table-box table th:first-child { top: auto; }
+
+  /* Person and family results (and match detail) pin name and surname
+     together: the surname column sticks right of the name column, whose width
+     lib/table-overflow.js keeps in --pin1-w. The divider moves to the surname. */
+  :is(.table-responsive, .matches-table-box) table:has(> thead th:nth-child(2)[data-col$="surname"]) :is(th, td):first-child {
+    box-shadow: none;
+  }
+  :is(.table-responsive, .matches-table-box) table:has(> thead th:nth-child(2)[data-col$="surname"]) :is(th, td):nth-child(2) {
+    position: sticky;
+    left: var(--pin1-w, 0px);
+    background-color: var(--srd-surface);
+    box-shadow: inset -1px 0 0 var(--srd-line);
+    z-index: 1;
+  }
+  :is(.table-responsive, .matches-table-box) table:has(> thead th:nth-child(2)[data-col$="surname"]) th:nth-child(2) {
+    z-index: 2;
+    background-color: var(--srd-bg-subtle);
+  }
+  .matches-table-box table:has(> thead th:nth-child(2)[data-col$="surname"]) th:nth-child(2) { top: auto; }
 }
 
 /* A card whose table is wider than it (lib/table-overflow.js) shows a soft

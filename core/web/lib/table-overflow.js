@@ -19,6 +19,15 @@ function update(card) {
   // part, so it exceeds clientWidth exactly when columns are cut off.
   const over = card.scrollWidth > card.clientWidth + 1;
   card.classList.toggle('overflowing', over);
+  // Where a table pins its name and surname columns on phones (style.css),
+  // the surname column sticks just right of the name column, so it needs that
+  // column's current width. Every change to it lands here: a re-render or
+  // re-measure mutates the table, a resize resizes the card.
+  card.querySelectorAll('table').forEach((table) => {
+    if (table.closest(CARD_SELECTOR) !== card) return;
+    const first = table.querySelector('thead th');
+    if (first) table.style.setProperty('--pin1-w', `${first.getBoundingClientRect().width}px`);
+  });
 }
 
 function watch(card) {
