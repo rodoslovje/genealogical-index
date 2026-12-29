@@ -15,6 +15,10 @@ export default [
         title: "Dans combien d'enregistrements figure un nom",
         text: "Dans le nuage des noms les plus fréquents, survolez un nom avec la souris pour voir dans combien d'enregistrements il figure ; sur un téléphone ou une tablette, appuyez longuement dessus. Un clic ou un appui court lance toujours la recherche du nom.",
       },
+      {
+        title: "Tableaux et sections utilisables au clavier",
+        text: "Triez un tableau par colonne, ou ouvrez et fermez une section, avec les touches Tab et Entrée au lieu de la souris ; les lecteurs d'écran annoncent désormais aussi l'ordre de tri et si une section est ouverte.",
+      },
     ],
   },
   {

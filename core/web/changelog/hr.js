@@ -15,6 +15,10 @@ export default [
         title: "U koliko se zapisa pojavljuje prezime",
         text: "U oblaku najčešćih prezimena zadržite miš iznad prezimena i prikazat će se u koliko se zapisa pojavljuje; na mobitelu ili tabletu pritisnite ga i zadržite. Klik ili dodir i dalje pretražuje to prezime.",
       },
+      {
+        title: "Tablice i odjeljci rade s tipkovnicom",
+        text: "Tablicu možete poredati po stupcu te otvoriti ili zatvoriti odjeljak tipkama Tab i Enter, bez miša; čitači zaslona sada najavljuju i redoslijed sortiranja te je li odjeljak otvoren.",
+      },
     ],
   },
   {
