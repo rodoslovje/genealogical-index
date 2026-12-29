@@ -178,11 +178,11 @@ export function initAuth() {
   const loginDescText = String(t('login_desc') || '').replace('{society}', `<strong>${societyNameStr}</strong>`);
   const modalHtml = `
     <div id="login-modal" class="srd-modal-overlay">
-      <div class="srd-modal">
+      <div class="srd-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" aria-describedby="login-desc">
         <button type="button" class="srd-modal-close" aria-label="Close">&times;</button>
-        <h3 data-i18n="login_title">${t('login_title')}</h3>
+        <h3 id="login-title" data-i18n="login_title">${t('login_title')}</h3>
         <p id="login-desc" data-msg-key="login_desc">${loginDescText}</p>
-        <div id="login-error" class="login-error" style="display: none;" data-i18n="login_error"></div>
+        <div id="login-error" class="login-error" role="alert" style="display: none;" data-i18n="login_error"></div>
         <form id="login-form" method="post" action="${escapeHtml(siteConfig.authUrl)}">
           <div class="input-wrapper" style="margin-bottom: 12px; display: block;">
             <label for="login-user" style="display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9em;" data-i18n="username">${t('username')}</label>
@@ -205,9 +205,30 @@ export function initAuth() {
   const form = document.getElementById('login-form');
   const errorMsg = document.getElementById('login-error');
 
-  closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+  closeBtn.addEventListener('click', closeLoginModal);
   modal.addEventListener('click', (e) => {
-    if (e.target === modal) modal.classList.remove('open');
+    if (e.target === modal) closeLoginModal();
+  });
+  // Escape closes; Tab and Shift+Tab cycle within the dialog while it is open.
+  modal.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeLoginModal();
+    } else if (e.key === 'Tab') {
+      const focusable = [...modal.querySelectorAll('button, input, a[href], [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.disabled && el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   });
 
   form.addEventListener('submit', async (e) => {
@@ -224,6 +245,7 @@ export function initAuth() {
       await login(user, pass);
 
       modal.classList.remove('open');
+      loginReturnFocus = null;
 
       // Leave the fields filled: browsers and password managers decide whether
       // to offer saving the credentials from the values still in the form when
@@ -259,11 +281,28 @@ export function requireLogin(messageKey = 'login_desc') {
     desc.dataset.msgKey = messageKey;
     const societyNameStr = escapeHtml(String(t('society_name') || ''));
     desc.innerHTML = String(t(messageKey) || '').replace('{society}', `<strong>${societyNameStr}</strong>`);
+    if (!modal.classList.contains('open')) {
+      const active = document.activeElement;
+      loginReturnFocus = active && active !== document.body ? active : null;
+    }
     modal.classList.add('open');
     // Focus the first field once it is visible, so the keyboard and the
     // password manager's autofill both land on the form straight away.
     requestAnimationFrame(() => document.getElementById('login-user')?.focus());
   }
+}
+
+/** Element that had focus when the login dialog opened; focus returns to it
+ *  when the dialog is dismissed. */
+let loginReturnFocus = null;
+
+function closeLoginModal() {
+  const modal = document.getElementById('login-modal');
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  const target = loginReturnFocus;
+  loginReturnFocus = null;
+  if (target && target.isConnected) target.focus();
 }
 
 function populateAuthDropdown() {

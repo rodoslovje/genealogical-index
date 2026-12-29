@@ -7,6 +7,7 @@ import { toUnicodeHref } from './lib/url.js';
 import { createExportButton } from './lib/icons.js';
 import { exportToCSV } from './table-csv.js';
 import { mountTableFilter, observeStickyHeader, queryMatchesText } from './lib/table-filter.js';
+import { makeKeyboardActivatable, makeCollapsibleAccessible, ariaSortValue, setAriaSort } from './lib/a11y.js';
 import siteConfig from '@site-config';
 
 // Re-exported so existing importers (`contributors/*`, surname cloud) can keep
@@ -588,6 +589,11 @@ export function formatSpecialCell(col, row, otherRow, isB = false) {
   return null;
 }
 
+// Direction of `col` for aria-sort: only the primary sort column counts.
+function primaryDirection(col, state) {
+  return state?.primary?.column === col ? state.primary.ascending : null;
+}
+
 function buildArrowIndicator(col, state) {
   if (state?.primary?.column === col)   return state.primary.ascending   ? '&nbsp;▲' : '&nbsp;▼';
   if (state?.secondary?.column === col) return state.secondary.ascending ? '&nbsp;△' : '&nbsp;▽';
@@ -817,7 +823,7 @@ export function renderTable(data, containerId, columns, defaultSortColumn = null
     }
     const tipText = t(tipKey);
     const titleAttr = tipText && tipText !== tipKey ? ` title="${tipText.replace(/"/g, '&quot;')}"` : '';
-    theadHtml += `<th data-col="${col}"${cls}${titleAttr}>${t(`col_${col}`)}${buildArrowIndicator(col, container._sortState)}</th>`;
+    theadHtml += `<th data-col="${col}"${cls}${titleAttr} tabindex="0" aria-sort="${ariaSortValue(primaryDirection(col, container._sortState))}">${t(`col_${col}`)}${buildArrowIndicator(col, container._sortState)}</th>`;
   });
   theadHtml += '</tr></thead>';
 
@@ -844,6 +850,7 @@ export function renderTable(data, containerId, columns, defaultSortColumn = null
     if (isHeaderValid) {
       if (headerEl.tagName === 'H2' && !headerEl.classList.contains('collapsible-header')) {
         headerEl.classList.add('collapsible-header');
+        makeCollapsibleAccessible(headerEl);
         headerEl.addEventListener('click', (e) => {
           if (e.target.closest('button') || e.target.closest('a')) return;
           const isCollapsed = container.style.display === 'none';
@@ -906,6 +913,7 @@ export function renderTable(data, containerId, columns, defaultSortColumn = null
     }
 
     container.querySelectorAll('th.sortable').forEach(th => {
+      makeKeyboardActivatable(th);
       th.addEventListener('click', () => {
         const col = th.dataset.col;
         const state = container._sortState;
@@ -926,6 +934,7 @@ export function renderTable(data, containerId, columns, defaultSortColumn = null
           container.querySelectorAll('thead th.sortable').forEach(thNode => {
             const c = thNode.dataset.col;
             thNode.innerHTML = `${t(`col_${c}`)}${buildArrowIndicator(c, state)}`;
+            setAriaSort(thNode, primaryDirection(c, state));
           });
 
           // Move the existing rows into the new order via one fragment append,

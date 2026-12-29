@@ -9,6 +9,7 @@ import { mountTableFilter, observeStickyHeader } from '../lib/table-filter.js';
 import { setCurrentMatches } from './filter.js';
 import { mountSurnameScope, readMatchSurnames } from './match-surname.js';
 import { fetchErrorKey } from '../auth.js';
+import { makeCollapsibleAccessible } from '../lib/a11y.js';
 
 const COUNT_COLS = ['total_persons', 'total_families', 'total', 'confidence'];
 
@@ -90,6 +91,7 @@ export async function renderMatchesSummary({ sectionEl, primary, displayName, ov
   const summaryContent = sectionEl.querySelector('.matches-summary-content');
   if (summaryHeader && summaryContent) {
     summaryHeader.classList.add('collapsible-header');
+    makeCollapsibleAccessible(summaryHeader);
     summaryHeader.addEventListener('click', (e) => {
       if (e.target.closest('button') || e.target.closest('a')) return;
       const isCollapsed = summaryHeader.classList.contains('collapsed');
@@ -102,6 +104,7 @@ export async function renderMatchesSummary({ sectionEl, primary, displayName, ov
   // not the table container: renderTable un-hides that on every re-render.
   for (const title of sectionEl.querySelectorAll('.matches-summary-group-title')) {
     const body = title.nextElementSibling;
+    makeCollapsibleAccessible(title);
     title.addEventListener('click', () => {
       const collapsed = title.classList.toggle('collapsed');
       body.style.display = collapsed ? 'none' : '';

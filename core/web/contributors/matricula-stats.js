@@ -5,6 +5,7 @@ import { toUnicodeHref } from '../lib/url.js';
 import { DOWNLOAD_ICON } from '../lib/icons.js';
 import { csvCell, csvFooter, downloadCsv } from '../lib/csv.js';
 import { mountTableFilter, observeStickyHeader } from '../lib/table-filter.js';
+import { makeKeyboardActivatable, makeCollapsibleAccessible, setAriaSort } from '../lib/a11y.js';
 
 let cachedStats = null;
 let fetchPromise = null;
@@ -103,6 +104,7 @@ export function setupSortableTable({ tableId, headerSelector, contentSelector, c
         ? (state.ascending ? '&nbsp;▲' : '&nbsp;▼')
         : '';
       th.innerHTML = `${baseLabel}${indicator}`;
+      setAriaSort(th, th.dataset.col === state.column ? state.ascending : null);
     });
 
     if (headerBarEl) observeStickyHeader(headerBarEl, tableEl.closest('.table-responsive') || tableEl);
@@ -111,6 +113,7 @@ export function setupSortableTable({ tableId, headerSelector, contentSelector, c
   renderRows();
 
   tableEl.querySelectorAll('thead th.sortable').forEach(th => {
+    makeKeyboardActivatable(th);
     th.addEventListener('click', () => {
       const col = th.dataset.col;
       if (state.column === col) {
@@ -127,6 +130,7 @@ export function setupSortableTable({ tableId, headerSelector, contentSelector, c
   const content = document.querySelector(contentSelector);
   if (header && content) {
     header.classList.add('collapsible-header');
+    makeCollapsibleAccessible(header);
     header.addEventListener('click', (e) => {
       if (e.target.closest('button') || e.target.closest('a')) return;
       const isCollapsed = header.classList.contains('collapsed');
@@ -157,6 +161,7 @@ export function setupCollapsibleHeader(headerSelector, contentSelector) {
   const content = document.querySelector(contentSelector);
   if (!header || !content) return;
   header.classList.add('collapsible-header');
+  makeCollapsibleAccessible(header);
   header.addEventListener('click', (e) => {
     if (e.target.closest('button') || e.target.closest('a')) return;
     const isCollapsed = header.classList.contains('collapsed');

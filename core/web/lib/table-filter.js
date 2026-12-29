@@ -264,23 +264,59 @@ export function mountTableFilter({ headerEl, paramKey: slug, placeholder, title,
  *  under the sticky header bar above it instead of at a hardcoded offset —
  *  the bar can wrap to two lines depending on viewport width and content.
  *  Desktop-only (≥769px); narrower viewports fall back to the plain
- *  `var(--nav-height)` default in style.css (no sticky header bar there). */
+ *  `var(--nav-height)` default in style.css (no sticky header bar there).
+ *
+ *  Pages that rebuild their tables via innerHTML (the match detail page, on
+ *  every filter / sort / checkbox change) call this again for each new
+ *  header, so nothing here may keep a replaced header alive: the one shared
+ *  window resize listener reaches the headers only through WeakRefs, and a
+ *  header found detached has its ResizeObserver disconnected. A header that
+ *  is only parked (view-cache.js keeps a view's DOM while the user is
+ *  elsewhere) is observed again on its next window resize or re-render. */
+const stickyHeaders = new Set(); // WeakRef<headerEl>
+
+function forEachStickyHeader(fn) {
+  for (const ref of stickyHeaders) {
+    const el = ref.deref();
+    if (el?._stickyHeader) fn(el._stickyHeader);
+    else stickyHeaders.delete(ref);
+  }
+}
+
+function onStickyHeadersResize() {
+  forEachStickyHeader(state => state.update());
+}
+
 export function observeStickyHeader(headerEl, container) {
   if (!headerEl || !container || !window.ResizeObserver) return;
 
-  const update = () => {
-    if (window.innerWidth <= 768) {
-      container.style.removeProperty('--thead-offset');
-      return;
-    }
-    const navHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 0;
-    container.style.setProperty('--thead-offset', `${navHeight + headerEl.offsetHeight}px`);
-  };
+  // Let go of headers an earlier render replaced.
+  forEachStickyHeader(state => { if (!state.headerEl.isConnected) state.release(); });
 
-  if (!headerEl._stickyHeaderObserver) {
-    headerEl._stickyHeaderObserver = new ResizeObserver(update);
-    headerEl._stickyHeaderObserver.observe(headerEl);
-    window.addEventListener('resize', update);
+  let state = headerEl._stickyHeader;
+  if (!state) {
+    state = { headerEl, container, observing: false };
+    const observer = new ResizeObserver(() => state.update());
+    state.release = () => {
+      if (state.observing) observer.disconnect();
+      state.observing = false;
+    };
+    state.update = () => {
+      if (!headerEl.isConnected) { state.release(); return; }
+      if (!state.observing) { observer.observe(headerEl); state.observing = true; }
+      const target = state.container;
+      if (window.innerWidth <= 768) {
+        target.style.removeProperty('--thead-offset');
+        return;
+      }
+      const navHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 0;
+      target.style.setProperty('--thead-offset', `${navHeight + headerEl.offsetHeight}px`);
+    };
+    headerEl._stickyHeader = state;
+    stickyHeaders.add(new WeakRef(headerEl));
+    window.addEventListener('resize', onStickyHeadersResize); // same function: added once
   }
-  update();
+  // The same header may front a new container after a re-render.
+  state.container = container;
+  state.update();
 }

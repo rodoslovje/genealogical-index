@@ -121,10 +121,44 @@ function serializeGedcom({ individuals, families }, source = {}) {
   return lines.join('\n') + '\n';
 }
 
+function individualFields(person) {
+  return {
+    name: person?.name || '',
+    surname: person?.surname || '',
+    altSurname: person?.alt_surname || '',
+    sex: person?.sex || '',
+    birth: { date: person?.date_of_birth || '', place: person?.place_of_birth || '' },
+    baptism: { date: person?.date_of_baptism || '', place: person?.place_of_baptism || '' },
+    death: { date: person?.date_of_death || '', place: person?.place_of_death || '' },
+    notes: person?.notes || '',
+    links: Array.isArray(person?.links) ? person.links : [],
+  };
+}
+
+// Fills `indi`'s empty fields from another occurrence of the same person
+// (a partner dict carries less than the person's own node).
+function fillIndividual(indi, fields) {
+  for (const key of ['name', 'surname', 'altSurname', 'sex', 'notes']) {
+    if (!indi[key] && fields[key]) indi[key] = fields[key];
+  }
+  for (const key of ['birth', 'baptism', 'death']) {
+    if (!indi[key].date && !indi[key].place) indi[key] = fields[key];
+  }
+  if (!indi.links.length && fields.links.length) indi.links = fields.links;
+}
+
 // Factory the per-tree builders use to allocate sequentially-numbered records.
+//
+// Every model holds one genealogist's tree, in which `ext_id` identifies a
+// person. Pedigree collapse (a cousin marriage) brings the same person into
+// the tree more than once — the API repeats them as an unexpanded leaf — so
+// addIndividual returns the existing INDI for an ext_id it has seen, and
+// addFamily the existing FAM for a couple it has seen.
 export function createGedcomModel() {
   const individuals = [];
   const families = [];
+  const indiByExtId = new Map();
+  const famByCouple = new Map();
   let iSeq = 0;
   let fSeq = 0;
   return {
@@ -132,25 +166,27 @@ export function createGedcomModel() {
     families,
     // person: a tree person/partner dict (some fields may be absent).
     addIndividual(person) {
-      const indi = {
-        id: `I${++iSeq}`,
-        name: person?.name || '',
-        surname: person?.surname || '',
-        altSurname: person?.alt_surname || '',
-        sex: person?.sex || '',
-        birth: { date: person?.date_of_birth || '', place: person?.place_of_birth || '' },
-        baptism: { date: person?.date_of_baptism || '', place: person?.place_of_baptism || '' },
-        death: { date: person?.date_of_death || '', place: person?.place_of_death || '' },
-        notes: person?.notes || '',
-        links: Array.isArray(person?.links) ? person.links : [],
-        fams: [],
-        famc: null,
-      };
+      const extId = person?.ext_id;
+      const fields = individualFields(person);
+      const seen = extId ? indiByExtId.get(extId) : null;
+      if (seen) {
+        fillIndividual(seen, fields);
+        return seen;
+      }
+      const indi = { id: `I${++iSeq}`, ...fields, fams: [], famc: null };
       individuals.push(indi);
+      if (extId) indiByExtId.set(extId, indi);
       return indi;
     },
-    // Links a husband/wife (either may be null) and returns the new family.
+    // Links a husband/wife (either may be null) and returns their family: the
+    // one already recorded when both spouses are known and have one.
     addFamily(husband, wife, marriage) {
+      const coupleKey = husband && wife ? `${husband.id}|${wife.id}` : null;
+      const seen = coupleKey ? famByCouple.get(coupleKey) : null;
+      if (seen) {
+        if (!seen.marriage?.date && !seen.marriage?.place && marriage) seen.marriage = marriage;
+        return seen;
+      }
       const fam = {
         id: `F${++fSeq}`,
         husband: husband ? husband.id : null,
@@ -159,9 +195,17 @@ export function createGedcomModel() {
         marriage: marriage || null,
       };
       families.push(fam);
+      if (coupleKey) famByCouple.set(coupleKey, fam);
       if (husband) husband.fams.push(fam.id);
       if (wife) wife.fams.push(fam.id);
       return fam;
+    },
+    // Records `indi` as a child of `fam` (CHIL + FAMC), once. A person has one
+    // FAMC here, so a second, different parents' family is left out.
+    addChild(fam, indi) {
+      if (indi.famc && indi.famc !== fam.id) return;
+      indi.famc = fam.id;
+      if (!fam.children.includes(indi.id)) fam.children.push(indi.id);
     },
   };
 }

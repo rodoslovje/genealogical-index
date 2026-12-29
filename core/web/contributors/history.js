@@ -6,6 +6,7 @@
 
 import { t, tf, getCurrentLang } from '../i18n.js';
 import { ensureChartJs } from '../lib/utils.js';
+import { makeCollapsibleAccessible } from '../lib/a11y.js';
 
 // Snapshot dates are calendar days; parsed as local midnight and formatted
 // from the Date, never via toISOString (UTC), which would shift them a day.
@@ -68,6 +69,7 @@ export async function mountHistory(panelEl, rawName, historyPromise) {
 
   const heading = el.querySelector('h3');
   const content = el.querySelector('.contributor-history-content');
+  makeCollapsibleAccessible(heading);
   heading.addEventListener('click', () => {
     const collapsed = heading.classList.toggle('collapsed');
     content.style.display = collapsed ? 'none' : '';

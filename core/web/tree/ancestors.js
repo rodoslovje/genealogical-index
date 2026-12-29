@@ -55,8 +55,7 @@ export function addAncestorsToGedcom(model, rootData, rootIndi) {
     }
 
     const fam = model.addFamily(husband, wife, node.parents_marriage);
-    fam.children.push(indi.id);
-    indi.famc = fam.id;
+    model.addChild(fam, indi);
 
     parents.forEach((p, i) => walk(p, parentIndis[i]));
   };
