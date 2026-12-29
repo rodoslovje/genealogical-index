@@ -18,6 +18,7 @@ import { observeStickyHeader, normalizeQuery, queryMatchesText, revealOnFirstInp
 
 import { getContributorUrlMap } from './data.js';
 import { NO_UNIT_PARAM } from './matches-summary.js';
+import { makeKeyboardActivatable, makeCollapsibleAccessible, ariaSortValue, setAriaSort } from '../lib/a11y.js';
 
 // --- Match detail (per-record pair view) ------------------------------------
 
@@ -119,6 +120,7 @@ function updateHeaderArrows(section, state) {
     if (state.primary.column === col) ind = state.primary.ascending ? '&nbsp;▲' : '&nbsp;▼';
     else if (state.secondary?.column === col) ind = state.secondary.ascending ? '&nbsp;△' : '&nbsp;▽';
     th.innerHTML = `${th.dataset.label || ''}${ind}`;
+    setAriaSort(th, state.primary.column === col ? state.primary.ascending : null);
   });
 }
 
@@ -552,7 +554,7 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
           const titleAttr = tipText && tipText !== tipKey ? ` title="${tipText.replace(/"/g, '&quot;')}"` : '';
           // data-label stashes the base header text so a fast sort-only re-render
           // can rewrite just the arrow indicator (see updateHeaderArrows).
-          return `<th data-col="${f}" data-type="${key}" data-label="${String(h).replace(/"/g, '&quot;')}" class="${cls}"${titleAttr}>${h}${indicator}</th>`;
+          return `<th data-col="${f}" data-type="${key}" data-label="${String(h).replace(/"/g, '&quot;')}" class="${cls}"${titleAttr} tabindex="0" aria-sort="${ariaSortValue(state.primary.column === f ? state.primary.ascending : null)}">${h}${indicator}</th>`;
         }).join('');
 
         let confIndicator = '';
@@ -663,7 +665,7 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
               <thead><tr>
                 ${headerCells}
                 <th class="col-center" title="${t('tip_contributor_ID').replace(/"/g, '&quot;')}">${t('col_contributor_ID')}</th>
-                <th data-col="confidence" data-type="${key}" data-label="${t('col_confidence').replace(/"/g, '&quot;')}" class="sortable col-center" title="${t('tip_confidence').replace(/"/g, '&quot;')}">${t('col_confidence')}${confIndicator}</th>
+                <th data-col="confidence" data-type="${key}" data-label="${t('col_confidence').replace(/"/g, '&quot;')}" class="sortable col-center" title="${t('tip_confidence').replace(/"/g, '&quot;')}" tabindex="0" aria-sort="${ariaSortValue(state.primary.column === 'confidence' ? state.primary.ascending : null)}">${t('col_confidence')}${confIndicator}</th>
               </tr></thead>
               <tbody>${groupRows}</tbody>
             </table>
@@ -811,6 +813,7 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
         const header = section.querySelector('h4');
         const content = section.querySelector('.matches-section-content');
         if (header && content) {
+          makeCollapsibleAccessible(header);
           header.addEventListener('click', (e) => {
             if (e.target.closest('button') || e.target.closest('a')) return;
             const isCollapsed = header.classList.contains('collapsed');
@@ -911,6 +914,7 @@ export async function renderMatchDetail(contributor, partner, contribData, conta
         }
 
         detailEl.querySelectorAll('th.sortable').forEach(th => {
+          makeKeyboardActivatable(th);
           th.addEventListener('click', () => {
             const col = th.dataset.col;
             const type = th.dataset.type;

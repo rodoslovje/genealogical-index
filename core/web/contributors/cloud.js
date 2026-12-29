@@ -6,6 +6,7 @@ import { escapeHtml, downloadBlob, formatExportFilename } from '../lib/utils.js'
 import { IMAGE_ICON, createExportButton } from '../lib/icons.js';
 import { getCachedData } from './data.js';
 import { showTapTip } from '../lib/tap-tip.js';
+import { makeCollapsibleAccessible } from '../lib/a11y.js';
 
 // Touch screens never show a title tooltip, so the record count of a surname
 // ("27,246 records") was out of reach there. A tap runs the search as before;
@@ -258,6 +259,7 @@ function decorateCloudHeader(cloud, data, list) {
 
   if (heading && !heading.classList.contains('collapsible-header')) {
     heading.classList.add('collapsible-header');
+    makeCollapsibleAccessible(heading);
     heading.addEventListener('click', () => {
       const isCollapsed = heading.classList.contains('collapsed');
       Array.from(section.children).forEach(child => {
