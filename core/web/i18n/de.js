@@ -16,6 +16,7 @@ export default {
     download_csv: 'Als CSV herunterladen — zum Importieren in eine Tabellenkalkulation oder andere Programme.',
     expand_all: 'Ausklappen',
     collapse_all: 'Einklappen',
+    close: 'Schließen',
     tip_expand_all: 'Alle aufklappbaren Zellen (Eltern, Partner, Kinder) in dieser Tabelle erweitern.',
     tip_collapse_all: 'Alle erweiterten Zellen in dieser Tabelle einklappen.',
     general_search_label: 'Allgemein',

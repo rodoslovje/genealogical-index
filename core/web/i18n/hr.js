@@ -16,6 +16,7 @@ export default {
     download_csv: 'Preuzmi kao CSV – za uvoz u proračunsku tablicu ili druge programe.',
     expand_all: 'Proširi',
     collapse_all: 'Sažmi',
+    close: 'Zatvori',
     tip_expand_all: 'Proširi sve proširive ćelije (roditelji, partneri, djeca) u ovoj tablici.',
     tip_collapse_all: 'Sažmi sve proširene ćelije u ovoj tablici.',
     general_search_label: 'Opće',

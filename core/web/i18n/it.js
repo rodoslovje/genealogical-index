@@ -16,6 +16,7 @@ export default {
     download_csv: 'Scarica come CSV — per importare i dati in un foglio di calcolo o altri programmi.',
     expand_all: 'Espandi',
     collapse_all: 'Comprimi',
+    close: 'Chiudi',
     tip_expand_all: 'Espandi tutte le celle espandibili (genitori, partner, figli) in questa tabella.',
     tip_collapse_all: 'Comprimi tutte le celle espanse in questa tabella.',
     general_search_label: 'Generale',

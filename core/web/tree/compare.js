@@ -63,6 +63,10 @@ const STATUS_COLOR = {
   only_b:   '#8e44ad',  // purple
 };
 
+// Text in the status colour: the same palette, but amber is far too light to
+// read as text (1.8:1 on its tint, worse on white), so it gets a dark amber.
+const STATUS_TEXT = { ...STATUS_COLOR, minor: '#8a5300' };
+
 // Tinted version of the same palette, for the fan / circle wedge fills (the
 // wedge carries its own dark label text, so the fill has to stay light).
 const STATUS_TINT = {
@@ -80,7 +84,7 @@ const COMPARE_DECOR = {
   // bands are synthetic and compare nothing, so they stay the neutral grey the
   // tree page uses.
   fill: d => STATUS_TINT[d.data.status] || (d.data.is_family ? '#f3f3f3' : '#ececec'),
-  nameFill: d => STATUS_COLOR[d.data.status] || '#1f2d3d',
+  nameFill: d => STATUS_TEXT[d.data.status] || '#1f2d3d',
   href: () => null,
 };
 
@@ -212,9 +216,14 @@ function fetchSide(side) {
   const apiParams = new URLSearchParams({ ca, a, cb, b, max_generations: '0' });
   const s = state;
   const p = authFetch(`${API_BASE_URL}/api/compare/${API_PATH[side]}?${apiParams}`)
-    .then(r => (r.ok ? r.json() : null))
+    // A 4xx is "no such person" and is kept; a server or network failure is
+    // shown as an error but not kept, so the next render asks again.
+    .then(r => {
+      if (r.status >= 500) throw new Error(`HTTP ${r.status}`);
+      return r.ok ? r.json() : null;
+    })
     .then(data => { s.data[side] = (data && data.tree) ? data : null; })
-    .catch(err => { s.data[side] = null; throw err; })
+    .catch(err => { delete s.data[side]; throw err; })
     .finally(() => { delete s.pending[side]; });
   s.pending[side] = p;
   return p;
@@ -591,7 +600,7 @@ function decoratePersons(selection) {
       .attr('x', 0)
       .attr('text-anchor', 'middle')
       .attr('font-weight', 'bold')
-      .attr('fill', d => STATUS_COLOR[d.data.status] || '#333')
+      .attr('fill', d => STATUS_TEXT[d.data.status] || '#333')
       .text(d => [d.data.name, d.data.surname].filter(Boolean).join(' '));
   nameText.clone(true).lower().attr('stroke', 'white');
 
@@ -628,7 +637,7 @@ function decorateFamilies(selection) {
       .attr('x', 14)
       .attr('text-anchor', 'start')
       .attr('font-size', '12px')
-      .attr('fill', d => STATUS_COLOR[d.data.status] || '#555');
+      .attr('fill', d => STATUS_TEXT[d.data.status] || '#555');
   info.each(function (d) {
     const el = d3.select(this);
     const p = d.data.partner || {};
@@ -692,7 +701,7 @@ function showDetail(detail, node, cmp) {
         ${escapeHtml(statusText)}${partnerTag}
       </span>
       ${conf}
-      <button type="button" class="compare-detail-close" title="${t('collapse_all')}">&times;</button>
+      <button type="button" class="compare-detail-close" title="${t('close')}" aria-label="${t('close')}">&times;</button>
     </div>
     <table class="compare-detail-table">
       <thead><tr><th></th><th>${aName}</th><th>${bName}</th></tr></thead>

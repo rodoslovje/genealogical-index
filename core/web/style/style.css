@@ -765,7 +765,8 @@ body.tree-view .results-container {
   flex-direction: column;
   min-height: 0;
 }
-body.tree-view #tree-wrapper {
+body.tree-view #tree-wrapper,
+body.tree-view #compare-tree-wrapper {
   flex: 1;
   min-height: 0 !important;   /* override inline min-height: 60vh */
   height: auto !important;     /* defensive: clear any stale JS-set height */

@@ -16,6 +16,7 @@ export default {
     download_csv: 'Prenesi kot CSV — za uvoz v preglednico ali druge programe.',
     expand_all: 'Razširi',
     collapse_all: 'Skrči',
+    close: 'Zapri',
     tip_expand_all: 'Razširi vse razširljive celice (starši, partnerji, otroci) v tej tabeli.',
     tip_collapse_all: 'Strni vse razširjene celice v tej tabeli.',
     general_search_label: 'Splošno',
