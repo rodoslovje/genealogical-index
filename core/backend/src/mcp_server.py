@@ -49,8 +49,8 @@ their name plus a suffix: "-matricula" (transcribed parish registers),
 
 A person is identified by the pair (contributor, ext_id) — the GEDCOM id in
 that contributor's tree. parents_list / partners_list / children_list entries
-give relatives' ext_id as "id"; search(contributor=..., ext_id=...) fetches
-that relative's own record.
+give relatives' ext_id as "id"; get_person(contributor=..., ext_id=...)
+fetches that relative's own record.
 
 Dates are GEDCOM text ("15 MAR 1875", "ABT 1850", "1850"). Text filters are
 fuzzy (trigram + substring) unless exact=true; "^Novak" anchors the start,
@@ -65,8 +65,9 @@ get_person returns one person with parents, partners, marriages and
 children as full records, in one call. Each person has a `url` to its page on
 the website — give it to the user so they can check the record themselves.
 
-Results come best match first; `total` says how many there are in all, and
-`skip` pages through them.
+Results come best match first. search_persons and search_families also say
+in `total` how many there are in all, and `skip` pages through them; search
+returns only the first `limit` persons and families.
 """
 
 mcp = MCPServer(
@@ -173,12 +174,13 @@ async def search(
     """Search persons and families across all fields, like the site's quick search.
 
     name / surname match persons and either spouse of a family; place matches
-    any birth, baptism, death, burial or marriage place. date_from alone is a
+    any birth, death, burial or marriage place (baptisms are not searched). date_from alone is a
     fuzzy date match; with date_to it is a year range ("1820" to "1850")
     applied to births, deaths and marriages. contributor narrows to one
     genealogist (including their -matricula / -geneanet sources); source to
-    one kind of data. ext_id (with contributor) selects one person by GEDCOM
-    id. At least one filter is required. Persons carry `same_as`: the
+    one kind of data. ext_id narrows to persons with that GEDCOM id; to fetch
+    one known person use get_person, whose contributor match is exact. At
+    least one filter is required. Best match first, no total or paging. Persons carry `same_as`: the
     matched records in other contributors' data.
     """
     if not any([name, surname, date_from, date_to, place, contributor, ext_id]):
@@ -226,7 +228,7 @@ async def search_persons(
     """Search persons field by field (birth, death and burial each separately).
 
     A *_from date alone is a fuzzy date match; with the matching *_to it is a
-    year range. Baptism counts as birth. exclude_contributor (comma-separated)
+    year range. Baptism dates and places are not searched. exclude_contributor (comma-separated)
     leaves out those genealogists' records. include_undated also keeps
     records with no year in a filtered date field, after the dated ones. With same_as, each hit lists the
     (contributor, ext_id) of the records in other contributors' data matched

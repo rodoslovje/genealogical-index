@@ -1983,6 +1983,19 @@ def search_all(
         )
         if has_link:
             families_q = families_q.filter(_has_links_clause(models.Family.links))
+        # Best hit first, like the persons above: without it the limit keeps
+        # an arbitrary set and can drop exact-surname families.
+        F = models.Family
+        families_q = families_q.order_by(*_relevance_order(
+            [
+                ([F.husband_name, F.wife_name], name),
+                ([F.husband_surname, F.husband_alt_surname,
+                  F.wife_surname, F.wife_alt_surname], surname),
+            ],
+            [([F.marriage_year, F.husband_birth_year, F.wife_birth_year],
+              date_from, date_to)],
+            F.id,
+        ))
         families = families_q.offset(skip).limit(limit).all()
 
     return {"persons": persons, "families": families}

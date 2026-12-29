@@ -1553,8 +1553,9 @@ def main(workers=4):
     log.info(f"Match computation complete in {time.monotonic()-t0:.0f}s.")
 
     # Record the index's state with its fresh match counts (see
-    # stats_snapshot.py). After a --stop, pending jobs remain and the
-    # snapshot carries the previous match counts forward instead.
+    # stats_snapshot.py). After a --stop or a failed pair, 'stopped' / 'error'
+    # jobs remain and the snapshot carries the previous match counts forward
+    # instead, until --resume finishes them.
     import stats_snapshot
 
     with engine.connect() as conn:
