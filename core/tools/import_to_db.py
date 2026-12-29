@@ -55,13 +55,13 @@ _FOLD_HELPERS_SQL = """
     $$ SELECT COALESCE(d, '') ~* '\\y(ABT|ABOUT|EST|ESTIMATED|CAL|CALC|CALCULATED|BEF|BEFORE|AFT|AFTER|BET|BETWEEN|FROM|CIRCA|CA)\\y|~' $$;
 
     -- True when a GEDCOM date string carries an unqualified day+month+year
-    -- precision (e.g. "20 NOV 1892"), as opposed to a bare year ("1892"),
+    -- precision (e.g. "20 NOV 1892", dual-dated "19 JAN 1751/52"), as opposed to a bare year ("1892"),
     -- month+year ("NOV 1892"), qualified date ("ABT 20 NOV 1892"), or range
     -- ("BET 1935 AND 1942"). compute_matches uses this to spot a full-date
     -- match as stronger corroboration than a year-only coincidence.
     CREATE OR REPLACE FUNCTION has_day_precision(d text) RETURNS boolean
         LANGUAGE sql IMMUTABLE PARALLEL SAFE AS
-    $$ SELECT COALESCE(d, '') ~* '^\\s*(0?[1-9]|[12][0-9]|3[01])\\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\\s+\\d{4}\\s*$' $$;
+    $$ SELECT COALESCE(d, '') ~* '^\\s*(0?[1-9]|[12][0-9]|3[01])\\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\\s+\\d{4}(/\\d{1,2})?\\s*$' $$;
 """
 
 

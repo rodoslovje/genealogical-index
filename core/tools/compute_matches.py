@@ -298,7 +298,8 @@ _NAME_CANON_SETUP_SQL = text(r"""
 # candidates re-ran all of them 500 times, in every pair job. They are
 # pure functions of the row, so main() computes them once per row instead:
 #   *_q               date_qualifier() code (0/1/2/3)
-#   *_full_date       lower(trim(date)) when day-precise, else NULL —
+#   *_full_date       normalize_full_date(date) ("d mon yyyy") when
+#                     day-precise, else NULL —
 #                     full_*_match becomes a plain equality
 #   *_match_text      list_match_text() of the JSONB list
 # birth_q/marriage_q double as the "row is filled in" marker (they are
@@ -339,12 +340,13 @@ _MATCH_COLUMNS_DDL = text("""
 # with only such elements yields NULL, which downstream treats as "no data"
 # (the old id-stripped comparison scored two id-only lists as a perfect 1.0).
 _LIST_MATCH_TEXT_SQL = text(r"""
-    -- True only for an unqualified GEDCOM day+month+year date (e.g. "20 NOV 1892").
+    -- True only for an unqualified GEDCOM day+month+year date (e.g. "20 NOV 1892",
+    -- or dual-dated "19 JAN 1751/52").
     -- Excludes qualified dates ("ABT 20 NOV 1892") and ranges ("BET 1935 AND 1942").
     CREATE OR REPLACE FUNCTION has_day_precision(d text) RETURNS boolean
         LANGUAGE sql IMMUTABLE PARALLEL SAFE AS
     $$
-    SELECT COALESCE(d, '') ~* '^\s*(0?[1-9]|[12][0-9]|3[01])\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+\d{4}\s*$'
+    SELECT COALESCE(d, '') ~* '^\s*(0?[1-9]|[12][0-9]|3[01])\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+\d{4}(/\d{1,2})?\s*$'
     $$;
 
     -- Normalizes an unqualified day-precise GEDCOM date into canonical
