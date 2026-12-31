@@ -21,11 +21,19 @@ const todayIso = () => {
 const fmtNum = (n) => Number(n ?? 0).toLocaleString(getCurrentLang());
 const strong = (html) => `<strong>${html}</strong>`;
 /** A signed percentage of `ratio`; under 1 % with two decimals, so a
- *  change of +0.04 % does not read as 0 %. */
-export const fmtPct = (ratio) => new Intl.NumberFormat(getCurrentLang(), {
-  style: 'percent', signDisplay: 'exceptZero',
-  maximumFractionDigits: Math.abs(ratio) < 0.01 ? 2 : 1,
-}).format(ratio);
+ *  change of +0.04 % does not read as 0 %. Growth of 1000 % or more (a
+ *  source that started with a handful of records) reads as the factor it
+ *  grew by, ×2645, since "+264.375 %" with a thousands separator reads like
+ *  a decimal. */
+export const fmtPct = (ratio) => {
+  if (ratio >= 10) {
+    return `×${Math.round(1 + ratio).toLocaleString(getCurrentLang(), { useGrouping: false })}`;
+  }
+  return new Intl.NumberFormat(getCurrentLang(), {
+    style: 'percent', signDisplay: 'exceptZero',
+    maximumFractionDigits: Math.abs(ratio) < 0.01 ? 2 : 1,
+  }).format(ratio);
+};
 
 /** Placeholder a panel puts where the section goes. */
 export const historySectionHtml = '<div class="contributor-history-section"></div>';
